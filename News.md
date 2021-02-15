@@ -15,5 +15,5 @@ Also in the log (if enabled), the Runtime will show appropriate version like <br
 
 The update to .NET Core version should not have negative impact on runtime performance or other. If the program behavior does change compared to the .NET Framework classic vereion,  please report issues or performance hits [here](https://github.com/perpetualKid/ORTS-MG/issues).
 
-For further details on .NET framework versions for OR Ultimate, see [[.Net-Framework.md]]
+For further details on .NET framework versions for OR Ultimate, see [[.Net Framework]]
   
