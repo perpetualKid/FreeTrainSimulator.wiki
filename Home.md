@@ -1,13 +1,14 @@
 Welcome to the Open Rails Ultimate wiki!
 
 ## News
-### [2021-03-09 New TrackViewer Preview]
+### 2021-03-09 New TrackViewer Preview
 
 Still work in progress, sharing some details on a new version of [TrackViewer](TrackViewer.md):
 
 Trackviewer is an open source program to view tracks and track items (signals, platforms etc) from a MSTS (Microsoft Trains Simulator) route. The viewing part of TrackViewer is very similar to the program MSTS TrackViewer, which is no longer developed.
 
-With this new version, TrackViewer is becoming integral part of Open Rails Ultimate. While the current version of TrackViewer is still a suitable program, it had some legacy implementation details which made it difficult to maintain and update in the longer run. Therefore we've taken many the great parts of the  existing contributed TrackViewer, and compiled into a new application. Particular focus was set on performance, i.e. to use the program for very large routes (see below). Also there is a plan to use the trackviewer as base for Dispatcher View as well (which at that time is a wholly separate part in the software), which should clearly benefit both performance of Dispatcher Viewer, and general maintainability and extension options going forward.    
+With this new version, TrackViewer is becoming integral part of Open Rails Ultimate. While the current version of TrackViewer is still a suitable program, it had some legacy implementation details which made it difficult to maintain and update in the longer run. Therefore we've taken many of the great parts of the  existing, contributed TrackViewer, and compiled into a new application. 
+Particular focus was set on performance, i.e. to use the program for very large routes (see below). Also there is a plan to use the TrackViewer implementation as base for Dispatcher View as well (which at that time is a wholly separate part in the software), which should clearly benefit both performance of Dispatcher Viewer, and general maintainability and extension options going forward.    
 
 Below are some first screenshots.
 
@@ -20,13 +21,18 @@ By zooming into the route, more details will be shown, such as track junction,  
 
 ![Route Details](./media/TrackViewerPreview1.png)<br>
 
-To give a hint on the performance improvements made in this version, using the Norwegian [VBSR 8](https://trainsimulator.no/addoncatalogue/vbsr-8/) route, which stretches > 500 km in each direction and covers >1850km of the railway network in Norway. See the CPU and Memory utilization highlighted for each version below.
+To give a hint on the performance improvements made in this version, using the Norwegian [VBSR 8](https://trainsimulator.no/addoncatalogue/vbsr-8/) route, which stretches >500 km in each direction and covers >1850km of the railway network in Norway. See the CPU and Memory utilization highlighted for each version below.
 
 ### New TrackViewer
 ![Route Overview](./media/TrackViewerPreview_PerformanceNew.png)<br>
 
 ### Present TrackViewer (Contributed)
 ![Route Overview](./media/TrackViewerPreview_PerformanceLegacy.png)<br>
+
+Stay tuned, TrackViewer will shortly become part of the update package.
+
+![TrackViwer Menu](./media/TrackViewerMenu.png)<br>
+
 
 ### [2021-02-15 Version 1.3.6-ci.9](https://ultimaterails.blob.core.windows.net/builds/1.3.6/ci/1.3.6-ci.9.zip)
 
