@@ -1,6 +1,14 @@
-Welcome to the Open Rails Ultimate wiki!
+# Welcome to the Open Rails Ultimate wiki!
 
 ## News
+### [2021-03-15 Version 1.3.6-ci.16 New Track Viewer availble in CI Channel](https://ultimaterails.blob.core.windows.net/builds/1.3.6/ci/1.3.6-ci.16.zip)
+
+New TrackViewer which was introduced previously, is now merged into regular code base and available in CI Updater Channel, and subsequently in other channels as they are released.
+
+![TrackViwer Menu](./media/TrackViewerMenu.png)<br>
+
+Give it try, and share feedback, and ideas for further development and improvement through the [Issue Tracker](https://github.com/perpetualKid/ORTS-MG/issues) and the [Discussions board](https://github.com/perpetualKid/ORTS-MG/discussions).
+
 ### 2021-03-09 New TrackViewer Preview
 
 Still work in progress, sharing some details on a new version of [TrackViewer](TrackViewer.md):
@@ -34,7 +42,7 @@ Stay tuned, TrackViewer will shortly become part of the update package.
 ![TrackViwer Menu](./media/TrackViewerMenu.png)<br>
 
 
-### [2021-02-15 Version 1.3.6-ci.9](https://ultimaterails.blob.core.windows.net/builds/1.3.6/ci/1.3.6-ci.9.zip)
+### [2021-02-15 Version 1.3.6-ci.9 Preparing .NET Core Migration](https://ultimaterails.blob.core.windows.net/builds/1.3.6/ci/1.3.6-ci.9.zip)
 
 To prepare full migration to .NET Core as underlying platform, the launcher (OpenRails.exe) will now show a "recommendation" message to install .NET Core 3.1 when not found. It's still possible to cancel and ignore that message and continue using .NET Framework 4.8 for now. This soft-upgrade should help to prepare for the final migration step, both as users can upgrade today already to use .NET Core, and also help to identify potential issues (if any).  
 
