@@ -14,3 +14,4 @@ Run: `$ WINEPREFIX="$HOME/ormg" wine "C:\Program\netcoreapp3.1\Menu.exe"`
 Notes:
 * Performance is quite nice - I get 130FPS on a fairly crowded area with many objects on Intel integrated graphics. I get 160FPS with faster object loading with a budget dedicated graphics card (Nvidia 1650ti)
 * It is easy to move the camera below the tracks which causes rendering issues.
+* The "emulate a virtual desktop" feature in Wine does not work because of some DXVK issues.
