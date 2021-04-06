@@ -1,6 +1,10 @@
 # Welcome to the Open Rails Ultimate wiki!
 
 ## News
+### Works on Linux!
+
+As reported from @HengYeDev, ORTS-MG is successfully tested to run on Linux! He has also posted a section in the [[Wiki|Linux-Wine]].
+
 ### [2021-03-15 Version 1.3.6-ci.16 New Track Viewer availble in CI Channel](https://ultimaterails.blob.core.windows.net/builds/1.3.6/ci/1.3.6-ci.16.zip)
 
 New TrackViewer which was introduced previously, is now merged into regular code base and available in CI Updater Channel, and subsequently in other channels as they are released.
