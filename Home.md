@@ -9,7 +9,7 @@ As reported from @HengYeDev, ORTS-MG is successfully tested to run on Linux! He 
 
 New TrackViewer which was introduced previously, is now merged into regular code base and available in CI Updater Channel, and subsequently in other channels as they are released.
 
-![TrackViwer Menu](./media/TrackViewerMenu.png)<br>
+![TrackViewer Menu](./media/TrackViewerMenu.png)<br>
 
 Give it try, and share feedback, and ideas for further development and improvement through the [Issue Tracker](https://github.com/perpetualKid/ORTS-MG/issues) and the [Discussions board](https://github.com/perpetualKid/ORTS-MG/discussions).
 
