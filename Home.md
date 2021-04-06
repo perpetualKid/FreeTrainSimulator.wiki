@@ -1,7 +1,7 @@
 # Welcome to the Open Rails Ultimate wiki!
 
 ## News
-### Works on Linux!
+### [2021-03-28] Works on Linux!
 
 As reported from @HengYeDev, ORTS-MG is successfully tested to run on Linux! He has also posted a section in the [[Wiki|Linux-Wine]].
 
