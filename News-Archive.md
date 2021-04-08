@@ -1,6 +1,6 @@
-whats going on
+Previous News
 
-2021-02-15 Version 1.3.6-ci.9
+### [2021-02-15] Version 1.3.6-ci.9
 
 To prepare full migration to .NET Core as underlying platform, the launcher (OpenRails.exe) will now show a "recommendation" message to install .NET Core 3.1 when not found. It's still possible to cancel and ignore that message and continue using .NET Framework 4.8 for now. This soft-upgrade should help to prepare for the final migration step, both as users can upgrade today already to use .NET Core, and also help to identify potential issues (if any).  
 
