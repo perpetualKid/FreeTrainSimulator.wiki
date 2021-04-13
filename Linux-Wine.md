@@ -1,7 +1,9 @@
 # Running on Linux
 It is possible to run ORTS-MG on Linux. This has been tested on Arch Linux with [Wine 5.11](https://www.winehq.org/announce/5.11) 
 
-As the updater is currently having some issue in Linux environments (https://github.com/perpetualKid/ORTS-MG/issues/50), you may need to download builds manually from CI channel. It is required to to download a build after after [1.3.7-ci.12](https://ultimaterails.blob.core.windows.net/builds/1.3.7/ci/1.3.7-ci.7.zip) including [these changes](https://github.com/perpetualKid/ORTS-MG/commit/53b832acd3744ddf6d6a9c3d793f4c975ff96e24)
+As the updater is currently having [some issue in Linux environments](https://github.com/perpetualKid/ORTS-MG/issues/50), you may need to download builds manually from CI channel. It is required to to download a build after after [1.3.7-ci.12*](https://ultimaterails.blob.core.windows.net/builds/1.3.7/ci/1.3.7-ci.7.zip) including [these changes](https://github.com/perpetualKid/ORTS-MG/commit/53b832acd3744ddf6d6a9c3d793f4c975ff96e24).
+
+\* a more recent version 1.3.7-ci.34 can be downloaded here [1.3.7-ci.34.zip](https://ultimaterails.blob.core.windows.net/builds/1.3.7/ci/1.3.7-ci.34.zip)
 
 ## How To:
 1. Create 64 bit prefix and install libraries: `$ WINEPREFIX="$HOME/ormg" winetricks corefonts dotnetcoredesktop3`
