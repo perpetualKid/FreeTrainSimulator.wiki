@@ -1,7 +1,21 @@
 # Welcome to the Open Rails Ultimate wiki!
 
 ## News
-### [2021-03-28] Works on Linux!
+### [2021-04-19 Updating the Updater](https://github.com/perpetualKid/ORTS-MG/releases/download/v1.3.21/v1.3.21.zip)
+
+In version 1.3.21, the updater has gotten an update, and fewer options to chose from to reduce complexity. 
+Users can chose to use stable public releases, this is the recommended option for general use.  
+Optionally there are pre-release program versions. While these pre-release versions typically mark the finalization phase of a development cycle, i.e. for new features, there may still be some defects affecting the simulator. Using such version and provide feedback will help identifying bug or usability issues, we recommend these versions for experiencd users or advanced scenarios.   
+
+Developer test releases are just that! They may include new feature in very early stages, to share some ideas and get early feedback, but may also contain serious defects still. It may also happen that features shows, may not further be developed or progress towards finalization. While we are interested (and in need) for any feedback, please keep the early state in mind.  
+
+![Updater Options](./media/UpdaterOptions.png) 
+
+As before, users can aslo chose how often the updater checks for new version. To opt-out of update recommendations or in cases where there is limited internet connectivity, move the slider to the left to disable the update check.
+
+Updater does not send any data about current version or any else, all it does is fetching a list of available updates from an public feed, and locally compare with the current version.
+
+### 2021-03-28 Works on Linux!
 
 As reported from @HengYeDev, ORTS-MG is successfully tested to run on Linux! He has also posted a section in the [[Wiki|Linux-Wine]].
 
