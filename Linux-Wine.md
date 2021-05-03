@@ -17,5 +17,6 @@ Run: `$ WINEPREFIX="$HOME/ormg" wine "C:\Program\netcoreapp3.1\Menu.exe"`
 * It is easy to move the camera below the tracks which causes rendering issues.
 * The "emulate a virtual desktop" feature in Wine does not work because of some DXVK issues.
 * The amount of graphics card memory and other system parameters may not be obtained due to the lack of System.Management libraries.
+* If there is the error of hostfxc.dll not found, please remove dotnet-host from the host (Linux) system.
 
 ![Linux Wine Screenshot](./media/LinuxWine.png)<br>
