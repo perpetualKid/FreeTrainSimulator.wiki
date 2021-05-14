@@ -9,6 +9,7 @@ As the updater is currently having [some issue in Linux environments](https://gi
 1. Create 64 bit prefix and install libraries: `$ WINEPREFIX="$HOME/ormg" winetricks corefonts dotnetcoredesktop3`
 2. Install DXVK (https://github.com/doitsujin/dxvk) - refer to your distro's instructions on how to do this
 3. Unpack the release into $HOME/ormg/drive_c
+4. **REQUIRED FOR KEYBOARD INPUT** Open winecfg (`WINEPREFIX="$HOME/ormg" winecfg`) and under the Graphics tab, uncheck "Allow the window manager to control the windows"
 
 Run: `$ WINEPREFIX="$HOME/ormg" wine "C:\Program\netcoreapp3.1\Menu.exe"`
 
