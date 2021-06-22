@@ -4,11 +4,12 @@
 
 ### [2021-06-10] .NET Core (only) now!
 
-Starting in version 1.4.1-dev.* which are currently been worked on, ORTS-MG is compiled for .NET Core only. While .NET Framework is now officially dropped and no further developed, for the moment it should still be possible for anyone interested to compile the code in .NET Framework 4.8. Upcoming code changes though will no longer be checked for backwards compatibility, and using newer C# 8 or C# 9 syntax may over time break compiler compability.  
-By providing only binaries for a single .NET platform this also reduces the download package size by about half (going down from 32MB to 17MB).
-The OpenRails launcher code, which compiles as "OpenRails.exe" and was used to check prerequisites such as .NET Framework version and other dependencies, is no longer needed, and could be removed or ignored wen directly starting "Menu.exe". To avoid confusion, we still kept the OpenRails.exe, however this is now really just a simple proxy to call the menu, with no other functionality in code.
+Starting in version 1.4.1-dev.* which are currently been worked on, ORTS-MG is compiled for .NET Core only. While .NET Framework is now officially dropped and no further developed, for the moment it should still be possible for anyone interested to compile the code in .NET Framework 4.8. Upcoming code changes though will no longer be checked for backwards compatibility, and using newer C# 8 or C# 9 syntax may over time break compiler compatibility.
 
-If any issues around .NET Core in particular, or anything else, drop a note in the [Dicussions board](https://github.com/perpetualKid/ORTS-MG/discussions) or the [Gitter channel](https://gitter.im/ORTS-MG/community).
+Providing only binaries for a single .NET platform also reduces the download package size by about half (going down from ~32MB to ~15MB). 
+The OpenRails launcher code, which compiles as "OpenRails.exe" and was used to check prerequisites such as .NET Framework version and other dependencies, is no longer needed, and could be removed or ignored when directly using "Menu.exe" instead. To avoid confusion, we still kept the OpenRails.exe, however this is now really just a simple proxy to call the menu, with no other functionality in code.
+
+If any issues around .NET Core in particular, or anything else, drop a note in the [Discussions board](https://github.com/perpetualKid/ORTS-MG/discussions) or the [Gitter channel](https://gitter.im/ORTS-MG/community).
 
 ### [2021-04-19 Updating the Updater](https://github.com/perpetualKid/ORTS-MG/releases/download/v1.3.21/v1.3.21.zip)
 
