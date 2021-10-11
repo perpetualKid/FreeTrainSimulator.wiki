@@ -1,9 +1,7 @@
 # Running on Linux
 It is possible to run ORTS-MG on Linux. This has been tested on Arch Linux with [Wine 5.11](https://www.winehq.org/announce/5.11) 
 
-As the updater is currently having [some issue in Linux environments](https://github.com/perpetualKid/ORTS-MG/issues/50), you may need to download builds manually from CI channel. It is required to to download a build after after [1.3.7-ci.12*](https://ultimaterails.blob.core.windows.net/builds/1.3.7/ci/1.3.7-ci.7.zip) including [these changes](https://github.com/perpetualKid/ORTS-MG/commit/53b832acd3744ddf6d6a9c3d793f4c975ff96e24).
-
-\* a more recent version 1.3.7-ci.34 can be downloaded here [1.3.7-ci.34.zip](https://ultimaterails.blob.core.windows.net/builds/1.3.7/ci/1.3.7-ci.34.zip)
+The newest release on GitHub Releases works with Linux.
 
 ## How To:
 1. Create 64 bit prefix and install libraries: `$ WINEPREFIX="$HOME/ormg" winetricks corefonts dotnetcoredesktop3`
@@ -18,5 +16,6 @@ Run: `$ WINEPREFIX="$HOME/ormg" wine "C:\Program\netcoreapp3.1\Menu.exe"`
 * The "emulate a virtual desktop" feature in Wine does not work because of some DXVK issues.
 * The amount of graphics card memory and other system parameters may not be obtained due to the lack of System.Management libraries.
 * If there is the error of hostfxc.dll not found, please remove dotnet-host from the host (Linux) system.
+* Launching with the OpenRails.exe launcher does not work. You must use Menu.exe
 
 ![Linux Wine Screenshot](./media/LinuxWine.png)<br>
