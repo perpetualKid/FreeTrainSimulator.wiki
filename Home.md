@@ -2,11 +2,21 @@
 
 ## News
 
-### [2021-06-10] Multiplayer Standalone Server
-A long running ask in the communities, ORTS-MG now includes a standalone server for multiplayer games. Available from version #1.4.4-dev.46, server can be started right out from Menu under Tools:
+### [2021-12-05] Multiplayer Standalone Server
+A long standing ask in the communities, ORTS-MG now includes a simple standalone server for multiplayer games. Available from version #1.4.4-dev.46, server can be started right out from Menu under Tools:
 
-Alternatively, one could simply use a commandline and start .\multiplayerserver.exe (Windows), or use "dotnet .\multiplayerserver.dll" (Linux, MacOS, Windows as well)
+![Start Server](./media/Server_Menu.png)
+ 
+Alternatively, one could simply use a commandline and start `.\multiplayerserver.exe` (Windows), or use `dotnet .\multiplayerserver.dll` (Linux, MacOS, Windows as well). A single parameter can be passed to configure a TCP Port, else the standard Port 30000 will be used. When started from the Menu, the configured port number will be used (50000 in the sample above).
 
+Running under Window you may see a Firewall Warning at first start which you should carefully read before acknowledging.
+
+Once started, the server window will print all communication to the output window: 
+![Multiplayer Server Running](./media/Multiplayer_Window.png) 
+
+All players will join the game as Multiplayer Client only, and the first client to connect will be appointed Dispatcher. If the current Dispatcher leaves the game, the server will appoint another player as new Dispatcher.
+
+As always, if any issues, drop a note in the [Discussions board](https://github.com/perpetualKid/ORTS-MG/discussions) or the [Gitter channel](https://gitter.im/ORTS-MG/community).
 
 ### [2021-06-10] .NET Core (only) now!
 
