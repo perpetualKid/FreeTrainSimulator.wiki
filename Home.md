@@ -2,6 +2,12 @@
 
 ## News
 
+### [2021-06-10] Multiplayer Standalone Server
+A long running ask in the communities, ORTS-MG now includes a standalone server for multiplayer games. Available from version #1.4.4-dev.46, server can be started right out from Menu under Tools:
+
+Alternatively, one could simply use a commandline and start .\multiplayerserver.exe (Windows), or use "dotnet .\multiplayerserver.dll" (Linux, MacOS, Windows as well)
+
+
 ### [2021-06-10] .NET Core (only) now!
 
 Starting in version 1.4.1-dev.* which are currently been worked on, ORTS-MG is compiled for .NET Core only. While .NET Framework is now officially dropped and no further developed, for the moment it should still be possible for anyone interested to compile the code in .NET Framework 4.8. Upcoming code changes though will no longer be checked for backwards compatibility, and using newer C# 8 or C# 9 syntax may over time break compiler compatibility.
