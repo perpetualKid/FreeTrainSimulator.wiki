@@ -29,10 +29,10 @@ By zooming into the route, more details will be shown, such as track junction,  
 
 To give a hint on the performance improvements made in this version, using the Norwegian [VBSR 8](https://trainsimulator.no/addoncatalogue/vbsr-8/) route, which stretches >500 km in each direction and covers >1850km of the railway network in Norway. See the CPU and Memory utilization highlighted for each version below.
 
-### New TrackViewer
+#### New TrackViewer
 ![Route Overview](./media/TrackViewerPreview_PerformanceNew.png)<br>
 
-### Present TrackViewer (Contributed)
+#### Present TrackViewer (Contributed)
 ![Route Overview](./media/TrackViewerPreview_PerformanceLegacy.png)<br>
 
 Stay tuned, TrackViewer will shortly become part of the update package.
