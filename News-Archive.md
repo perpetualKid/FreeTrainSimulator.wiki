@@ -1,4 +1,43 @@
 Previous News
+### [2021-03-15 Version 1.3.6-ci.16 New Track Viewer availble in CI Channel](https://ultimaterails.blob.core.windows.net/builds/1.3.6/ci/1.3.6-ci.16.zip)
+
+New TrackViewer which was introduced previously, is now merged into regular code base and available in CI Updater Channel, and subsequently in other channels as they are released.
+
+![TrackViewer Menu](./media/TrackViewerMenu.png)<br>
+
+Give it try, and share feedback, and ideas for further development and improvement through the [Issue Tracker](https://github.com/perpetualKid/ORTS-MG/issues) and the [Discussions board](https://github.com/perpetualKid/ORTS-MG/discussions).
+
+### 2021-03-09 New TrackViewer Preview
+
+Still work in progress, sharing some details on a new version of [TrackViewer](TrackViewer.md):
+
+Trackviewer is an open source program to view tracks and track items (signals, platforms etc) from a MSTS (Microsoft Trains Simulator) route. The viewing part of TrackViewer is very similar to the program MSTS TrackViewer, which is no longer developed.
+
+With this new version, TrackViewer is becoming integral part of Open Rails Ultimate. While the current version of TrackViewer is still a suitable program, it had some legacy implementation details which made it difficult to maintain and update in the longer run. Therefore we've taken many of the great parts of the  existing, contributed TrackViewer, and compiled into a new application. 
+Particular focus was set on performance, i.e. to use the program for very large routes (see below). Also there is a plan to use the TrackViewer implementation as base for Dispatcher View as well (which at that time is a wholly separate part in the software), which should clearly benefit both performance of Dispatcher Viewer, and general maintainability and extension options going forward.    
+
+Below are some first screenshots.
+
+In overview mode, the full route could be visualized. Beside of the rail track, also roads and corresponding details are displayed, such as car spawners and level crossings. A tile grid will show all tiles covered. 
+
+![Route Overview](./media/TrackViewerPreview2.png)<br>
+
+
+By zooming into the route, more details will be shown, such as track junction,  signals, platforms and sidings, or speed posts and mile posts.
+
+![Route Details](./media/TrackViewerPreview1.png)<br>
+
+To give a hint on the performance improvements made in this version, using the Norwegian [VBSR 8](https://trainsimulator.no/addoncatalogue/vbsr-8/) route, which stretches >500 km in each direction and covers >1850km of the railway network in Norway. See the CPU and Memory utilization highlighted for each version below.
+
+### New TrackViewer
+![Route Overview](./media/TrackViewerPreview_PerformanceNew.png)<br>
+
+### Present TrackViewer (Contributed)
+![Route Overview](./media/TrackViewerPreview_PerformanceLegacy.png)<br>
+
+Stay tuned, TrackViewer will shortly become part of the update package.
+
+![TrackViewer Menu](./media/TrackViewerMenu.png)<br>
 
 ### [2021-02-15] Version 1.3.6-ci.9
 
@@ -14,7 +53,7 @@ to show that the .NET Core version is used
 Also in the log (if enabled), the Runtime will show appropriate version like <br>
 `Runtime     = .NET Core 3.1.12 (64bit)`
 
-The update to .NET Core version should not have negative impact on runtime performance or other. If the program behavior does change compared to the .NET Framework classic vereion,  please report issues or performance hits [here](https://github.com/perpetualKid/ORTS-MG/issues).
+The update to .NET Core version should not have negative impact on runtime performance or other. If the program behavior does change compared to the .NET Framework classic version,  please report issues or performance hits [here](https://github.com/perpetualKid/ORTS-MG/issues).
 
 For further details on .NET framework versions for OR Ultimate, see [[.Net Framework]]
   
