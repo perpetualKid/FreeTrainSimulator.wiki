@@ -1,5 +1,5 @@
 # Running on Linux
-It is possible to run ORTS-MG on Linux. This has been tested on Arch Linux with [Wine 5.11](https://www.winehq.org/announce/5.11) 
+It is possible to run ORTS-MG on Linux. This has been tested on Arch Linux with Wine Stable 7.0-1
 
 The newest release on GitHub Releases works with Linux.
 
