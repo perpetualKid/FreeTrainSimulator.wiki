@@ -1,6 +1,14 @@
 # Welcome to the Open Rails Ultimate wiki!
 
 ## News
+### [[2022-05-11] New Dispatcher View](https://github.com/perpetualKid/ORTS-MG/releases/tag/v1.4.8)
+While work continues on new TrackViewer, release v1.4.8 now includes our entirely new Dispatcher View, which is sharing code base with TrackViewer and as such having the same, consistent "look and feel":
+
+![image](/media/Dispatcher.png)
+
+Providing an highly performant and intuitively simple to use interface, dispatcher also allow for detailed views of train, signal and switch information, and allows to set signals or switches.
+
+In the meanwhile, TrackViewer had been renamed into "Toolbox" to show our ambitions to turn this into an full style editor, not only for tracks/paths, but potentially also allowing to create and edit activities.
 
 ### [2022-02-24] Updates on Trackviewer
 Its been a while since we introduced a [new TrackViewer](https://github.com/perpetualKid/ORTS-MG/wiki/News-Archive#2021-03-09-new-trackviewer-preview) and a lot of progress has been made in the meanwhile.
@@ -47,7 +55,3 @@ Developer test releases are just that! They may include new feature in very earl
 As before, users can aslo chose how often the updater checks for new version. To opt-out of update recommendations or in cases where there is limited internet connectivity, move the slider to the left to disable the update check.
 
 Updater does not send any data about current version or any else, all it does is fetching a list of available updates from an public feed, and locally compare with the current version.
-
-### 2021-03-28 Works on Linux!
-
-As reported from @HengYeDev, ORTS-MG is successfully tested to run on Linux! He has also posted a section in the [[Wiki|Linux-Wine]].
