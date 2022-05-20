@@ -4,7 +4,7 @@
 ### [[2022-05-11] New Dispatcher View](https://github.com/perpetualKid/ORTS-MG/releases/tag/v1.4.8)
 While work continues on new TrackViewer, release v1.4.8 now includes our entirely new Dispatcher View, which is sharing code base with TrackViewer and as such having the same, consistent "look and feel":
 
-![image](/media/Dispatcher.png)
+![image](../media/Dispatcher.png)
 
 Providing an highly performant and intuitively simple to use interface, dispatcher also allow for detailed views of train, signal and switch information, and allows to set signals or switches.
 
@@ -20,7 +20,7 @@ Furthermore, the same code is now used for a new Dispatcher View while in-game a
 ### [2021-12-05] Multiplayer Standalone Server
 A long standing ask in the communities, ORTS-MG now includes a simple standalone server for multiplayer games. Available from version #1.4.4-dev.46, server can be started right out from Menu under Tools:
 
-![Start Server](./media/Server_Menu.png)
+![Start Server](../media/Server_Menu.png)
  
 Alternatively, one could simply use a commandline and start `.\multiplayerserver.exe` (Windows), or use `dotnet .\multiplayerserver.dll` (Linux, MacOS, Windows as well). A single parameter can be passed to configure a TCP Port, else the standard Port 30000 will be used. When started from the Menu, the configured port number will be used (50000 in the sample above).
 
@@ -50,7 +50,7 @@ Optionally there are pre-release program versions. While these pre-release versi
 
 Developer test releases are just that! They may include new feature in very early stages, to share some ideas and get early feedback, but may also contain serious defects still. It may also happen that features shows, may not further be developed or progress towards finalization. While we are interested (and in need) for any feedback, please keep the early state in mind.  
 
-![Updater Options](./media/UpdaterOptions.png) 
+![Updater Options](../media/UpdaterOptions.png) 
 
 As before, users can aslo chose how often the updater checks for new version. To opt-out of update recommendations or in cases where there is limited internet connectivity, move the slider to the left to disable the update check.
 
