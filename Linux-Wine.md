@@ -17,5 +17,6 @@ Run: `$ WINEPREFIX="$HOME/ormg" wine "C:\Program\netcoreapp3.1\Menu.exe"`
 * The amount of graphics card memory and other system parameters may not be obtained due to the lack of System.Management libraries.
 * If there is the error of hostfxc.dll not found, please remove dotnet-host from the host (Linux) system.
 * Launching with the OpenRails.exe launcher does not work. You must use Menu.exe
+* Fullscreen works but you need to add `-norestrictions` to the command line
 
 ![Linux Wine Screenshot](./media/LinuxWine.png)<br>
