@@ -18,11 +18,11 @@ During loading, if logging is selected, the log file will already begin storing 
 
 The file name for the log file can be customized. This is not exposed in the user interface (Main Menu), but can be edited directly in the settings store (registry or file).
 
-The standard log file name is either the product name (see below) or includes the actual applicatio name (see below) for secondary applications like [TrackViewer](TrackViewer.md).
+The standard log file name is either the product name (see below) or includes the actual application name (see below) for secondary applications like [Toolbox](Toolbox.md).
 
 The following tokens are available to customize the log file name:
 
-`{application}` returns the full application name, such as "Open Rails Track Viewer"
+`{application}` returns the full application name, such as "Open Rails Toolbox"
 
 `{product}` returns the product name, "Open Rails Ultimate"
 
@@ -44,4 +44,4 @@ Any characters which are invalid for file names, will be replaced by an undersco
 
         "Open Rails Ultimate 2021_03_15-10_34_42.txt"
 
-When using variables such as date, time and version in the filename pattern, this will generate a new file every time the logging starts. While this is a great option to have log files from multipe runs available (i.e. for comparison), it will be the users responsibility to cleanup older files which are no longer needed. 
+When using variables such as date, time and version in the filename pattern, this will generate a new file every time the logging starts. While this is a great option to have log files from multiple runs available (i.e. for comparison), it will be the users responsibility to cleanup older files which are no longer needed. 
