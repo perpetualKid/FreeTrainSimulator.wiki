@@ -1,10 +1,19 @@
 # Welcome to the Open Rails Ultimate wiki!
 
 ## News
+
+### [[2022-12-06]] .NET 6
+Starting from versions 1.4.9 (including dev and rc builds), we have changed the codebase to run on the .NET 6 platform. This allowed also to update to the latest version of Monogame, and keep up with other changes and recent development from .NET.
+When you download or updated to a new version, you will get a warning message when starting ORTS-MG but no corresponding .NET version is found. <br/>
+Following the message you will be guided to download [.NET 6.0](https://dotnet.microsoft.com/en-us/download/dotnet/6.0). Please ensure to select the correct version ".NET Desktop Runtime", not ".Net Runtime" or "SDK" only. In most cases, you will need the x64 (64bit) version, unless your OS is limited to 32bit (x86) or you are running on ARM devices.<br/>
+
+![](./media/Net6Download.png)
+
+
 ### [[2022-05-11] New Dispatcher View](https://github.com/perpetualKid/ORTS-MG/releases/tag/v1.4.8)
 While work continues on new TrackViewer, release v1.4.8 now includes our entirely new Dispatcher View, which is sharing code base with TrackViewer and as such having the same, consistent "look and feel":
 
-[[media/Dispatcher.png]]
+![Dispatcher View](./media/Dispatcher.png)
 
 Providing an highly performant and intuitively simple to use interface, dispatcher also allow for detailed views of train, signal and switch information, and allows to set signals or switches.
 
@@ -20,14 +29,14 @@ Furthermore, the same code is now used for a new Dispatcher View while in-game a
 ### [2021-12-05] Multiplayer Standalone Server
 A long standing ask in the communities, ORTS-MG now includes a simple standalone server for multiplayer games. Available from version #1.4.4-dev.46, server can be started right out from Menu under Tools:
 
-[[media/Server_Menu.png]]
+![Multiplayer Server Menu](./media/Server_Menu.png)
  
 Alternatively, one could simply use a commandline and start `.\multiplayerserver.exe` (Windows), or use `dotnet .\multiplayerserver.dll` (Linux, MacOS, Windows as well). A single parameter can be passed to configure a TCP Port, else the standard Port 30000 will be used. When started from the Menu, the configured port number will be used (50000 in the sample above).
 
 Running under Window you may see a Firewall Warning at first start which you should carefully read before acknowledging.
 
 Once started, the server window will print all communication to the output window: 
-[[media/Multiplayer_Window.png]] 
+![Multiplayer Window image](./media/Multiplayer_Window.png)
 
 All players will join the game as Multiplayer Client only, and the first client to connect will be appointed Dispatcher. If the current Dispatcher leaves the game, the server will appoint another player as new Dispatcher.
 
@@ -50,7 +59,7 @@ Optionally there are pre-release program versions. While these pre-release versi
 
 Developer test releases are just that! They may include new feature in very early stages, to share some ideas and get early feedback, but may also contain serious defects still. It may also happen that features shows, may not further be developed or progress towards finalization. While we are interested (and in need) for any feedback, please keep the early state in mind.  
 
-[[media/UpdaterOptions.png]] 
+![Updater options](./media/UpdaterOptions.png) 
 
 As before, users can aslo chose how often the updater checks for new version. To opt-out of update recommendations or in cases where there is limited internet connectivity, move the slider to the left to disable the update check.
 
