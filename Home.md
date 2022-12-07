@@ -2,7 +2,7 @@
 
 ## News
 
-### [[2022-12-06]] .NET 6
+### [2022-12-06] .NET 6
 Starting from versions 1.4.9 (including dev and rc builds), we have changed the codebase to run on the .NET 6 platform. This allowed also to update to the latest version of Monogame, and keep up with other changes and recent development from .NET.
 When you download or updated to a new version, you will get a warning message when starting ORTS-MG but no corresponding .NET version is found. <br/>
 Following the message you will be guided to download [.NET 6.0](https://dotnet.microsoft.com/en-us/download/dotnet/6.0). Please ensure to select the correct version ".NET Desktop Runtime", not ".Net Runtime" or "SDK" only. In most cases, you will need the x64 (64bit) version, unless your OS is limited to 32bit (x86) or you are running on ARM devices.<br/>
