@@ -1,8 +1,38 @@
-# Welcome to the Open Rails Ultimate wiki!
+# Welcome to the Free Train Simulator wiki!
 
 ## News
+### [2023-01-12] Toolbox Path View, New Logo, New WindowManager
+This new release has some changes and additions, many visible in the user interface. 
 
-### [[2022-12-06]] .NET 6
+![Free Train Simulator Logo](https://user-images.githubusercontent.com/7158903/212161877-cb0a36a9-dcec-4705-865e-49c126c061ce.png)
+Most visibly, a new logo has been chosen to make clear that parts of this software are an independent package.
+
+The Toolbox application has been further developed. It not only shows routes, but also train paths can now be visualized and shown on the actual route!
+
+![image](https://user-images.githubusercontent.com/7158903/212159053-d0915800-908a-4d26-92d3-05071f699fe1.png)
+
+Using the "Train Path Details" view (F8), path nodes are listed and also marked if invalid (not on track). The actual marked path node is shown in map view, and will follow selection, so by scrolling through the list, the path can be easily followed.
+
+![image](https://user-images.githubusercontent.com/7158903/212160403-52864434-ac16-4a55-b270-09636db72342.png)
+
+Another detail are search/filter capabilities available in some windows, such as for Help (both in Toolbox and the actual Game Help), or Track Node Information. 
+
+![image](https://user-images.githubusercontent.com/7158903/212160946-8acf7698-48b6-4283-9c10-3b4f9c7519b3.png)
+
+By clicking on the header, a text input will appear, and the list of help commands is filtered to the search term.
+
+![image](https://user-images.githubusercontent.com/7158903/212161077-54d2c67d-48cb-478b-8868-4585f0cb3d09.png)
+
+Similarly, track nodes can be search by their index. If an appropriate track piece is found, the map view will be zoomed and focused on the actual track node.
+
+![image](https://user-images.githubusercontent.com/7158903/212161532-fc5485c6-6ab4-4251-a323-6a74abf80811.png)
+
+Also the in-game experience has gotten all the new window design, including updates to the HUD, with some updates to the layout and content. Also things like the integrated search/filter in the help window are available, making it more easy to find key commands.
+
+![image](https://user-images.githubusercontent.com/7158903/212162969-78ecd3f5-08d6-4401-af6c-2bac60983dd7.png)
+
+As always, if you're new or want to start fresh, download attached Program.zip, unzip, and run. Or if you already have a version, just use the integrated Updater. While this program package does share settings with other OR installations, Updater runs on a separate schema on it's own.
+### [2022-12-06] .NET 6
 Starting from versions 1.4.9 (including dev and rc builds), we have changed the codebase to run on the .NET 6 platform. This allowed also to update to the latest version of Monogame, and keep up with other changes and recent development from .NET.
 When you download or updated to a new version, you will get a warning message when starting ORTS-MG but no corresponding .NET version is found. <br/>
 Following the message you will be guided to download [.NET 6.0](https://dotnet.microsoft.com/en-us/download/dotnet/6.0). Please ensure to select the correct version ".NET Desktop Runtime", not ".Net Runtime" or "SDK" only. In most cases, you will need the x64 (64bit) version, unless your OS is limited to 32bit (x86) or you are running on ARM devices.<br/>
@@ -50,17 +80,3 @@ Providing only binaries for a single .NET platform also reduces the download pac
 The OpenRails launcher code, which compiles as "OpenRails.exe" and was used to check prerequisites such as .NET Framework version and other dependencies, is no longer needed, and could be removed or ignored when directly using "Menu.exe" instead. To avoid confusion, we still kept the OpenRails.exe, however this is now really just a simple proxy to call the menu, with no other functionality in code.
 
 If any issues around .NET Core in particular, or anything else, drop a note in the [Discussions board](https://github.com/perpetualKid/ORTS-MG/discussions) or the [Gitter channel](https://gitter.im/ORTS-MG/community).
-
-### [2021-04-19 Updating the Updater](https://github.com/perpetualKid/ORTS-MG/releases/download/v1.3.21/v1.3.21.zip)
-
-In version 1.3.21, the updater has gotten an update, and fewer options to chose from to reduce complexity. 
-Users can chose to use stable public releases, this is the recommended option for general use.  
-Optionally there are pre-release program versions. While these pre-release versions typically mark the finalization phase of a development cycle, i.e. for new features, there may still be some defects affecting the simulator. Using such version and provide feedback will help identifying bug or usability issues, we recommend these versions for experiencd users or advanced scenarios.   
-
-Developer test releases are just that! They may include new feature in very early stages, to share some ideas and get early feedback, but may also contain serious defects still. It may also happen that features shows, may not further be developed or progress towards finalization. While we are interested (and in need) for any feedback, please keep the early state in mind.  
-
-![Updater options](./media/UpdaterOptions.png) 
-
-As before, users can aslo chose how often the updater checks for new version. To opt-out of update recommendations or in cases where there is limited internet connectivity, move the slider to the left to disable the update check.
-
-Updater does not send any data about current version or any else, all it does is fetching a list of available updates from an public feed, and locally compare with the current version.
