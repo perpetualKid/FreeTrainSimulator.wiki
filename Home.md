@@ -32,6 +32,7 @@ Also the in-game experience has gotten all the new window design, including upda
 ![image](https://user-images.githubusercontent.com/7158903/212162969-78ecd3f5-08d6-4401-af6c-2bac60983dd7.png)
 
 As always, if you're new or want to start fresh, download attached Program.zip, unzip, and run. Or if you already have a version, just use the integrated Updater. While this program package does share settings with other OR installations, Updater runs on a separate schema on it's own.
+
 ### [2022-12-06] .NET 6
 Starting from versions 1.4.9 (including dev and rc builds), we have changed the codebase to run on the .NET 6 platform. This allowed also to update to the latest version of Monogame, and keep up with other changes and recent development from .NET.
 When you download or updated to a new version, you will get a warning message when starting ORTS-MG but no corresponding .NET version is found. <br/>

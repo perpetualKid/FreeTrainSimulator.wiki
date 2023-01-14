@@ -1,16 +1,18 @@
 # Logging
 
-When the Logging option in the main window is checked, a log file is generated. The log file contains rich information about the execution of the game session, allowing identification of critical problems and investigate malfunctions. 
+When the Logging option in the main window is checked, a log file is generated. This log file contains rich information about the execution of the game session, allowing identification of critical problems and investigattion of malfunctions. 
 
-This is helpful for application developers to understand and address problems with the software. Also warnings and information of missing or unexpected content, i.e. in signal script issues, or shape and texture problems, are reported in the log file.
+This is very helpful for application developers to understand and address problems with the software. Also warnings and information of missing or unexpected content, i.e. in signal script issues, or shape and texture problems, are reported in the log file.
 
-The contents of the file are often self-explanatory, and therefore can be evaluated also by contents developer. It includes reports of various errors in the MSTS files which are ignored by OR, including missing sound files, unrecognized terms in some files, etc. 
+The messages of the file are often self-explanatory, and therefore can be evaluated also by contents developer. It includes reports of various errors in the MSTS files which are ignored by OR, including missing sound files, unrecognized terms in some files, etc. 
+
 When selected in Main Menu -> Options "Show shape warnings", OR will report errors found in shape files in the log file. It includes also reports about malfunctions in the gaming session, such as trains passing red signals, as well as OR malfunctions.
 
-If you experience any issues, make sure that logging is enabled, and check the log file for any clues to the problem. 
+If you experience any issues, make sure that Logging is enabled, and check the log file for any clues to the problem. 
+
 When requesting support, the log file should always be attached.
 
-At every restart of the game (that is, after clicking "Start" or multi-player "Server" or "Client"), an existing file with the same same is cleared and a new one is generated.
+At every restart of the game (that is, after clicking "Start" or multi-player "Server" or "Client"), an existing file with the same name is cleared and a new one is generated.
 
 During loading, if logging is selected, the log file will already begin storing data.
 
