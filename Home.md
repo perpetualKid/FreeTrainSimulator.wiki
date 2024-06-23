@@ -2,7 +2,7 @@
 
 ## News
 
-### New GameSave Format
+### [2024-06-22] New GameSave Format
 
 A new format is adapted internally both to store game state such as for Save States, but also used for online multiplayer games. This ensure better, type-safe handling in save and restore (or send and receive for multiplayer), and should allow for perpetually valid save states going forward.
 Since implementation affected large areas of the source code, some minor inconsistencies may still occur which will need to be resolved over time.
