@@ -7,7 +7,7 @@ The newest release on GitHub Releases works with Linux.
 ## How To
 
 1. Create 64 bit prefix and install libraries: `$ WINEPREFIX="$HOME/ormg" winetricks corefonts dotnetcoredesktop3`
-2. Install DXVK (https://github.com/doitsujin/dxvk) - refer to your distro's instructions on how to do this
+2. Install DXVK (<https://github.com/doitsujin/dxvk>) - refer to your distro's instructions on how to do this
 3. Unpack the release into $HOME/ormg/drive_c
 
 Run: `$ WINEPREFIX="$HOME/ormg" wine "C:\Program\netcoreapp3.1\Menu.exe"`
@@ -22,4 +22,4 @@ Run: `$ WINEPREFIX="$HOME/ormg" wine "C:\Program\netcoreapp3.1\Menu.exe"`
 * Launching with the OpenRails.exe launcher does not work. You must use Menu.exe
 * Fullscreen works but you need to add `-norestrictions` to the command line
 
-![Linux Wine Screenshot](./media/LinuxWine.png)<br>
+![Linux Wine Screenshot](./media/LinuxWine.png)
