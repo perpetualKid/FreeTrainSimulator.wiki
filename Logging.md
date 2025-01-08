@@ -6,7 +6,7 @@ This is very helpful for application developers to understand and address proble
 
 The messages of the file are often self-explanatory, and therefore can be evaluated also by contents developer. It includes reports of various errors in the MSTS files which are ignored by OR, including missing sound files, unrecognized terms in some files, etc.  
 
-When selected in Main Menu -> Options "Show shape warnings", OR will report errors found in shape files in the log file. It includes also reports about malfunctions in the gaming session, such as trains passing red signals, as well as OR malfunctions.
+When selected in Main Menu -> Options "Show shape warnings", the Train Simulator will report errors found in shape files in the log file. It includes also reports about malfunctions in the gaming session, such as trains passing red signals, as well as OR malfunctions.
 
 If you experience any issues, make sure that Logging is enabled, and check the log file for any clues to the problem.  
 
@@ -15,6 +15,13 @@ When requesting support, the log file should always be attached.
 At every restart of the game (that is, after clicking "Start" or multi-player "Server" or "Client"), an existing file with the same name is cleared and a new one is generated.
 
 During loading, if logging is selected, the log file will already begin storing data.
+
+## Location
+
+Starting with FreeTrainSimulator version 2.0.0 and newer, log files are no longer placed on the user desktop, but in the user's application data folder (typically C:\Users\USERNAME\AppData\Roaming\Free Train Simulator\Logs).  
+For easier access to this folder, the new menu application toolbar has a button right next to the new [Profiles](Profiles.md) section, to browse the Windows Explorer to the Logs folder.
+
+![Profiles Header in Menu application](./media/MenuOpenLogFolder.png)
 
 ## Customization
 
