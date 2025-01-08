@@ -2,6 +2,12 @@
 
 ## News
 
+### [2025-01-08] Setting Profiles and new Content storage formats
+
+What started as an effort to bring editing capabilities for Train-Paths to the toolbox, looks like ending up in a larger refactoring of some fundamentals of FreeTrainSimulator and underlying content file formats and internal storage options.  
+
+[Read more...|Content-Storage]
+
 ### [2024-06-22] New GameSave Format
 
 A new format is adapted internally both to store game state such as for Save States, but also used for online multiplayer games. This ensure better, type-safe handling in save and restore (or send and receive for multiplayer), and should allow for perpetually valid save states going forward.
@@ -91,7 +97,7 @@ Once started, the server window will print all communication to the output windo
 
 All players will join the game as Multiplayer Client only, and the first client to connect will be appointed Dispatcher. If the current Dispatcher leaves the game, the server will appoint another player as new Dispatcher.
 
-As always, if any issues, drop a note in the [Discussions board](https://github.com/perpetualKid/ORTS-MG/discussions) or the [Gitter channel](https://gitter.im/ORTS-MG/community).
+As always, if any issues, drop a note in the [Discussions board](https://github.com/perpetualKid/FreeTrainSimulator/discussions) or the [Gitter channel](https://gitter.im/ORTS-MG/community).
 
 ### [2021-06-10] .NET Core (only) now
 
