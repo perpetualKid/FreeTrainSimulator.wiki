@@ -19,7 +19,7 @@ During loading, if logging is selected, the log file will already begin storing 
 ## Location
 
 Starting with FreeTrainSimulator version 2.0.0 and newer, log files are no longer placed on the user desktop, but in the user's application data folder (typically C:\Users\USERNAME\AppData\Roaming\Free Train Simulator\Logs).  
-For easier access to this folder, the new menu application toolbar has a button right next to the new [Profiles](Profiles.md) section, to browse the Windows Explorer to the Logs folder.
+For easier access to this folder, the new menu application toolbar has a button right next to the new [[Profiles]] section, to browse the Windows Explorer to the Logs folder.
 
 ![Profiles Header in Menu application](./media/MenuOpenLogFolder.png)
 
