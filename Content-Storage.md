@@ -34,13 +34,13 @@ For other storage types, such as settings or gamesave states, only limit upgrade
 
 ## Profile and Settings Store
 
-One of the first implementations leveraging the new storage format, are the new Configuration and Settings [Profiles|Profiles], which allow to have multiple parallel profiles each with independent configuration and setting options. Each profile and related settings are stored in individual files in their respective folders, where they could also be exported or moved to other environments if desired.
+One of the first implementations leveraging the new storage format, are the new Configuration and Settings [[Profiles|Profiles]], which allow to have multiple parallel profiles each with independent configuration and setting options. Each profile and related settings are stored in individual files in their respective folders, where they could also be exported or moved to other environments if desired.
 
 ![Profiles Header in Menu application](./media/MenuProfilesSelection.png)
 
 ## Route Content Store
 
-Barely visible at first glance, with first batch of changes and the introduction of [user setting profiles|Profiles], all content which is needed for the Menu application to allow users selecting routes and activities to play with, are made available through in the new storage format.  
+Barely visible at first glance, with first batch of changes and the introduction of [[user setting profiles|Profiles]], all content which is needed for the Menu application to allow users selecting routes and activities to play with, are made available through in the new storage format.  
 
 First time when starting the FreeTrainSimulator Menu application (from version 2.0.0-dev and newer), users will get a message to confirm the existing content. When confirming through "OK" on the Options-form, all existing content (routes, paths, activities, train cars etc) will be read, and corresponding data files cached in the user's application data folder (typically C:\Users\USERNAME\AppData\Roaming\Free Train Simulator). This process may take a short while (indicated by a status progress bar), and is only neccessary once, or when a newer version of the FreeTrainSimulator is released.
 

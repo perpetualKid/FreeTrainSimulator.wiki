@@ -6,7 +6,7 @@
 
 What started as an effort to bring editing capabilities for Train-Paths to the toolbox, looks like ending up in a larger refactoring of some fundamentals of FreeTrainSimulator and underlying content file formats and internal storage options.  
 
-[Read more...|Content-Storage]
+[[Read more...|Content-Storage]]
 
 ### [2024-06-22] New GameSave Format
 
