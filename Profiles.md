@@ -1,16 +1,12 @@
-# User Setting Profiles
+# User Configuration Profiles
 
-Setting Profiles are a new feature, starting to become available from FreeTrainSimulator 2.0.0 and newer versions.
+Configuration Profiles are a new feature, available in FreeTrainSimulator 2.0.0 and newer versions.
 
-Profiles allow to customize configuration and settings for different requirements and environments. While traditionally, application settings were global, and are affecting all sessions of the game play in the same way, using profiles allows to easily setup and switch between different environment configurations. Each profile has it's own configuration settings, also content selections are persisted individually with each profile.  
+Profiles allow to customize configuration and settings for different requirements and environments. While traditionally, application settings were global, and are affecting all sessions of the game play in the same  way, use of profiles allows to easily setup and switch between different environment configurations. Each profile has it's own configuration settings, as well content selections, keyboard or raildriver configurations are persisted individually with each profile.  
 
-This allows to setup multiple different environments, such as different simulator settings related to different eras (ie. steam vs electric locomotives), testing different graphic resolutions, or even have profiles using different languages.  
+This allows to setup multiple different environments, such as different simulator settings related to different eras (ie. steam vs electric locomotives), testing different graphic resolutions, or even just have profiles using different languages.
 
 Profile settings, as all other application data produced by FreeTrainSimulator, are no longer stored in Windows registry, but in the user's application data folder (typically C:\Users\USERNAME\AppData\Roaming\Free Train Simulator). This allows to have as many profiles in parallel as there is storage space, and also decouples from Windows-proprietary registry storage.
-
-## Note (as of 2025-01-08)
-
-Currently, profiles capture the selections made on the Menu mainform, such as selected content folder, route, activity/timetable, consist and related. While this is the first step in a larger effort to optimize the content structure, all application settings will be migrated to use the profile structure. These changes will rollout over time as they are implemented.
 
 ## Profile Handling
 
@@ -47,3 +43,7 @@ Cloning a profile works similar to [creating](#create) a new profile, however it
 Deleting a profile will remove all stored settings for the currently selected profile, and switch to the first available profile. If all profiles are deleted, there will always be a default profile created to ensure operations.
 
 ![Delete Profile in Menu application](./media/MenuProfilesDelete.png)
+
+## Activityor Route specific settings
+
+Almost a hidden gem, it is also possible to place existing profile settings with a route or even activity, so specific settings settings could be made for a route or activity i.e. by content builders, to override or ensure specific settings from user profile configurations.  

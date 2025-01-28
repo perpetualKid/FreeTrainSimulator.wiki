@@ -2,6 +2,13 @@
 
 ## News
 
+### [2025-01-28] Configuration Profiles
+
+Announced just a short while ago, the implementation of configuration profiles is now completed and available in developer update channel, a new pre-release version will be provided shortly.  
+All settings, typically configured as part of the Menu application and the various Option pages there, are now stored as part of a configuration profile, where different profiles could be created and configured independently from each other, as well existing profiles be cloned.  
+
+[[Read more...|Profiles]]
+
 ### [2025-01-08] Setting Profiles and new Content storage formats
 
 What started as an effort to bring editing capabilities for Train-Paths to the toolbox, looks like ending up in a larger refactoring of some fundamentals of FreeTrainSimulator and underlying content file formats and internal storage options.  
@@ -98,12 +105,3 @@ Once started, the server window will print all communication to the output windo
 All players will join the game as Multiplayer Client only, and the first client to connect will be appointed Dispatcher. If the current Dispatcher leaves the game, the server will appoint another player as new Dispatcher.
 
 As always, if any issues, drop a note in the [Discussions board](https://github.com/perpetualKid/FreeTrainSimulator/discussions) or the [Gitter channel](https://gitter.im/ORTS-MG/community).
-
-### [2021-06-10] .NET Core (only) now
-
-Starting in version 1.4.1-dev.* which are currently been worked on, ORTS-MG is compiled for .NET Core only. While .NET Framework is now officially dropped and no further developed, for the moment it should still be possible for anyone interested to compile the code in .NET Framework 4.8. Upcoming code changes though will no longer be checked for backwards compatibility, and using newer C# 8 or C# 9 syntax may over time break compiler compatibility.
-
-Providing only binaries for a single .NET platform also reduces the download package size by about half (going down from ~32MB to ~15MB).  
-The OpenRails launcher code, which compiles as "OpenRails.exe" and was used to check prerequisites such as .NET Framework version and other dependencies, is no longer needed, and could be removed or ignored when directly using "Menu.exe" instead. To avoid confusion, we still kept the OpenRails.exe, however this is now really just a simple proxy to call the menu, with no other functionality in code.
-
-If any issues around .NET Core in particular, or anything else, drop a note in the [Discussions board](https://github.com/perpetualKid/ORTS-MG/discussions) or the [Gitter channel](https://gitter.im/ORTS-MG/community).

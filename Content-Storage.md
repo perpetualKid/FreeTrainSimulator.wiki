@@ -1,15 +1,17 @@
 # Content Format
 
-What started as an effort to bring editing capabilities for Train-Paths to the toolbox, looks like ending up in a larger refactoring of some fundamentals of FreeTrainSimulator and underlying content file formats and internal storage options.
+What started as an effort to bring editing capabilities for Train-Paths to the Toolbox, looks like ending up in a larger refactoring of some fundamentals of FreeTrainSimulator and underlying content file formats and internal storage options.
 
-MSTS and OpenRails are using an proprietary content format Kuju, and beyond the original editor tools from MSTS, there is limit support editing content files to create activities, train paths, consists etc. OpenRails has implemented parser engines to parse existing content, but nothing available to write/update. Furthermore, with no/limited tool support available, content builders have often started to manually updating content files, leading to inconsistensies or variations in these content files, which are difficult parse correctly.
+MSTS and OpenRails are using a proprietary content format (Kuju), and beyond the original editor tools from MSTS, there is limit support editing content files to create activities, train paths, consists etc.  
+OpenRails has implemented a parser engine to load existing content, but no support to write or update content.  
+With no/limited tool support available, content builders have often started to manually updating content files, leading to inconsistensies or variations in these content files, which are difficult parse correctly.
 
-Also OpenRails-specific storage formats, such as binary SaveGame states, and the message format used for multiplayer messaging, are all different formats, require manual parsing (not using standard tools/libraries), and have been grown over time in a mixture of content and format, making it difficult to maintain parser backend over time.
+Further OpenRails-specific storage formats, such as binary SaveGame states, and the message format used for multiplayer messaging, are all different formats, require manual parsing (not using standard tools/libraries), and have been grown over time in a mixture of content and format, making it difficult to maintain parser backend over time.
 
-While there was an effort started earlier to simplify the SaveGame states, to removing the annoying "Incompatible save state"-errors, and also testing an improved multiplayer-messaging protocol, these efforts led to the decision to leverage this same approach as core storage format for the Free Train Simulator.
+As FreeTrainSimulator started an effort earlier to simplify the [SaveGame states](./Home.md#2024-06-22-new-gamesave-format), removing the annoying "Incompatible save state"-errors, and also testing an improved multiplayer-messaging protocol, these efforts led to the decision to leverage this same approach as core storage format for the Free Train Simulator.
 
-While we have been looking to utilize other and open formats, including such as human-readable [json](https://en.wikipedia.org/wiki/JSON) to store edited content, but also internal items like settings or the GameSave state, we dediced to use an raw .NET format at core, which could be transformed and exported to i.e. json, and/or import from other custom formats, including Kuju and the interim formats from OpenRails, as neccessary.  
-Using an raw .NET format allows to read objects pretty quickly in memory, avoiding extensive parsing (and content error handling), once data is available in this format. Storing (writing/updating) content data is almost as simple and fast as a memory dump of the specific objects, and also reading avoids lot of the surrounding syntax and schema from "human readable" formats including Kuju, Json or Xml, while using an standardized approach also allows to focus on content and data itself, not on parser and error handling.
+As we have been looking to utilize other and open formats, including such as human-readable [json](https://en.wikipedia.org/wiki/JSON) to store edited content, but also internal items like settings or the GameSave state, a decision was made to use a raw .NET format at core, which could be transformed and exported to i.e. json, and/or import from other custom formats, including Kuju and the interim formats from OpenRails, as neccessary.  
+Using raw .NET format allows to read objects pretty quickly in memory, avoiding extensive parsing (and content error handling), once data is available in this format. Storing (writing/updating) content data is almost as simple and fast as a memory dump of the specific objects, where also reading back avoids a lot of the surrounding syntax and schema from "human readable" formats including Kuju, Json or Xml, while using an standardized approach also allows to focus on content and data itself, not on parser and error handling.
 
 ## Goals
 
@@ -40,22 +42,23 @@ One of the first implementations leveraging the new storage format, are the new 
 
 ## Route Content Store
 
-Barely visible at first glance, with first batch of changes and the introduction of [[user setting profiles|Profiles]], all content which is needed for the Menu application to allow users selecting routes and activities to play with, are made available through in the new storage format.  
+Barely visible at first glance, with first batch of changes and the introduction of [[user setting profiles|Profiles]], all content which is needed for the Menu application to allow users selecting routes and activities to play with, are now based on the new storage format.  
 
-First time when starting the FreeTrainSimulator Menu application (from version 2.0.0-dev and newer), users will get a message to confirm the existing content. When confirming through "OK" on the Options-form, all existing content (routes, paths, activities, train cars etc) will be read, and corresponding data files cached in the user's application data folder (typically C:\Users\USERNAME\AppData\Roaming\Free Train Simulator). This process may take a short while (indicated by a status progress bar), and is only neccessary once, or when a newer version of the FreeTrainSimulator is released.
+When starting the FreeTrainSimulator Menu application first time (from version 2.0.0-dev and newer), users will get a message to confirm the existing content. When confirming through "OK" on the Options-form, all existing content (routes, paths, activities, train cars etc) will be read, and corresponding data files cached in the user's application data folder (typically C:\Users\USERNAME\AppData\Roaming\Free Train Simulator). This process may take a little moment (indicated by a status progress bar), and is only neccessary once, or when a newer version of the FreeTrainSimulator is released.
 
 Afterwards, the Menu application will no longer need to read any of the existing MSTS/OR content to show all avaiable content for selection, but read from FTS content store only.
 
 ![Profiles Header in Menu application](./media/ContentStorageUpgrade.png)
 
-In future releases, not just the menu application, but also the game itself, will be able to read the pre-parsed content.
+In future releases, not only the menu application, but also the game itself will be able to read and use the pre-parsed content.
 
 ## Developer Notes
 
-tbd
+The new data storage format is balancing between performance and flexiblity. While new fields could be added to existing entities, in code these must be added after existing fields/properties, otherwise it will break reading existing content.  
+For more details, please read about [MemoryPack](https://github.com/Cysharp/MemoryPack).
 
 ### MemoryPack (Cysharp)
 
-https://github.com/Cysharp/MemoryPack
+[MemoryPack at GitHub](https://github.com/Cysharp/MemoryPack)
 
 ### Structure
