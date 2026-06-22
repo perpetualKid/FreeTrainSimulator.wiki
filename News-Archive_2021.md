@@ -1,6 +1,6 @@
-# Welcome to the Free Train Simulator wiki
+# News Archive 2021
 
-## News Archive 2021
+Back to [[News]].
 
 ### [2021-06-10] .NET Core (only) now
 
