@@ -1,10 +1,14 @@
 [CmdletBinding()]
 param(
-    [string]$WikiRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..\..')).Path,
+    [string]$WikiRoot,
     [switch]$AllMarkdown
 )
 
 $ErrorActionPreference = 'Stop'
+
+if ([string]::IsNullOrWhiteSpace($WikiRoot)) {
+    $WikiRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..\..')).Path
+}
 
 if ($AllMarkdown) {
     $files = Get-ChildItem -LiteralPath $WikiRoot -Filter '*.md' -File
@@ -17,11 +21,43 @@ else {
 }
 
 $brokenLinks = [System.Collections.Generic.List[object]]::new()
+$unsafeTableLinks = [System.Collections.Generic.List[object]]::new()
 $checkedLinks = 0
 $wikiLinkPattern = '\[\[(?<body>[^\]]+)\]\]'
+$markdownLinkPattern = '(?<!\!)\[[^\]]+\]\((?<target>[^)\s]+)\)'
 
 foreach ($file in $files) {
     $text = Get-Content -LiteralPath $file.FullName -Raw
+    $lineNumber = 0
+    foreach ($line in $text -split "`r?`n") {
+        $lineNumber++
+        if ($line -match '^\s*\|.*\[\[[^\]]+\|[^\]]+\]\].*\|') {
+            $unsafeTableLinks.Add([pscustomobject]@{
+                    Source = $file.Name
+                    Line   = $lineNumber
+                })
+        }
+
+        if ($line -match '^\s*\|') {
+            foreach ($match in [regex]::Matches($line, $markdownLinkPattern)) {
+                $target = ($match.Groups['target'].Value -split '[#?]', 2)[0].Trim()
+                if (-not $target -or $target -match '^[a-z]+:' -or $target -match '^#') {
+                    continue
+                }
+
+                $checkedLinks++
+                $targetFile = if ($target.EndsWith('.md')) { $target } else { "$target.md" }
+                if (-not (Test-Path -LiteralPath (Join-Path $WikiRoot $targetFile))) {
+                    $brokenLinks.Add([pscustomobject]@{
+                            Source   = $file.Name
+                            Target   = $target
+                            Expected = $targetFile
+                        })
+                }
+            }
+        }
+    }
+
     foreach ($match in [regex]::Matches($text, $wikiLinkPattern)) {
         $parts = $match.Groups['body'].Value -split '\|', 2
         $target = if ($parts.Count -eq 2) { $parts[1] } else { $parts[0] }
@@ -41,6 +77,11 @@ foreach ($file in $files) {
                 })
         }
     }
+}
+
+if ($unsafeTableLinks.Count -gt 0) {
+    $unsafeTableLinks | Format-Table -AutoSize
+    throw "$($unsafeTableLinks.Count) wiki link(s) contain raw table separators; use Markdown links inside tables."
 }
 
 if ($brokenLinks.Count -gt 0) {
