@@ -1,0 +1,90 @@
+# MSTS research sources
+
+This page records evidence used to reconstruct Microsoft Train Simulator (MSTS) domain knowledge. It distinguishes a document held in the research archive from a publicly accessible copy and from conclusions drawn by later implementations.
+
+## Source-record fields
+
+For each source, record:
+
+- title, author or publisher, version, and date as stated by the document;
+- evidence class from [[MSTS content|MSTS-Content]];
+- topics and claims for which the source is relevant;
+- a stable public or preservation URL, when one has been verified;
+- filename, byte size, and SHA-256 for a locally preserved file when no public copy is known;
+- page or section references for claims used in technical articles;
+- unresolved provenance, authorship, or edition questions.
+
+A local filename is an archive identifier, not a public citation. Public wiki pages should link to an accessible copy where possible. A hash can establish that two copies are identical, but does not establish authorship or accuracy.
+
+## Verified sources
+
+| Source | Evidence class | Coverage | Preservation status |
+| --- | --- | --- | --- |
+| Stephen Dearne (SDTrains), *A TDB Primer*, v1.2, 2009-2011 | Community documentation and experiments | TDB/world-file relationships, graph examples, track items, `tsection.dat`, and Route Editor repair/rebuild behavior | The local `TDB Primer v1.2.pdf` and the [UKTrainSim archive copy](https://archive.org/download/ukts-archive-files-22001-23000/UKTS_22427_UKTS_22427_TDBPrimer_V1.2.zip/TDB%20Primer%20v1.2.pdf) are byte-identical: 2,135,410 bytes, SHA-256 `2BC917256EC4B5ED4B92B266633E501643BDFE615222BE3FE08F2D474CD8FEF7`. The PDF has 45 pages; its embedded creation date is 28 January 2012. |
+| *How to Convert Files to Binary Format*, undated Train Simulator authoring note | Primary-era documentation; publisher not yet verified | Text versus binary distribution files, Unicode source files, `txt2uni`, and `ffeditc` conversion of world and shape files | Preserved locally as `How to convert files to binary format.doc`, 25,088 bytes, SHA-256 `E48DEAE1E7AED982D41B8A5C01F6D45C31CD3140166CA6713FD07928F94BE667`. No stable public copy has yet been verified. |
+| *Microsoft Train Simulator Mapbuilding Hints and Tips: Laying Track and Terrain*, undated | Primary-era documentation; publisher not yet verified | Route Editor workflows for track sections, switches, terrain, and object placement | Preserved locally as `Laying Track and Terrain.doc`, 138,752 bytes, SHA-256 `9AFF19AD615D0A34A447D8ADB0A5C0C726047BC4E9662A22C5FEB018FE347ADA`. No stable public copy has yet been verified. |
+| *.eng and .wag file reference guide*, revision represented by the `v2` file | Primary-era documentation; publisher not yet verified | Ordered rolling-stock parameters, units, comments, lights, and differences between engines and wagons | Preserved locally as `Eng_and_wag_file_reference_guidev2.doc`, 389,632 bytes, SHA-256 `A5A575A0CD213CF0F2C5CB50E8F0AA7C032858120AAA5E5D809336F6ECA4FB2B`. No stable public copy has yet been verified. |
+| *How to write shape data files*, undated Train Simulator authoring note | Primary-era documentation; publisher not yet verified | `.sd` location, `Shape` root block, detail levels, alternative textures, bounding boxes, and collision behavior | Preserved locally as `How to write shape data files.doc`, 634,880 bytes, SHA-256 `417EE5ED7D5D21A9E9E152552D7266D8D6284ED17E4D85A2EA1A9F831B61566D`. No stable public copy has yet been verified. |
+
+### TDB Primer evidence map
+
+The primer is community research, not an original Microsoft/Kuju specification. Its strongest value is the author's worked observation of Route Editor output and repair behavior.
+
+| Pages | Evidence used |
+| ---: | --- |
+| 1-3 | Stephen Dearne/SDTrains authorship, v1.2 contents, and 2009-2011 copyright statement. |
+| 2 | Scope; relationship between the TDB and world tiles; explicit statement that the TDB syntax rules were not published in MSTS documentation. |
+| 4-8 | Minimal track example and side-by-side TDB/world-file records, including `TrackDB`, `TrackNodes`, node types, `UiD`, `TrVectorSections`, and `TrackObj`. |
+| 21-25 | Junction, crossover, pin, and `TrItemTable` worked examples. |
+| 27-31 | Track-item discussion and `tsection.dat` relationships. |
+| 36-45 | Signal-item repair and MSTS Route Editor TDB rebuild observations. |
+
+The primer does not provide a complete schema for every track-item type. Claims outside its worked examples still need observed-content, implementation, or experimental support.
+
+## Local collection overview
+
+The current research collection contains 41 files: 29 Word documents, 11 PDFs, and one CHM file. It includes several evidence families.
+
+### Train Simulator authoring notes
+
+The 2001-dated Word documents cover:
+
+- binary conversion and Unicode preparation;
+- shape creation, shape data, textures, modelling, lights, cabs, and passenger views;
+- `.eng` and `.wag` files;
+- track and terrain placement, marker files, reference files, and car spawners;
+- signals, signal configuration/scripts, speedposts, hazards, pickups, and level crossings;
+- the activity unpackager.
+
+Their dates and subject grouping are consistent with an Editors & Tools or content-creation documentation set, but that context alone does not prove Microsoft or Kuju publication. Publisher and distribution-medium evidence must be recovered before these are labeled definitively as official documentation.
+
+### Later manuals and community research
+
+PDF metadata and title-page text establish the following identities. Classification describes the source, not the quality of every claim it contains.
+
+| Local file | Verified identity | Pages | Evidence class and likely use |
+| --- | --- | ---: | --- |
+| `AbacusTSMManual.pdf` | Abacus, *Train Sim Modeler Manual*; PDF created 30 November 2001 | 282 | Commercial tool manual; shape and rolling-stock authoring workflows. |
+| `Activity-Editor-by-Dirk-Roscher.pdf` | *Activity Editor by Dirk Roscher*; PDF created 30 March 2021 | 8 | Community/tool-design document; proposed activity-editor views and workflows. |
+| `Content-checker.pdf` | *ORTS File Checker*; PDF created 19 October 2021 | 7 | Open Rails tool documentation; content validation behavior. |
+| `fahren-mit-dampfloks.pdf` | Ernst Triet, *Fahren mit Dampfloks der RhB von simtrain.ch*; PDF created 19 November 2009 | 5 | Community operating guide; not file-format evidence. |
+| `OpenRails-Testing-Manual.pdf` | Open Rails Team, *Open Rails Manual*, release 1.3.1-beta, 29 November 2019 | 243 | Derived implementation documentation; compatibility and simulator behavior. |
+| `orts_trackviewer_manual.pdf` | *ORTS TrackViewer: Viewing MSTS tracks and editing MSTS paths*; PDF created 9 April 2014 | 20 | Open Rails tool documentation; TDB visualization and path editing. |
+| `routebuilding.PDF` | Michael Vone, *Step-by-Step Guide to Building Routes for Microsoft Train Simulator*; PDF created 29 October 2002 | 388 | Community/commercial route-building guide; Route Editor behavior and content relationships. |
+| `signalling_operational.pdf` | Roeterdink, *Signalling - operational changes*, version P0.1; PDF created 31 January 2013 | 9 | Open Rails design documentation; not evidence of original MSTS behavior. |
+| `TDB Primer v1.2.pdf` | Stephen Dearne/SDTrains, *A TDB Primer*, v1.2 | 45 | Community reverse engineering and experiments; detailed above. |
+| `Understanding MSTS Signal Scripting Language Part 1 (1).pdf` | Joseph Hoevet, *A Guide to Programming Signals for Microsoft Train Simulator, Part 1: Language Reference*; PDF metadata dated 5 December 2006 | 20 | Community technical reference; signal-script language and structure. |
+| `Understanding MSTS Signal Scripting Language Part 2.pdf` | Joseph Hoevet, *A Guide to Programming Signals for Microsoft Train Simulator, Part 2: Programming Guide*; PDF metadata dated 13 December 2006 | 28 | Community technical reference; signal-script programming patterns. |
+
+Dates in this table are embedded PDF creation dates unless the document itself states otherwise. They are not automatically publication dates.
+
+## Research backlog
+
+- Recover publisher, package, and distribution metadata for the 2001 Train Simulator authoring documents.
+- Find stable public or preservation copies of the 2001 Word documents and compare hashes or content.
+- Catalog all 41 files with title-page metadata, language, page count, topic tags, and rights/preservation status.
+- Locate a stable public copy and edition history for Michael Vone's route-building guide.
+- Locate stable public copies and publication history for Joseph Hoevet's two signal-scripting guides.
+- Record which documents contain original experiments and which restate implementation behavior.
+
+See [[Kuju structured file format|MSTS-Kuju-Format]] and [[track database (`.tdb`)|MSTS-Track-Database]] for technical claims derived from these sources.

@@ -1,0 +1,195 @@
+# MSTS research continuation checkpoint
+
+Last substantive research session: 22 August 2026.
+
+## Objective
+
+Preserve disappearing Microsoft Train Simulator domain knowledge in the FreeTrainSimulator wiki. Cover installation/content relationships, the common Kuju/SIMISA serialization family, individual file schemas, editor/runtime behavior, observed variations, and unresolved fields.
+
+The documentation must be evidence-led. Parser code is evidence of what one implementation accepts, not a complete statement of what MSTS requires or writes.
+
+## Workspace state
+
+The MSTS documentation currently consists of:
+
+- `MSTS-Content.md`: hub, content tree, evidence taxonomy, conventions, and roadmap.
+- `MSTS-Research-Sources.md`: source register, local archive inventory, hashes, provenance, and research backlog.
+- `MSTS-Kuju-Format.md`: SIMISA envelope, structured text, structured binary, parser layering, and contemporary conversion workflow.
+- `MSTS-Track-Database.md`: TDB graph, nodes, pins, vector sections, track items, coordinates, cross-file relationships, validation, implementation map, and open questions.
+- `_Sidebar.md`: MSTS domain-knowledge navigation.
+
+At the checkpoint, the four `MSTS-*.md` pages are new/untracked files. `_Sidebar.md` and `Content-Storage.md` also contain related navigation/context changes. `Home.md` and `Documentation-Status.md` have unrelated existing modifications. Inspect current status and do not revert changes not made for the active task.
+
+## Documentation architecture
+
+Use three layers:
+
+1. Content layout and relationships.
+2. Shared serialization and encoding, beginning with Kuju/SIMISA/STF.
+3. File-specific schemas, beginning with `.tdb`.
+
+For schema pages include purpose/location, encodings, root grammar, record inventory, field order/types/units/defaults, index spaces, cross-file references, invariants, variants, implementation differences, open questions, and provenance.
+
+## Evidence model
+
+Use the evidence classes defined in `MSTS-Content.md`:
+
+- primary documentation;
+- observed content;
+- experimental behavior;
+- independent implementation;
+- derived implementation;
+- community documentation;
+- inference.
+
+FTS and Open Rails share parser ancestry and should normally be treated as one derived lineage. TSRE5 is a useful independent implementation candidate. Agreement between independent evidence classes is stronger than agreement between copied parsers.
+
+When sources disagree, publish the conflict. Mark inferred meanings and state how they could be tested.
+
+## Local document archive
+
+Read-only location placeholder: `<MSTS_DOCS_ROOT>`.
+
+Resolve the placeholder at runtime, in this order:
+
+1. read the `MSTS_DOCS_ROOT` environment variable;
+2. consult repository-local memory, when available;
+3. ask the user for the archive location.
+
+The resolved path is private machine configuration. Use it only for the current execution and never persist it in tracked files, command examples, logs intended for publication, or wiki citations.
+
+Inventory at the checkpoint:
+
+- 41 files total;
+- 29 legacy Word `.doc` files;
+- 11 PDFs;
+- one `XNA.chm` file.
+
+The Word collection is mostly dated May or September 2001 and covers binary conversion, shapes, textures, route construction, track and terrain, marker/reference files, rolling stock, cabs, signals, speedposts, hazards, pickups, level crossings, and the activity unpackager. Its grouping is consistent with Train Simulator Editors & Tools material, but publisher/distribution provenance is not yet proven.
+
+The complete verified PDF metadata is in `MSTS-Research-Sources.md`. Important identities include:
+
+- Stephen Dearne/SDTrains, *A TDB Primer*, v1.2, 45 pages.
+- Michael Vone, *Step-by-Step Guide to Building Routes for Microsoft Train Simulator*, 388 pages.
+- Joseph Hoevet, *A Guide to Programming Signals for Microsoft Train Simulator*, Parts 1 and 2, 20 and 28 pages.
+- Abacus, *Train Sim Modeler Manual*, 282 pages.
+- Open Rails Team, *Open Rails Manual*, release 1.3.1-beta, 243 pages.
+
+## Verified source findings
+
+### TDB Primer
+
+The local `TDB Primer v1.2.pdf` is byte-identical to the public UKTrainSim preservation copy:
+
+- bytes: `2135410`;
+- SHA-256: `2BC917256EC4B5ED4B92B266633E501643BDFE615222BE3FE08F2D474CD8FEF7`;
+- public copy: `https://archive.org/download/ukts-archive-files-22001-23000/UKTS_22427_UKTS_22427_TDBPrimer_V1.2.zip/TDB%20Primer%20v1.2.pdf`.
+
+The title page identifies Stephen Dearne/SDTrains. An earlier working attribution to Tony Formoso was wrong and has been corrected. The embedded author field says only `steve`; title-page evidence is stronger.
+
+Useful page groups:
+
+- pages 1-3: authorship, contents, scope, and the statement that TDB syntax rules were not published with MSTS documentation;
+- pages 4-8: minimal track example comparing TDB and world-file records;
+- pages 21-25: junction, crossover, pins, and `TrItemTable` examples;
+- pages 27-31: track items and `tsection.dat` relationships;
+- pages 36-45: signal repair and Route Editor TDB rebuild observations.
+
+The primer is community experimentation, not an official or complete schema. It does not resolve all vector-section flags or enumerate every track-item type.
+
+### Binary conversion note
+
+Local file: `How to convert files to binary format.doc`.
+
+- bytes: `25088`;
+- SHA-256: `E48DEAE1E7AED982D41B8A5C01F6D45C31CD3140166CA6713FD07928F94BE667`.
+
+Its contents establish the supplied authoring workflow:
+
+- authoring tools generally wrote editable text data;
+- world (`.w`) and shape (`.s`) files could be converted for smaller/faster distribution;
+- source text should be retained for editing and archival;
+- `ffeditc` automatically identified and converted one file at a time;
+- conversion input was Unicode in this workflow;
+- `Conv3DS` shape output was ASCII and `txt2uni` converted it to Unicode.
+
+No stable public copy was found. Publisher provenance remains unverified, so cite it as a preserved Train Simulator authoring note, not definitively as Microsoft/Kuju documentation.
+
+### Other hashed Word sources
+
+- `Laying Track and Terrain.doc`: `9AFF19AD615D0A34A447D8ADB0A5C0C726047BC4E9662A22C5FEB018FE347ADA`.
+- `Eng_and_wag_file_reference_guidev2.doc`: `A5A575A0CD213CF0F2C5CB50E8F0AA7C032858120AAA5E5D809336F6ECA4FB2B`.
+- `How to write shape data files.doc`: `417EE5ED7D5D21A9E9E152552D7266D8D6284ED17E4D85A2EA1A9F831B61566D`.
+
+See the source register for their extracted scope and preservation status.
+
+## Public sources already identified
+
+- FTS repository: `https://github.com/perpetualKid/FreeTrainSimulator`.
+- Open Rails repository: `https://github.com/openrails/openrails`.
+- TSRE5: `https://github.com/GokuMK/TSRE5`.
+- Standardized global `tsection.dat`: `https://github.com/perpetualKid/tsection.dat`.
+- Open Rails compatibility documentation: `https://open-rails.readthedocs.io/en/latest/compatibility.html`.
+- Steam4me route-folder tutorials preserved at `https://trainsimulator.org/steam4me/tutorials/`.
+- UKTrainSim archive copy of the TDB Primer, listed above.
+
+Exact-title searches did not locate public mirrors of the foundational 2001 Word notes in FTS, Open Rails, or TSRE5. Do not claim that no mirror exists; only that none has yet been verified.
+
+## Technical findings captured so far
+
+- Kuju format is a serialization family, not one schema.
+- The reusable layers are envelope/encoding/compression, block serialization, file schema, and domain model.
+- Common content exists as structured text and structured binary; compressed SIMISA content also exists.
+- `.tdb` contains a one-based track-node graph and a zero-based heterogeneous track-item table.
+- Vector sections refer to section/shape definitions in global and route `tsection.dat` and cross-reference world tiles/object UIDs.
+- World files provide visible object placement; TDB geometry and world placement can diverge and must be validated together.
+- Several `TrVectorSection` flags and consumed/reserved fields remain uncertain.
+- Tolerant FTS/Open Rails parsing does not prove equivalent MSTS/editor tolerance.
+
+## Tooling that worked
+
+### Legacy Word documents
+
+Use Word COM only if Word is already available. Set `Visible = $false`, `DisplayAlerts = 0`, and `AutomationSecurity = 3`; open with `ReadOnly = $true`. Read `Content.Text` and `ComputeStatistics(2)`. Close every document without saving and quit Word in `finally`. Never terminate a visible Word process.
+
+### PDFs
+
+Do not use Word PDF import; it hung during this research. A temporary `pypdf` installation worked:
+
+```powershell
+$target = Join-Path $env:TEMP 'fts-pypdf'
+py -m pip install --quiet --disable-pip-version-check --target $target pypdf
+$env:PYTHONPATH = $target
+# Run read-only extraction.
+Remove-Item -LiteralPath $target -Recurse -Force
+Remove-Item Env:PYTHONPATH -ErrorAction SilentlyContinue
+```
+
+Deduplicate PDF paths on Windows: globbing both `*.pdf` and `*.PDF` returned each file twice because the filesystem is case-insensitive.
+
+Browser PDF.js also successfully parsed the public primer and computed its SHA-256. The integrated browser blocks `file:///` paths outside trusted workspace folders.
+
+### External archive indexing
+
+Workspace file-search tools may not see `<MSTS_DOCS_ROOT>` when it is outside the open workspace; use read-only PowerShell enumeration after resolving the placeholder. Record exact filename, size, timestamp, hash, document metadata, first-page identity, and page count. Do not modify or convert originals in place, and do not copy the resolved root path into tracked output.
+
+## Validation and known issue
+
+Use `../scripts/validate-wiki.ps1` from this skill or invoke it from the wiki root as shown in `SKILL.md`.
+
+At the checkpoint:
+
+- editor diagnostics passed for all MSTS pages;
+- `git diff --check` passed;
+- all 34 internal links in the five affected documentation/navigation pages resolved;
+- a whole-wiki scan found one unrelated pre-existing broken link in `.NET-Framework.md`: `[[Linux Wine]]` should target the existing `Linux-Wine.md` page.
+
+## Recommended next work
+
+1. Document `tsection.dat` because TDB geometry cannot be interpreted without it. Compare the standardized global repository, FTS/Open Rails readers, TSRE5, original route content, and Michael Vone/authoring notes.
+2. Document world (`.w`) files and tile coordinates next, including `TrackObj`, `UiD`, `SectionIdx`, position/orientation, text/binary forms, and TDB consistency rules.
+3. Return to `.tdb` with those dependencies established; expand every track-item subtype and test unknown vector-section fields against a route corpus.
+4. Document route (`.trk`) and path (`.pat`) files, then activities/services/traffic.
+5. In parallel, establish provenance and public preservation copies for the 2001 Word collection.
+
+For every new topic, update the roadmap and source register rather than leaving discoveries only in chat history.

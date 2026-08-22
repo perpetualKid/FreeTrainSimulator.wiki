@@ -19,6 +19,9 @@ This page is the source of truth for wiki coverage. Use it to track which topics
 | Platform | .NET runtime | Published | [[FreeTrainSimulator on .NET|.NET-Framework]] | Current runtime guidance plus history. |
 | Developer docs | Code development | Published | [[Code Development|Code-Development]] | Build prerequisites and tool restore. |
 | Architecture | Content format / storage | Published | [[Content Format|Content-Storage]] | Good rationale and adoption notes. |
+| MSTS knowledge | Content structure and roadmap | Published | [[MSTS Content|MSTS-Content]] | Entry point and target structure for preservation work. |
+| MSTS knowledge | Kuju structured file format | Partial | [[Kuju File Format|MSTS-Kuju-Format]] | Text and binary foundations; SIMISA signature details remain incomplete. |
+| MSTS knowledge | Track database (`.tdb`) | Partial | [[Track Database (.tdb)|MSTS-Track-Database]] | Graph and item overview; type-specific records and unknown fields need expansion. |
 | Tooling | Toolbox | Partial | [[Toolbox]] | Page exists, but needs usage and workflow coverage. |
 | Localization | Translations | Partial | [[Translations]] | Page exists, but needs contributor workflow and conventions. |
 | News-linked feature | GameSave format | Planned | n/a | News item exists, but no dedicated deep-dive page yet. |
@@ -27,6 +30,8 @@ This page is the source of truth for wiki coverage. Use it to track which topics
 
 ## Next documentation priorities
 
-1. Expand [[Toolbox]] into the canonical page for views, workflows, and editing goals.
-2. Expand [[Translations]] into the canonical page for contributor workflow and language assets.
-3. Add dedicated articles for GameSave format, Multiplayer Server, and Dispatcher View so news posts stop carrying long-term reference material.
+1. Document global and route-specific `tsection.dat`, which supplies the geometry referenced by the track database.
+2. Expand [[Track Database (.tdb)|MSTS-Track-Database]] with type-specific track-item records and evidence for currently unknown fields.
+3. Document world (`.w`) files and their tile/UID cross-references to the track database.
+4. Expand [[Toolbox]] and [[Translations]] into their canonical workflow pages.
+5. Add dedicated articles for GameSave format, Multiplayer Server, and Dispatcher View so news posts stop carrying long-term reference material.

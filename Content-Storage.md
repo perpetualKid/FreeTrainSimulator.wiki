@@ -1,5 +1,7 @@
 # Content Format
 
+This page describes the FTS internal storage strategy. For preservation-oriented documentation of legacy MSTS content and formats, see [[MSTS Content|MSTS-Content]].
+
 What started as an effort to bring editing capabilities for Train-Paths to the Toolbox, looks like ending up in a larger refactoring of some fundamentals of FreeTrainSimulator and underlying content file formats and internal storage options.
 
 MSTS and OpenRails are using a proprietary content format (Kuju), and beyond the original editor tools from MSTS, there is limit support editing content files to create activities, train paths, consists etc.  

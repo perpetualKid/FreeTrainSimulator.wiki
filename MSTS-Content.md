@@ -1,0 +1,140 @@
+# Microsoft Train Simulator content
+
+This section preserves technical knowledge about Microsoft Train Simulator (MSTS) content: how an installation is organized, how its file formats are encoded, and what the records in individual file types mean. It describes the legacy formats as they exist in real content, including known variations and unresolved details. It is separate from [[Free Train Simulator content storage|Content-Storage]], which describes the newer internal storage used by Free Train Simulator (FTS).
+
+## Scope
+
+The documentation is organized in three layers:
+
+1. **Content layout and relationships** describe where files are found and how routes, rolling stock, activities, and shared assets refer to one another.
+2. **Common serialization formats** describe syntax and encoding shared by multiple file types, starting with the [[Kuju structured file format|MSTS-Kuju-Format]].
+3. **File schemas** describe the purpose, records, references, and observed variants of a particular file type, starting with the [[track database (`.tdb`)|MSTS-Track-Database]].
+
+This distinction matters because a filename extension does not identify an encoding by itself. Many MSTS content types use the same token-and-block structure, while each file type defines its own vocabulary and relationships.
+
+## Content tree
+
+An MSTS-compatible content root normally has four principal directories:
+
+```text
+<content root>/
+|-- GLOBAL/
+|   |-- SHAPES/
+|   |-- TEXTURES/
+|   `-- tsection.dat
+|-- ROUTES/
+|   `-- <route>/
+|       |-- ACTIVITIES/
+|       |-- ENVFILES/
+|       |-- PATHS/
+|       |-- SERVICES/
+|       |-- SHAPES/
+|       |-- SOUND/
+|       |-- TERRTEX/
+|       |-- TEXTURES/
+|       |-- TILES/
+|       |-- TRAFFIC/
+|       |-- WORLD/
+|       |-- <route>.trk
+|       |-- <route>.tdb
+|       `-- <route>.rdb
+|-- SOUND/
+`-- TRAINS/
+    |-- CONSISTS/
+    `-- TRAINSET/
+        `-- <vehicle>/
+```
+
+The tree is a conceptual map, not a claim that every directory or file is mandatory for every route. Content often depends on shared files under `GLOBAL`, `SOUND`, or another installed package. Case is usually insignificant on the original Windows platform but can become significant when content is used on other operating systems.
+
+## Content families
+
+| Family | Typical files | Role |
+| --- | --- | --- |
+| Installation-wide data | `GLOBAL/tsection.dat`, global shapes and textures | Shared track geometry and assets. |
+| Route definition | `.trk`, `.tdb`, `.rdb`, route `tsection.dat` | Route metadata, rail and road networks, and route-specific track sections. |
+| Route world | `.w`, `.t`, `.raw`, `.y`, `.e` | Placed objects, terrain tiles, elevation, and environment data. |
+| Operations | `.act`, `.pat`, `.srv`, `.trf` | Activities, paths, services, and traffic definitions. |
+| Rolling stock | `.eng`, `.wag`, `.con`, `.cvf` | Vehicle physics and appearance, consists, and cab views. |
+| Assets | `.s`, `.sd`, `.ace`, `.sms`, `.wav` | Shapes, shape descriptors, textures, sound scripts, and audio. |
+| Route configuration | `sigcfg.dat`, `sigscr.dat`, `speedpost.dat`, `ttype.dat` | Signals, scripts, signs, track types, and other route-level definitions. |
+
+## Key relationships
+
+- A route's `.trk` file supplies route metadata and the base filename used to locate files such as its `.tdb`.
+- The track database describes the rail network as nodes and track items. Its vector sections refer to section and shape indices defined by global and route-specific `tsection.dat` files.
+- World files place visible track shapes and other objects by tile. Track database records retain cross-references to world tiles and object identifiers.
+- Paths locate their points in the same tile-based coordinate system and are resolved against the track database.
+- Activities refer to services, traffic, paths, consists, and rolling stock, so a single runnable activity crosses both the route and `TRAINS` trees.
+
+These relationships mean that documenting files independently is not sufficient. Each schema page should state both its serialized records and its references to other content.
+
+## Documentation conventions
+
+Each file-schema page should include:
+
+- purpose and usual location;
+- text, binary, compressed, and character-encoding variants;
+- top-level grammar and record inventory;
+- field meanings, units, defaults, and index bases;
+- references to other files and runtime objects;
+- invariants and consistency rules;
+- differences between MSTS, Open Rails, and FTS;
+- unknown or inferred fields, clearly marked as such;
+- provenance: source code, public documentation, and observed sample files.
+
+Field names should preserve their spelling in the source format, including historical misspellings. Explanations should distinguish verified behavior from interpretation. Examples should be minimal and should not reproduce non-redistributable content.
+
+## Evidence and confidence
+
+No single source is a complete MSTS specification. In particular, source code proves what one implementation reads or writes, but not necessarily what MSTS requires. Claims in this knowledge base should identify their strongest evidence using these labels:
+
+| Label | Evidence | Appropriate use |
+| --- | --- | --- |
+| **Primary documentation** | Microsoft/Kuju manuals, SDK material, and files distributed with MSTS | Intended behavior, terminology, and editor workflows. Original documentation is often silent about serialized field layouts. |
+| **Observed content** | Original MSTS files and independently produced route or vehicle corpora | Values and structures known to occur. Record the producer and sample size where possible. |
+| **Experimental** | Repeatable tests with MSTS or its editors, such as removing or changing one file while holding others constant | Runtime behavior and cross-file dependencies. Record the MSTS version and procedure. |
+| **Independent implementation** | Parsers and editors without shared code ancestry | Corroboration of field layouts and semantics. Agreement is stronger evidence than copied implementations. |
+| **Derived implementation** | FTS, Open Rails, forks, and other implementations that share parser ancestry | Accepted syntax and current compatibility behavior, but not independent confirmation. |
+| **Community documentation** | Tutorials, technical notes, and forum research | Valuable recovered knowledge whose claims should be corroborated where practical. |
+| **Inference** | A conclusion derived from names, values, code behavior, or correlations | A working hypothesis, always marked as inferred and accompanied by a way to test it. |
+
+When sources disagree, document the disagreement instead of selecting a value silently. Prefer a stable original URL, then a preservation URL such as the Internet Archive. Record author, title, version or date, access date for mutable pages, and the section or page supporting the claim.
+
+### Research workflow
+
+1. Locate original Microsoft/Kuju documentation and preserved copies.
+2. Collect focused community research and experiments from long-running MSTS archives.
+3. Compare at least one implementation outside the FTS/Open Rails lineage where available.
+4. Test uncertain fields against a legally usable corpus of original and community content.
+5. Publish facts, variants, conflicts, and unknowns separately; retain raw unknown fields for round trips.
+
+This process is intentionally evidence-first. Reverse-engineered knowledge is welcome, but its provenance and confidence must remain visible to future readers.
+
+## Initial roadmap
+
+| Topic | Priority | State |
+| --- | --- | --- |
+| [[Kuju structured file format|MSTS-Kuju-Format]] | Foundation | In progress |
+| [[Track database (`.tdb`)|MSTS-Track-Database]] | First schema | In progress |
+| `tsection.dat` track sections and shapes | Required by `.tdb` | Planned |
+| World files (`.w`) and tile coordinates | Required for `.tdb` cross-references | Planned |
+| Route definition (`.trk`) | Route entry point | Planned |
+| Path files (`.pat`) | Network consumer | Planned |
+| Activities, services, and traffic | Operations | Planned |
+| Rolling stock (`.eng`, `.wag`, `.con`) | Vehicles | Planned |
+| Shapes, descriptors, and textures | Assets | Planned |
+
+## Sources and provenance
+
+The [[MSTS research source register|MSTS-Research-Sources]] records document identity, preservation status, page-level evidence, and unresolved provenance. The initial catalog spans several kinds of evidence:
+
+- **Primary-era documentation:** a locally preserved collection of 2001 Train Simulator authoring notes covers binary conversion, routes, shapes, textures, signals, rolling stock, and related Editors & Tools workflows. Their titles and contents are strong technical evidence, but publisher and distribution provenance still need verification before every document is labeled Microsoft/Kuju documentation.
+- **Community documentation and experiments:** Jim Ward, [Explaining MSTS' Route Folder Structure](https://trainsimulator.org/steam4me/tutorials/rt_fold.html) (22 April 2002; preserved Steam4me copy updated 19 April 2010), and [What Folders Do What in MSTS](https://trainsimulator.org/steam4me/tutorials/how_msts_folders_work.html) (22 January 2002; preserved copy updated 12 April 2010).
+- **Community reverse engineering:** Stephen Dearne (SDTrains), [*A TDB Primer*, v1.2](https://archive.org/download/ukts-archive-files-22001-23000/UKTS_22427_UKTS_22427_TDBPrimer_V1.2.zip/TDB%20Primer%20v1.2.pdf), preserved in the UKTrainSim archive. The local and public copies are byte-identical. On page 2, the primer explicitly notes that the TDB syntax rules were not published as part of the MSTS documentation.
+- **Independent implementation:** [TSRE5](https://github.com/GokuMK/TSRE5), an MSTS/Open Rails route editor with its own TDB and text-file reader/writer implementation.
+- **Community-maintained data:** the [standardized global `tsection.dat`](https://github.com/perpetualKid/tsection.dat), including its compatibility history and index-allocation practices.
+- **Derived implementations:** [Free Train Simulator](https://github.com/perpetualKid/FreeTrainSimulator) and [Open Rails](https://github.com/openrails/openrails), especially their MSTS format and parser modules.
+- **Compatibility documentation:** Open Rails, [Use of MSTS Files](https://open-rails.readthedocs.io/en/latest/compatibility.html), for the content tree and compatibility context.
+
+Source code is evidence of what a particular implementation accepts; it is not automatically a complete specification of what MSTS writes. Where implementations differ or knowledge remains incomplete, the wiki records that explicitly.

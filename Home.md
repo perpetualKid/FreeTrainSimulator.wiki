@@ -43,6 +43,12 @@ See [[News]] for the current feed and links to yearly archives.
 - [[Toolbox]]
 - [[Translations]]
 
+### MSTS domain knowledge
+
+- [[MSTS Content|MSTS-Content]]
+- [[Kuju File Format|MSTS-Kuju-Format]]
+- [[Track Database (.tdb)|MSTS-Track-Database]]
+
 ## Pending and incomplete documentation
 
 The current source of truth for coverage gaps and planned pages is [[Documentation Status|Documentation-Status]]. Use it to track which pages are published, still partial, or only exist as placeholders.
