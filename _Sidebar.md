@@ -25,6 +25,9 @@
 - [[Research Sources|MSTS-Research-Sources]]
 - [[Kuju File Format|MSTS-Kuju-Format]]
 - [[Track Database (.tdb)|MSTS-Track-Database]]
+	- [[Graph and geometry|MSTS-Track-Database#track-graph]]
+	- [[Track-item schemas|MSTS-Track-Database#track-items]]
+	- [[Validation|MSTS-Track-Database#validation-checklist]]
 - [[Track Sections (tsection.dat)|MSTS-Track-Sections]]
 - [[World Files (.w)|MSTS-World-Files]]
 

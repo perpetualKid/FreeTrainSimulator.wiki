@@ -2,7 +2,7 @@
 
 An MSTS world file records the objects placed on one route tile. It supplies visible scenery, static and dynamic track objects, signals, platforms, sidings, roads, and other interactive objects. Terrain elevation and texture data are stored separately under `TILES`; a missing `.w` file can therefore leave the terrain visible while removing the placed objects on it.
 
-This first schema slice concentrates on file and object identity, placement, `TrackObj`, `Dyntrack`, and their relationships with the [[track database|MSTS-Track-Database]] and [[track section database|MSTS-Track-Sections]]. The subtype-specific fields for signals, platforms, crossings, forests, pickups, and other objects remain follow-up work.
+The documented schema covers file and object identity, placement, `TrackObj`, `Dyntrack`, signals, speedposts, platforms, and sidings, together with their relationships to the [[track database|MSTS-Track-Database]] and [[track section database|MSTS-Track-Sections]]. Crossings, forests, pickups, and other subtype-specific records remain follow-up work.
 
 ## Location and tile filename
 
@@ -175,6 +175,61 @@ The signal shape and route `sigcfg.dat` provide the subtype contract. For each u
 
 Preservation tooling should not assume a fixed maximum from the serialized grammar merely because TSRE5 stores 32 subobject slots. It should retain the count, indices, mask, and unknown records as written, then report implementation limits separately.
 
+## Speedpost objects
+
+A world `Speedpost` places the visible shape and carries the rendering data for its digits. It links that object to one or more [[TDB `SpeedPostItem` records|MSTS-Track-Database]]:
+
+```text
+Speedpost (
+    UiD ( object-id )
+    Speed_Digit_Tex ( digit-texture.ace )
+    Speed_Sign_Shape ( face-count
+        face-x face-y face-z face-rotation
+        ...
+    )
+    Speed_Text_Size ( glyph-size step-x step-y )
+    TrItemId ( database-id item-id )
+    ...
+    FileName ( sign-shape.s )
+    StaticFlags ( flags )
+    Position ( x y z )
+    QDirection ( x y z w )
+    VDbId ( id )
+)
+```
+
+The common world-object records can vary in order and some producers may omit optional common fields. The speedpost-specific records have these roles:
+
+| Record or field | Meaning and evidence |
+| --- | --- |
+| `Speed_Digit_Tex` | ACE texture containing the glyphs drawn on the sign. |
+| `Speed_Sign_Shape` count | Number of following sign-face tuples. |
+| Sign-face tuple | Local X, Y, Z position on the shape plus rotation for one text face. FTS and TSRE5 read four values per face. |
+| `Speed_Text_Size` | Glyph size followed by horizontal and vertical step/offset values used when placing successive characters. |
+| `TrItemId` | Repeatable database selector and zero-based item ID. Ordinary rail speedposts select database 0 and identify `SpeedPostItem` records. |
+| `FileName` | Placed `.s` shape containing the physical sign or milepost model. |
+
+FTS uses each sign-face rotation directly as an angle when constructing digit geometry. TSRE5 converts the corresponding authoring angle from degrees in `speedpost.dat` to radians before placing it in the world object, supporting radians as the world-record interpretation. Preserve the serialized value independently of any runtime coordinate conversion.
+
+The `face-count` is not the number of linked tracks. A sign shape can contain several text faces, while repeated `TrItemId` records let one placed object apply to several nearby tracks. FTS renders the configured face set for each linked rail item. Preservation and validation code must therefore retain both cardinalities and must not require them to be equal.
+
+TSRE5 can expand a world speedpost across tracks intersected by a line through the placed sign. It creates another TDB item for each selected track and appends another `TrItemId ( 0 item-id )` record. This is useful evidence for the repeated-link model, but the editor's search distance and creation defaults are not MSTS format requirements.
+
+For one world speedpost, validate:
+
+1. At least one rail link exists unless observed content establishes an intentional unlinked object.
+2. Every database-0 item ID exists, has type `SpeedPostItem`, belongs to an owning vector node, and resolves near the placed object.
+3. All linked rail items have the same low-two-bit subtype: milepost, warning, speed-limit sign, or resume. TSRE5 treats a mismatch as a TDB/world synchronization error.
+4. Speed, displayed number, unit, train-class flags, and angle agree across links when they are intended to represent one sign. TSRE5 editing propagates these values, but preservation tooling should diagnose disagreement rather than overwrite it.
+5. `Speed_Sign_Shape` contains exactly four values per declared face, and `Speed_Text_Size` contains three values.
+6. The shape, digit texture, and each referenced TDB item are retained even when rendering data or flag combinations are unsupported.
+
+### Relationship to `speedpost.dat`
+
+Route `speedpost.dat` is an authoring catalogue, not the per-location operational state. A `Speedpost_Set` can provide separate shape families for speed-limit, warning, resume, and milepost objects, together with speed and milepost digit textures and text sizes. TSRE5 selects one family when creating an object and copies the chosen shape name, face tuples, texture, and text-size values into the world `Speedpost` record.
+
+Consequently, the world record remains self-describing for placement and digit rendering even if the catalogue later changes. Tools should not replace the embedded values merely because the current `speedpost.dat` entry differs. A complete `speedpost.dat` schema is separate follow-up work.
+
 ## Platform and siding objects
 
 A world `Platform` or `Siding` binds one placed marker to the two TDB endpoint records that define its track extent:
@@ -255,6 +310,7 @@ Because Route Editor operations can change UIDs, an overlay can become stale eve
 - Verify all five dynamic-track section slots and their route `tsection.dat` definitions.
 - Apply the TDB/world checks above without assuming a one-to-one vector-section/object relationship.
 - Validate every `TrItemId` against the selected rail or road database.
+- Require all rail items linked from one world speedpost to be `SpeedPostItem` records with one subtype.
 - Require platform and siding world objects to carry two matching, reciprocal TDB endpoint links.
 - Treat Open Rails overlays as a separate layer and reject UID/type mismatches.
 
@@ -267,6 +323,7 @@ Because Route Editor operations can change UIDs, an overlay can become stale eve
 | Shared fields and object dispatch | FTS [`World.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/World.cs); TSRE5 [`WorldObj.cpp`](https://github.com/GokuMK/TSRE5/blob/master/WorldObj.cpp) |
 | Static track | FTS [`World.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/World.cs); TSRE5 [`TrackObj.cpp`](https://github.com/GokuMK/TSRE5/blob/master/TrackObj.cpp) |
 | Dynamic track | FTS [`World.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/World.cs) and [`Track.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/Track.cs); TSRE5 [`DynTrackObj.cpp`](https://github.com/GokuMK/TSRE5/blob/master/DynTrackObj.cpp) |
+| Speedposts | FTS [`TrackItem.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/TrackItem.cs), [`World.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/World.cs), and [`DynamicShapes.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/ActivityRunner/Viewer3D/Shapes/DynamicShapes.cs); TSRE5 [`TRitem.cpp`](https://github.com/GokuMK/TSRE5/blob/master/TRitem.cpp), [`SpeedpostObj.cpp`](https://github.com/GokuMK/TSRE5/blob/master/SpeedpostObj.cpp), [`SpeedPost.cpp`](https://github.com/GokuMK/TSRE5/blob/master/SpeedPost.cpp), and [`SpeedPostDAT.cpp`](https://github.com/GokuMK/TSRE5/blob/master/SpeedPostDAT.cpp) |
 | Platforms and sidings | FTS [`TrackItem.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/TrackItem.cs) and [`World.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/World.cs); TSRE5 [`TRitem.cpp`](https://github.com/GokuMK/TSRE5/blob/master/TRitem.cpp), [`PlatformObj.cpp`](https://github.com/GokuMK/TSRE5/blob/master/PlatformObj.cpp), and [`TDB.cpp`](https://github.com/GokuMK/TSRE5/blob/master/TDB.cpp) |
 | TDB/world worked examples | Stephen Dearne, [*A TDB Primer*, v1.2](https://archive.org/download/ukts-archive-files-22001-23000/UKTS_22427_UKTS_22427_TDBPrimer_V1.2.zip/TDB%20Primer%20v1.2.pdf#page=4), pages 4-8 |
 
@@ -279,7 +336,7 @@ FTS retains Open Rails parser ancestry, so those projects are one derived implem
 - Determine the ordering and meaning of repeated `JNodePosn` records for every junction shape.
 - Measure positional and angular tolerances used by MSTS and Route Editor when reconciling TDB and world records.
 - Document empty dynamic-track section slots and Route Editor repair/rebuild behavior.
-- Expand the remaining interactive object subtypes and their expected rail/road `TrItemId` links; complete signal and platform/siding flag semantics from original evidence.
+- Expand the remaining interactive object subtypes and their expected rail/road `TrItemId` links; complete speedpost, signal, and platform/siding flag semantics from original evidence.
 - Document `.ws` world-sound files separately.
 
 ## Sources

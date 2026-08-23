@@ -6,6 +6,13 @@ The file normally resides in the route root. Its base name is supplied by the ro
 
 Stephen Dearne's community-researched [*A TDB Primer*, v1.2](https://archive.org/download/ukts-archive-files-22001-23000/UKTS_22427_UKTS_22427_TDBPrimer_V1.2.zip/TDB%20Primer%20v1.2.pdf#page=2) states that the TDB syntax rules were not published in the MSTS documentation. The primer therefore supplies worked observations of Route Editor output, not an official schema. The descriptions below combine those observations with content samples and implementation evidence.
 
+**On this page**
+
+- **Foundations:** [Serialization](#serialization) · [Index spaces](#index-spaces)
+- **Network model:** [Track graph](#track-graph) ([pins](#pins), [universal IDs](#universal-id-uid)) · [Vector nodes and sections](#vector-nodes-and-sections)
+- **Track-item schemas:** [Overview](#track-items) · [Signals](#signal-items) · [Speedposts](#speedpost-items) · [Platforms and sidings](#platform-and-siding-items)
+- **Integration and reference:** [Coordinate model](#coordinate-model) · [Cross-file relationships](#cross-file-relationships) · [Validation](#validation-checklist) · [Implementation map](#fts-implementation-map) · [Open questions](#open-questions) · [Sources](#sources)
+
 ## Serialization
 
 FTS reads `.tdb` through the [[Kuju structured file format|MSTS-Kuju-Format]] text reader. A representative outline is:
@@ -106,10 +113,10 @@ The primer's minimal track example on [pages 5-8](https://archive.org/download/u
 
 | Token | Purpose |
 | --- | --- |
-| `SignalItem` | Signal location and signal-specific links/directions. |
-| `SpeedPostItem` | Speed limit, warning, resume, or milepost information. |
-| `PlatformItem` | One endpoint of a platform, linked to its opposite endpoint. |
-| `SidingItem` | One endpoint of a named siding, linked to its opposite endpoint. |
+| [`SignalItem`](#signal-items) | Signal location and signal-specific links/directions. |
+| [`SpeedPostItem`](#speedpost-items) | Speed limit, warning, resume, or milepost information. |
+| [`PlatformItem`](#platform-and-siding-items) | One endpoint of a platform, linked to its opposite endpoint. |
+| [`SidingItem`](#platform-and-siding-items) | One endpoint of a named siding, linked to its opposite endpoint. |
 | `CrossoverItem` | One side of a crossover and its node/shape association. |
 | `LevelCrItem` | Rail-side level-crossing location. |
 | `PickupItem` | Fuel, water, freight, or other pickup location. |
@@ -177,6 +184,65 @@ Signal-item validation should check:
 6. Every linked world `SignalUnit` selects database 0 for the rail TDB and points back to this `SignalItem` ID.
 
 Missing world links, wrong track-item types, absent vector-node references, and mismatched signal subtypes are all diagnosed by TSRE5. The TDB Primer's pages 36-45 describe Route Editor signal-repair and TDB-rebuild behavior, but do not define every field above; implementation-derived meanings remain labeled accordingly.
+
+### Speedpost items
+
+`SpeedPostItem` covers four related trackside functions: mileposts, advance warnings, speed-limit signs, and resume signs. A placed [[world `Speedpost` object|MSTS-World-Files]] can reference one or more of these TDB items when the same sign applies to several tracks.
+
+The type-specific record is variable-length:
+
+```text
+SpeedPostItem (
+    TrItemId ( item-id )
+    TrItemSData ( section-distance common-value )
+    TrItemRData ( x y z tile-x tile-z )
+    SpeedpostTrItemData ( flags [primary-value] [display-number] angle )
+)
+```
+
+The brackets describe conditional fields, not literal syntax. FTS/Open Rails and TSRE5 support this base sequence:
+
+1. `flags` is always first.
+2. `primary-value` is present for mileposts, warnings, and speed-limit signs, but normally absent for resume signs. It is a displayed distance for a milepost and a speed value for warning and limit signs.
+3. `display-number` is present when flag bit 4 is set.
+4. `angle` is always the last value.
+
+Do not parse or rewrite this block as a fixed four-value tuple. TSRE5 retains the actual value count, and its normal newly-created records contain three values for mileposts, warnings, and limits, but two for resume signs. Enabling the optional number adds one value. A preservation reader should retain the original flags, arity, and value sequence, including combinations it does not understand.
+
+The low two flag bits select the subtype. This interpretation is shared by the derived FTS/Open Rails lineage and independent TSRE5 code:
+
+| Bits 1-0 | Subtype | Normal base fields after `flags` |
+| --- | --- | --- |
+| `00` | Milepost | displayed distance, angle |
+| `01` | Advance warning | speed, angle |
+| `10` | Speed-limit sign | speed, angle |
+| `11` | Resume sign | angle |
+
+Additional flag meanings supported by both implementations, except where noted, are:
+
+| Bit | Mask | Implementation-supported meaning |
+| ---: | ---: | --- |
+| 3 | `0x008` | TSRE5 uses this to add a speed value before the displayed number, notably for a milepost. Its original MSTS scope and wording are not established. |
+| 4 | `0x010` | Include and display the optional `display-number` instead of the normal speed representation. |
+| 5 | `0x020` | Applies to passenger trains. |
+| 6 | `0x040` | Applies to freight trains. |
+| 7 | `0x080` | Applies to both passenger and freight trains. |
+| 8 | `0x100` | Speed is in miles per hour when set; implementations treat clear as metric kilometres per hour. |
+| 9 | `0x200` | Display a decimal point in the optional number representation. |
+
+Bits 5, 6, and 7 are not necessarily a conventional mutually exclusive enum in serialized content. Preserve their exact combination. Bit 2 and all unlisted bits remain unresolved.
+
+FTS calls the `primary-value` property `Distance` because the same slot serves speedposts and mileposts. It also truncates a milepost value while parsing one bit-9 combination. That is implementation behavior, not an established serialization rule; preservation code should retain the numeric token without applying the truncation.
+
+FTS and TSRE5 treat the final angle as radians. TSRE5 flips a speedpost by adding $\pi$ and normalizes newly authored angles around a full turn. The serialized format does not itself declare a required range, so readers should preserve out-of-range values while diagnostics may compare normalized angles.
+
+Speedpost-item validation should check:
+
+1. The item is referenced by an owning vector node and its two location forms resolve to the same track point.
+2. The field count is compatible with the subtype and understood optional flags, while unknown combinations remain recoverable.
+3. Every world link selects database 0 and resolves to this `SpeedPostItem`.
+4. All TDB items linked from one world speedpost have the same low-two-bit subtype. TSRE5 diagnoses subtype disagreement.
+5. Speed, displayed number, unit, train-class flags, and angle are compared across a multi-track group. TSRE5 propagates these values while editing, but only subtype equality is currently confirmed as an explicit load-time validation, so disagreement in the other fields should be reported without destructive normalization.
 
 ### Platform and siding items
 
@@ -261,6 +327,7 @@ Global `tsection.dat` supplies the shared section and shape tables. A route-loca
 - Node 0 is unused; all pin links refer to nodes in the range 1 through the declared count.
 - Track-item IDs match their zero-based table positions.
 - Every `TrItemRef` points to an existing item.
+- World speedposts resolve to subtype-compatible `SpeedPostItem` records, preserving their variable-length data.
 - Paired platform and siding items refer to one another.
 - Section and shape indices exist in the combined global and route track-section definitions.
 - World tiles and UIDs resolve to compatible placed objects where such objects are expected.
@@ -283,7 +350,7 @@ The FTS source retains ancestry from Open Rails but is actively separating legac
 
 - Confirm the semantic meaning and bit layout of both vector-section flags across a representative route corpus.
 - Name and define the integer discarded in `UiD` and the commonly `00` vector-section field.
-- Document the remaining type-specific track-item records and complete the signal and platform/siding flag tables.
+- Document the remaining type-specific track-item records and complete the speedpost, signal, and platform/siding flag tables.
 - Establish exact consistency rules between `.tdb` vector sections and world-file track objects.
 - Record repair behavior of the MSTS Route Editor for stale counts, orphan items, and broken links.
 

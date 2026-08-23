@@ -16,7 +16,8 @@ Build preservation-oriented MSTS documentation from multiple independent kinds o
 2. Read `MSTS-Content.md` for scope, evidence classes, conventions, and roadmap.
 3. Read `MSTS-Research-Sources.md` for verified document identities and preservation status.
 4. Read the existing topic page before researching or editing it.
-5. Inspect `git status --short --untracked-files=all`; preserve unrelated and user-authored changes.
+5. Read the **Wiki repository organization** section in `Code-Development.md` before creating, renaming, reorganizing, or substantially expanding pages. Follow its flat-page naming, sidebar, asset, and long-page navigation conventions.
+6. Inspect `git status --short --untracked-files=all`; preserve unrelated and user-authored changes.
 
 ## Research Procedure
 

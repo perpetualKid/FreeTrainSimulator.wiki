@@ -166,6 +166,11 @@ Exact-title searches did not locate public mirrors of the foundational 2001 Word
 - Platform name, station, minimum waiting time, and passenger count are serialized on both platform endpoints; siding name is serialized on both siding endpoints. Diagnose disagreement without discarding either copy.
 - TSRE5 interprets TDB endpoint flag bit 0 as disabled and world `PlatformData`/`SidingData` bits 1 and 2 as left/right side. Other bits and original MSTS defaults remain unresolved.
 - TSRE5's `0xFFFF0000` value on a newly created second endpoint is implementation authoring behavior, not an established MSTS requirement.
+- `SpeedPostItem.SpeedpostTrItemData` is variable-length: flags come first, angle comes last, non-resume types normally include a speed or milepost-distance value, and flag bit 4 adds a displayed-number value.
+- Speedpost flag bits 1-0 select milepost (`00`), warning (`01`), speed-limit sign (`10`), or resume (`11`). Implementations also support passenger, freight, unit, alternate-number, and decimal-display flags; bit 2 and the original scope of bit 3 remain unresolved.
+- One world `Speedpost` stores digit texture, counted four-value text-face tuples, three-value text sizing, and repeatable `TrItemId` links. Sign-face count and linked-track count are independent.
+- Ordinary speedpost links select database 0 and identify TDB `SpeedPostItem` records. TSRE5 requires linked rail items to share one subtype and propagates speed, number, unit, train class, and angle while editing multi-track objects.
+- Route `speedpost.dat` supplies authoring families for speed, warning, resume, and milepost shapes and text rendering. Editors copy selected values into each world object; it is not the per-location TDB state.
 - Several `TrVectorSection` flags and consumed/reserved fields remain uncertain.
 - Tolerant FTS/Open Rails parsing does not prove equivalent MSTS/editor tolerance.
 
@@ -204,7 +209,7 @@ After the signal-item/world-signal slice was integrated, focused wiki validation
 
 ## Recommended next work
 
-1. Document TDB speedpost records and their world `Speedpost` object links.
+1. Document level-crossing records and their rail/road world links.
 2. Continue the remaining TDB item and world interactive-object schemas together, preserving unknown and repeated records.
 3. Test unknown vector-section fields, TDB/world tolerances, and Route Editor repair behavior against a route corpus.
 4. Test `tsection.dat` collection headers, duplicate IDs, uncertain shape fields, and dynamic-track conversion against original content and a controlled MSTS/Route Editor installation.

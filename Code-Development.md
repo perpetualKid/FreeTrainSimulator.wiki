@@ -29,6 +29,7 @@ Keep rendered wiki pages in the repository root for predictable GitHub Wiki page
 - Give growing topic families a clear filename prefix, such as `MSTS-`, `News-`, or `Development-`.
 - Keep every page basename unique across the repository so short internal page links remain unambiguous.
 - Add each published page to `_Sidebar.md` under its reader-facing section.
+- Give long technical pages a compact, curated **On this page** block near the introduction. Add only two to four durable category links beneath that page in `_Sidebar.md`; keep detailed subsection links on the page so global navigation does not become a second table of contents.
 - Place images and other page assets under `media/<topic>/`; use stable relative paths and descriptive filenames.
 - Place scripts, research workflow files, and agent support material under `.github/` rather than alongside published pages.
 - Treat page renames or moves as migrations: update inbound links, sidebar entries, validators, and external references together.

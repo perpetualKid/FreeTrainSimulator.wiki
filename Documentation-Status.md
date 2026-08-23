@@ -21,9 +21,9 @@ This page is the source of truth for wiki coverage. Use it to track which topics
 | Architecture | Content format / storage | Published | [Content Format](Content-Storage) | Good rationale and adoption notes. |
 | MSTS knowledge | Content structure and roadmap | Published | [MSTS Content](MSTS-Content) | Entry point and target structure for preservation work. |
 | MSTS knowledge | Kuju structured file format | Partial | [Kuju File Format](MSTS-Kuju-Format) | Text and binary foundations; SIMISA signature details remain incomplete. |
-| MSTS knowledge | Track database (`.tdb`) | Partial | [Track Database (.tdb)](MSTS-Track-Database) | Graph, vector sections, signals, platforms, and sidings documented; remaining item types and unknown fields need expansion. |
+| MSTS knowledge | Track database (`.tdb`) | Partial | [Track Database (.tdb)](MSTS-Track-Database) | Graph, vector sections, signals, speedposts, platforms, and sidings documented; remaining item types and unknown fields need expansion. |
 | MSTS knowledge | Track sections (`tsection.dat`) | Partial | [Track Sections](MSTS-Track-Sections) | Global and dynamic-track grammars documented; uncertain fields and producer-specific bounds need experiments. |
-| MSTS knowledge | World files (`.w`) | Partial | [World Files](MSTS-World-Files) | Tile/object identity, track-bearing records, signals, platforms, and sidings documented; remaining interactive subtypes and uncertain flags need expansion. |
+| MSTS knowledge | World files (`.w`) | Partial | [World Files](MSTS-World-Files) | Tile/object identity, track-bearing records, signals, speedposts, platforms, and sidings documented; remaining interactive subtypes and uncertain flags need expansion. |
 | Tooling | Toolbox | Partial | [[Toolbox]] | Page exists, but needs usage and workflow coverage. |
 | Localization | Translations | Partial | [[Translations]] | Page exists, but needs contributor workflow and conventions. |
 | News-linked feature | GameSave format | Planned | n/a | News item exists, but no dedicated deep-dive page yet. |
@@ -32,7 +32,7 @@ This page is the source of truth for wiki coverage. Use it to track which topics
 
 ## Next documentation priorities
 
-1. Expand [[Track Database (.tdb)|MSTS-Track-Database]] with speedpost records and their [[world-object links|MSTS-World-Files]].
+1. Document level-crossing records and their rail/road [[track-database|MSTS-Track-Database]] and [[world-object links|MSTS-World-Files]].
 2. Test `tsection.dat` collection bounds, duplicate IDs, and dynamic-track conversion against original content and the MSTS Route Editor.
 3. Expand world-file interactive object subtypes and their expected rail/road `TrItemId` links.
 4. Expand [[Toolbox]] and [[Translations]] into their canonical workflow pages.
