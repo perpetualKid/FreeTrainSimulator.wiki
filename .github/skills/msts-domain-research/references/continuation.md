@@ -185,6 +185,12 @@ Exact-title searches did not locate public mirrors of the foundational 2001 Word
 - The second crossover value is a `TrackShape` index in `tsection.dat`. TSRE5 passes the placed shape index to both members; for `CrossOverShape` definitions it transforms each `XoverPts` coordinate and creates a pair only when that point resolves to exactly two nearby vector-node positions.
 - The TDB Primer pages 21-25 provide community-observed crossover, `TrItemTable`, and `TrItemRef` examples that corroborate the two-member structure and graph ownership. They are not an official field specification.
 - Crossovers have no expected world-object owner in the examined evidence. TSRE5 diagnoses world `TrItemId` references to crossover items as erroneous. Preserve unexpected links and malformed pairs for inspection rather than deleting or normalizing them during validation.
+- `PickupItem` uses the common location records plus `PickupTrItemData ( current-quantity flags )` in Open Rails and TSRE5. TSRE5 edits the first value as current content; the hexadecimal second value remains unresolved. The current FTS item model omits this block and `TrItemPData`, so preservation tooling must not follow that lossy subset.
+- World `Pickup` records contain two-value `SpeedRange`, `PickupType`, `PickupAnimData`, and `PickupCapacity` records plus repeatable `TrItemId` links. Open Rails interprets speed range as metres per second and converts capacity values from pounds; TSRE5 treats the second pickup-type value 1 as infinite supply. These units and option semantics remain implementation-derived pending primary or experimental confirmation.
+- TDB `HazzardItem` preserves the historical spelling and has no type-specific payload in the examined implementations. The corresponding world token is `Hazard` and normally links to one rail item.
+- `SoundRegionItem` contains `TrItemSRData ( value-1 track-type rotation )`. TSRE5 initializes the unresolved first value to zero, mirrors the second value to world `SoundregionTrackType`, and uses the third as rotation. One world `Soundregion` can carry repeated links to items on several vector nodes.
+- The current FTS/Open Rails world parsers examined do not model `Soundregion`; TSRE5 is the only complete implementation evidence currently recorded for that cross-file contract. Do not turn its authoring search distance, defaults, or link cardinality into MSTS grammar requirements.
+- `EmptyItem` is ID-only in both TDB and RDB. TSRE5 converts deleted items to empty slots, removes graph references, and can reuse their IDs. Empty slots should have no vector-node or world owners and must not be compacted without coordinated reference rewriting.
 - Several `TrVectorSection` flags and consumed/reserved fields remain uncertain.
 - Tolerant FTS/Open Rails parsing does not prove equivalent MSTS/editor tolerance.
 
@@ -225,10 +231,11 @@ After the signal-item/world-signal slice was integrated, focused wiki validation
 
 1. Continue the remaining TDB item and world interactive-object schemas together, preserving unknown and repeated records.
 2. Test malformed and producer-specific crossover pairs, shape disagreements, and crossover-point tolerances against original content or controlled MSTS/Route Editor experiments.
-3. Confirm level-crossing timing, flag, count, and crash-probability semantics against original content or controlled MSTS/Route Editor experiments.
-4. Test unknown vector-section fields, TDB/world tolerances, and Route Editor repair behavior against a route corpus.
-5. Test `tsection.dat` collection headers, duplicate IDs, uncertain shape fields, and dynamic-track conversion against original content and a controlled MSTS/Route Editor installation.
-6. Document route (`.trk`) and path (`.pat`) files, then activities/services/traffic.
-7. In parallel, establish provenance and public preservation copies for the 2001 Word collection.
+3. Confirm pickup capacity units, pickup flags, and sound-region tuple semantics against primary notes, original content, or controlled MSTS experiments.
+4. Confirm level-crossing timing, flag, count, and crash-probability semantics against original content or controlled MSTS/Route Editor experiments.
+5. Test unknown vector-section fields, TDB/world tolerances, and Route Editor repair behavior against a route corpus.
+6. Test `tsection.dat` collection headers, duplicate IDs, uncertain shape fields, and dynamic-track conversion against original content and a controlled MSTS/Route Editor installation.
+7. Document route (`.trk`) and path (`.pat`) files, then activities/services/traffic.
+8. In parallel, establish provenance and public preservation copies for the 2001 Word collection.
 
 For every new topic, update the roadmap and source register rather than leaving discoveries only in chat history.

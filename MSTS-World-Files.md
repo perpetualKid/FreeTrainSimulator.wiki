@@ -2,7 +2,7 @@
 
 An MSTS world file records the objects placed on one route tile. It supplies visible scenery, static and dynamic track objects, signals, platforms, sidings, roads, and other interactive objects. Terrain elevation and texture data are stored separately under `TILES`; a missing `.w` file can therefore leave the terrain visible while removing the placed objects on it.
 
-The documented schema covers file and object identity, placement, `TrackObj`, `Dyntrack`, signals, speedposts, level crossings, platforms, and sidings, together with their relationships to the [[track database|MSTS-Track-Database]] and [[track section database|MSTS-Track-Sections]]. Forests, pickups, and other subtype-specific records remain follow-up work.
+The documented schema covers file and object identity, placement, `TrackObj`, `Dyntrack`, signals, speedposts, level crossings, platforms, sidings, pickups, hazards, and sound regions, together with their relationships to the [[track database|MSTS-Track-Database]] and [[track section database|MSTS-Track-Sections]]. Forests and other subtype-specific records remain follow-up work.
 
 ## Location and tile filename
 
@@ -321,6 +321,84 @@ For each world platform or siding, validate:
 
 FTS shares one `StationObject` parser for the repeated links; its current model exposes `PlatformData` for platforms but not `SidingData`. TSRE5 independently parses and writes both records. This is an implementation coverage difference, not evidence that `SidingData` is absent from the MSTS schema.
 
+## Pickups, hazards, and sound regions
+
+These world objects own point items in the rail TDB. Their visible transform and their linked track position are separate and should be validated independently.
+
+### Pickup objects
+
+```text
+Pickup (
+    UiD ( object-id )
+    SpeedRange ( minimum-speed maximum-speed )
+    PickupType ( type-id option-value )
+    PickupAnimData ( animation-option animation-rate )
+    PickupCapacity ( capacity feed-rate )
+    TrItemId ( database-id item-id )
+    CollideFlags ( flags )
+    FileName ( shape-file.s )
+    Position ( x y z )
+    QDirection ( x y z w )
+    VDbId ( id )
+)
+```
+
+FTS/Open Rails and TSRE5 agree that the four pickup-specific records contain two numeric values each. Their names and implementation interpretations are:
+
+| Record | Implementation-supported interpretation |
+| --- | --- |
+| `SpeedRange` | Minimum and maximum train speed accepted by the pickup. Open Rails interprets the serialized values as metres per second. |
+| `PickupType` | Pickup category followed by an option value. TSRE5 treats the second value 1 as infinite supply; Open Rails discards it as unresolved. Preserve both values. |
+| `PickupAnimData` | Animation option and animation rate or duration. The implementations differ in naming, so retain the raw pair. |
+| `PickupCapacity` | Configured capacity and feed rate. Open Rails converts both serialized values from pounds to internal kilograms and kilograms per second; TSRE5 exposes the raw values as capacity and fill rate. Original MSTS units still need primary or experimental confirmation. |
+| `TrItemId` | Normally one `(0, item-id)` pair selecting a TDB `PickupItem`. Open Rails stores this as a list, while TSRE5's ordinary authoring path writes one link. Preserve every occurrence. |
+
+Current quantity is not stored in `PickupCapacity`; TSRE5 reads and edits it through the linked TDB item's `PickupTrItemData` first value. A validator should compare capacity and current quantity only as distinct states, not force them equal.
+
+### Hazard objects
+
+```text
+Hazard (
+    UiD ( object-id )
+    TrItemId ( database-id item-id )
+    FileName ( shape-file.s )
+    Position ( x y z )
+    QDirection ( x y z w )
+    VDbId ( id )
+)
+```
+
+An ordinary hazard has no subtype-specific world payload beyond its shape, transform, and one rail link. The link normally selects database 0 and a TDB `HazzardItem`; note the spelling difference between the world and TDB tokens. TSRE5 validates the selected type, while the Open Rails parser reads but discards the database selector. Preservation tools must retain both link values.
+
+### Sound-region objects
+
+```text
+Soundregion (
+    SoundregionRoty ( rotation )
+    SoundregionTrackType ( track-type )
+    TrItemId ( database-id item-id )
+    TrItemId ( database-id item-id )
+    UiD ( object-id )
+    FileName ( shape-file.s )
+    StaticFlags ( flags )
+    Position ( x y z )
+    QDirection ( x y z w )
+    VDbId ( id )
+)
+```
+
+The second `TrItemId` illustrates repetition rather than a required count. TSRE5 parses and writes both sound-region-specific scalar records and any number of links. It uses `SoundregionTrackType` to select the track-sound category and requires it to match the second value of every linked TDB item's `TrItemSRData`. It mirrors `SoundregionRoty` into each linked item's third value and rotates the world quaternion consistently when flipping the region.
+
+The current FTS/Open Rails world parsers examined in this slice do not model `Soundregion`, although their TDB parser recognizes `SoundRegionItem`. TSRE5 is therefore the only implementation lineage currently supporting the complete cross-file contract here. Treat its behavior as independent implementation evidence, not as proof of fixed MSTS defaults, link count, or angular range.
+
+For these object types, validate:
+
+1. Every link retains its database selector and resolves to the expected item type.
+2. Pickup and hazard links normally select the rail TDB; unexpected selectors are diagnosed without rewriting them.
+3. A pickup's world configuration remains distinct from its linked item's current-content value and unresolved flags.
+4. Every linked sound-region item agrees with the world track type; rotations are compared modulo a full turn while raw values are preserved.
+5. Missing, duplicate, or multiply owned items are reported without deleting either the world object or TDB record.
+
 ## TDB and world consistency
 
 The TDB is the operational network; world files are the placed-object representation. A train can still follow TDB geometry when its visible world object is absent, which demonstrates that neither file is a complete substitute for the other.
@@ -363,6 +441,8 @@ Because Route Editor operations can change UIDs, an overlay can become stale eve
 - Require all rail items linked from one world speedpost to be `SpeedPostItem` records with one subtype.
 - Resolve every level-crossing link through its selected TDB or RDB and require a `LevelCrItem`, while preserving count and pairing disagreements.
 - Require platform and siding world objects to carry two matching, reciprocal TDB endpoint links.
+- Resolve pickup and hazard links to their matching rail item types, retaining pickup configuration and TDB current-content data separately.
+- Preserve repeated sound-region links and compare their track type and rotation with the world object.
 - Treat Open Rails overlays as a separate layer and reject UID/type mismatches.
 
 ## Implementation evidence
@@ -377,6 +457,8 @@ Because Route Editor operations can change UIDs, an overlay can become stale eve
 | Speedposts | FTS [`TrackItem.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/TrackItem.cs), [`World.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/World.cs), and [`DynamicShapes.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/ActivityRunner/Viewer3D/Shapes/DynamicShapes.cs); TSRE5 [`TRitem.cpp`](https://github.com/GokuMK/TSRE5/blob/master/TRitem.cpp), [`SpeedpostObj.cpp`](https://github.com/GokuMK/TSRE5/blob/master/SpeedpostObj.cpp), [`SpeedPost.cpp`](https://github.com/GokuMK/TSRE5/blob/master/SpeedPost.cpp), and [`SpeedPostDAT.cpp`](https://github.com/GokuMK/TSRE5/blob/master/SpeedPostDAT.cpp) |
 | Level crossings | FTS [`TrackItem.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/TrackItem.cs) and [`World.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/World.cs); TSRE5 [`TRitem.cpp`](https://github.com/GokuMK/TSRE5/blob/master/TRitem.cpp), [`LevelCrObj.cpp`](https://github.com/GokuMK/TSRE5/blob/master/LevelCrObj.cpp), and [`TDB.cpp`](https://github.com/GokuMK/TSRE5/blob/master/TDB.cpp) |
 | Platforms and sidings | FTS [`TrackItem.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/TrackItem.cs) and [`World.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/World.cs); TSRE5 [`TRitem.cpp`](https://github.com/GokuMK/TSRE5/blob/master/TRitem.cpp), [`PlatformObj.cpp`](https://github.com/GokuMK/TSRE5/blob/master/PlatformObj.cpp), and [`TDB.cpp`](https://github.com/GokuMK/TSRE5/blob/master/TDB.cpp) |
+| Pickups and hazards | FTS [`TrackItem.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/TrackItem.cs) and Open Rails [`WorldFile.cs`](https://github.com/openrails/openrails/blob/master/Source/Orts.Formats.Msts/WorldFile.cs); TSRE5 [`TRitem.cpp`](https://github.com/GokuMK/TSRE5/blob/master/TRitem.cpp), [`PickupObj.cpp`](https://github.com/GokuMK/TSRE5/blob/master/PickupObj.cpp), [`HazardObj.cpp`](https://github.com/GokuMK/TSRE5/blob/master/HazardObj.cpp), and [`TDB.cpp`](https://github.com/GokuMK/TSRE5/blob/master/TDB.cpp) |
+| Sound regions | FTS [`TrackItem.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/TrackItem.cs); TSRE5 [`TRitem.cpp`](https://github.com/GokuMK/TSRE5/blob/master/TRitem.cpp), [`SoundRegionObj.cpp`](https://github.com/GokuMK/TSRE5/blob/master/SoundRegionObj.cpp), and [`TDB.cpp`](https://github.com/GokuMK/TSRE5/blob/master/TDB.cpp) |
 | TDB/world worked examples | Stephen Dearne, [*A TDB Primer*, v1.2](https://archive.org/download/ukts-archive-files-22001-23000/UKTS_22427_UKTS_22427_TDBPrimer_V1.2.zip/TDB%20Primer%20v1.2.pdf#page=4), pages 4-8 |
 
 FTS retains Open Rails parser ancestry, so those projects are one derived implementation lineage. TSRE5 is used as independent implementation evidence. Their agreement supports field layouts and coordinate conversion; it does not establish all MSTS validation tolerances.
@@ -388,7 +470,7 @@ FTS retains Open Rails parser ancestry, so those projects are one derived implem
 - Determine the ordering and meaning of repeated `JNodePosn` records for every junction shape.
 - Measure positional and angular tolerances used by MSTS and Route Editor when reconciling TDB and world records.
 - Document empty dynamic-track section slots and Route Editor repair/rebuild behavior.
-- Expand the remaining interactive object subtypes and their expected rail/road `TrItemId` links; complete speedpost, signal, level-crossing, and platform/siding flag semantics from original evidence.
+- Expand the remaining interactive object subtypes and their expected rail/road `TrItemId` links; complete pickup, sound-region, speedpost, signal, level-crossing, and platform/siding semantics from original evidence.
 - Document `.ws` world-sound files separately.
 
 ## Sources

@@ -10,7 +10,7 @@ Stephen Dearne's community-researched [*A TDB Primer*, v1.2](https://archive.org
 
 - **Foundations:** [Serialization](#serialization) · [Index spaces](#index-spaces)
 - **Network model:** [Track graph](#track-graph) ([pins](#pins), [universal IDs](#universal-id-uid)) · [Vector nodes and sections](#vector-nodes-and-sections)
-- **Track-item schemas:** [Overview](#track-items) · [Crossovers](#crossover-items) · [Signals](#signal-items) · [Speedposts](#speedpost-items) · [Level crossings](#level-crossing-items) · [Platforms and sidings](#platform-and-siding-items)
+- **Track-item schemas:** [Overview](#track-items) · [Crossovers](#crossover-items) · [Signals](#signal-items) · [Speedposts](#speedpost-items) · [Level crossings](#level-crossing-items) · [Platforms and sidings](#platform-and-siding-items) · [Other point items](#pickup-hazard-sound-region-and-empty-items)
 - **Integration and reference:** [Coordinate model](#coordinate-model) · [Cross-file relationships](#cross-file-relationships) · [Validation](#validation-checklist) · [Implementation map](#fts-implementation-map) · [Open questions](#open-questions) · [Sources](#sources)
 
 ## Serialization
@@ -119,10 +119,10 @@ The primer's minimal track example on [pages 5-8](https://archive.org/download/u
 | [`SidingItem`](#platform-and-siding-items) | One endpoint of a named siding, linked to its opposite endpoint. |
 | [`CrossoverItem`](#crossover-items) | One track-side member of a reciprocal crossover pair. |
 | [`LevelCrItem`](#level-crossing-items) | Rail- or road-side level-crossing location in the TDB or RDB that contains it. |
-| `PickupItem` | Fuel, water, freight, or other pickup location. |
-| `SoundRegionItem` | Boundary or point controlling track sound regions. |
-| `HazzardItem` | Hazard location; the token preserves the original spelling. |
-| `EmptyItem` | Placeholder, often evidence of incomplete or damaged content. |
+| [`PickupItem`](#pickup-hazard-sound-region-and-empty-items) | Fuel, water, freight, or other pickup location. |
+| [`SoundRegionItem`](#pickup-hazard-sound-region-and-empty-items) | Boundary or point controlling track sound regions. |
+| [`HazzardItem`](#pickup-hazard-sound-region-and-empty-items) | Hazard location; the token preserves the original spelling. |
+| [`EmptyItem`](#pickup-hazard-sound-region-and-empty-items) | ID-only unused table slot, including slots left or reused by editors. |
 
 Common child records include:
 
@@ -363,6 +363,77 @@ Platform and siding validation should check:
 5. Names and, for platforms, station/waiting/passenger values agree across the pair; disagreements are diagnosed without data loss.
 6. The two endpoints define a valid track span. Do not compute length as a simple difference of section distances unless both belong to the same vector node.
 
+### Pickup, hazard, sound-region, and empty items
+
+These four compact item forms share the same table and vector-node ownership model, but their type-specific payloads and world relationships differ.
+
+#### Pickup items
+
+```text
+PickupItem (
+    TrItemId ( item-id )
+    TrItemSData ( section-distance common-value )
+    TrItemPData ( x z tile-x tile-z )
+    TrItemRData ( x y z tile-x tile-z )
+    PickupTrItemData ( current-quantity flags )
+)
+```
+
+Open Rails and TSRE5 accept the common `TrItemPData` record and parse `PickupTrItemData` as one numeric value followed by hexadecimal flags. TSRE5 treats the first value as the pickup's current content: editing it changes whether the pickup is empty or broken, while the world object's `PickupCapacity` remains the configured capacity and feed rate. The second value's bit layout remains unresolved. The current FTS `PickupItem` model retains only `TrItemId`, `TrItemSData`, and `TrItemRData`; this coverage difference must not be used to discard the other records.
+
+A pickup item normally belongs to one rail vector node and is selected by a [[world `Pickup` object|MSTS-World-Files]] through `TrItemId ( 0 item-id )`. Preserve multiple or nonzero-selector links if encountered, but diagnose them separately from the ordinary one-item rail relationship.
+
+#### Hazard items
+
+```text
+HazzardItem (
+    TrItemId ( item-id )
+    TrItemSData ( section-distance common-value )
+    TrItemPData ( x z tile-x tile-z )
+    TrItemRData ( x y z tile-x tile-z )
+)
+```
+
+The serialized TDB token is `HazzardItem`, preserving the historical spelling, while the world token is `Hazard`. No hazard-specific TDB payload is parsed by FTS/Open Rails or TSRE5. Open Rails and TSRE5 accept `TrItemPData`; the current FTS model omits it. A world hazard normally selects one rail `HazzardItem` through `TrItemId ( 0 item-id )`.
+
+#### Sound-region items
+
+```text
+SoundRegionItem (
+    TrItemId ( item-id )
+    TrItemSData ( section-distance common-value )
+    TrItemPData ( x z tile-x tile-z )
+    TrItemRData ( x y z tile-x tile-z )
+    TrItemSRData ( value-1 track-type rotation )
+)
+```
+
+FTS/Open Rails parse `TrItemSRData` as two integers followed by one float. Independent TSRE5 stores all three as numeric values and supplies the strongest current semantic evidence:
+
+- `value-1` is initialized to zero and remains unresolved;
+- `track-type` is compared with and edited from the world object's `SoundregionTrackType`;
+- `rotation` is used as the sound-region direction, flipped by adding $\pi$, and mirrored by the world object's `SoundregionRoty`.
+
+TSRE5 can link one world sound region to several TDB `SoundRegionItem` records on nearby tracks. It creates one item per selected vector node and retains a separate rotation in every item. This supports repeatable world links but does not establish a fixed MSTS cardinality or search tolerance. Preserve every item payload independently, including disagreement among linked rotations or track types.
+
+#### Empty items
+
+```text
+EmptyItem (
+    TrItemId ( item-id )
+)
+```
+
+`EmptyItem` is an ID-only table entry in both the rail TDB and road RDB. It has no location or type-specific payload and should not appear in a vector node's `TrItemRef` collection or a world object's `TrItemId` records. TSRE5 converts deleted items to `EmptyItem`, removes their vector-node references, and can reuse such IDs when its empty-slot option is enabled. That is editor behavior, but it demonstrates that an empty entry is not by itself proof of database corruption. Preserve its table position unless a coordinated compaction rewrites every affected reference.
+
+Validation for this group should check:
+
+1. Every nonempty item is owned by exactly one compatible vector node and all present location forms resolve consistently.
+2. Pickup and hazard world links select database 0 and resolve to the corresponding TDB type; sound-region links are repeatable but each must select a `SoundRegionItem`.
+3. `PickupTrItemData`, `TrItemSRData`, and common `TrItemPData` are retained even when the active runtime model does not use them.
+4. A sound region's world track type agrees with each linked item's second `TrItemSRData` value; disagreement is reported without normalization.
+5. Empty items have no graph or world references. Removing or reusing an empty slot must not renumber unrelated track items implicitly.
+
 ## Coordinate model
 
 MSTS divides the world into integer-addressed tiles. Positions combine:
@@ -397,6 +468,7 @@ Global `tsection.dat` supplies the shared section and shape tables. A route-loca
 - World speedposts resolve to subtype-compatible `SpeedPostItem` records, preserving their variable-length data.
 - World level crossings resolve selector-0 links through the TDB and selector-1 links through the RDB; every selected item is a `LevelCrItem`.
 - Paired platform and siding items refer to one another.
+- Pickup, hazard, and sound-region world links resolve to the matching item type; empty items have no graph or world owners.
 - Section and shape indices exist in the combined global and route track-section definitions.
 - World tiles and UIDs resolve to compatible placed objects where such objects are expected.
 - Tile/local coordinate pairs are normalized consistently at tile boundaries.
@@ -418,7 +490,7 @@ The FTS source retains ancestry from Open Rails but is actively separating legac
 
 - Confirm the semantic meaning and bit layout of both vector-section flags across a representative route corpus.
 - Name and define the integer discarded in `UiD` and the commonly `00` vector-section field.
-- Document the remaining type-specific track-item records and complete the speedpost, signal, level-crossing, and platform/siding flag tables.
+- Document the remaining type-specific track-item records and complete the pickup, sound-region, speedpost, signal, level-crossing, and platform/siding unknown fields and flag tables.
 - Test malformed and producer-specific crossover pairs, shape disagreements, and crossover-point tolerances against original content and the MSTS Route Editor.
 - Establish exact consistency rules between `.tdb` vector sections and world-file track objects.
 - Record repair behavior of the MSTS Route Editor for stale counts, orphan items, and broken links.

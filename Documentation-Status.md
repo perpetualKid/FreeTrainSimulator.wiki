@@ -21,9 +21,9 @@ This page is the source of truth for wiki coverage. Use it to track which topics
 | Architecture | Content format / storage | Published | [Content Format](Content-Storage) | Good rationale and adoption notes. |
 | MSTS knowledge | Content structure and roadmap | Published | [MSTS Content](MSTS-Content) | Entry point and target structure for preservation work. |
 | MSTS knowledge | Kuju structured file format | Partial | [Kuju File Format](MSTS-Kuju-Format) | Text and binary foundations; SIMISA signature details remain incomplete. |
-| MSTS knowledge | Track database (`.tdb`) | Partial | [Track Database (.tdb)](MSTS-Track-Database) | Graph, vector sections, crossovers, signals, speedposts, level crossings across TDB/RDB, platforms, and sidings documented; remaining item types and unknown fields need expansion. |
+| MSTS knowledge | Track database (`.tdb`) | Partial | [Track Database (.tdb)](MSTS-Track-Database) | Graph, vector sections, crossovers, signals, speedposts, level crossings, platforms/sidings, pickups, hazards, sound regions, and empty slots documented; remaining item types and unknown fields need expansion. |
 | MSTS knowledge | Track sections (`tsection.dat`) | Partial | [Track Sections](MSTS-Track-Sections) | Global and dynamic-track grammars documented; uncertain fields and producer-specific bounds need experiments. |
-| MSTS knowledge | World files (`.w`) | Partial | [World Files](MSTS-World-Files) | Tile/object identity, track-bearing records, signals, speedposts, level crossings, platforms, and sidings documented; remaining interactive subtypes and uncertain flags need expansion. |
+| MSTS knowledge | World files (`.w`) | Partial | [World Files](MSTS-World-Files) | Tile/object identity, track-bearing records, signals, speedposts, level crossings, platforms/sidings, pickups, hazards, and sound regions documented; remaining interactive subtypes and uncertain flags need expansion. |
 | Tooling | Toolbox | Partial | [[Toolbox]] | Page exists, but needs usage and workflow coverage. |
 | Localization | Translations | Partial | [[Translations]] | Page exists, but needs contributor workflow and conventions. |
 | News-linked feature | GameSave format | Planned | n/a | News item exists, but no dedicated deep-dive page yet. |
@@ -33,8 +33,9 @@ This page is the source of truth for wiki coverage. Use it to track which topics
 ## Next documentation priorities
 
 1. Test `tsection.dat` collection bounds, duplicate IDs, and dynamic-track conversion against original content and the MSTS Route Editor.
-2. Expand world-file interactive object subtypes and their expected rail/road `TrItemId` links.
+2. Expand the remaining world-file interactive object subtypes and their expected rail/road `TrItemId` links.
 3. Confirm level-crossing timing, flags, count semantics, and `CrashProbability` numeric type against original content or controlled MSTS/Route Editor experiments.
 4. Test malformed and producer-specific crossover pairs, shape mismatches, and `XoverPts` placement tolerances against original content or controlled MSTS Route Editor experiments.
-5. Expand [[Toolbox]] and [[Translations]] into their canonical workflow pages.
-6. Add dedicated articles for GameSave format, Multiplayer Server, and Dispatcher View so news posts stop carrying long-term reference material.
+5. Confirm pickup capacity units, pickup flags, and sound-region tuple semantics against primary notes, original content, or controlled MSTS experiments.
+6. Expand [[Toolbox]] and [[Translations]] into their canonical workflow pages.
+7. Add dedicated articles for GameSave format, Multiplayer Server, and Dispatcher View so news posts stop carrying long-term reference material.
