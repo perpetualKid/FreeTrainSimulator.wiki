@@ -25,6 +25,7 @@ The MSTS documentation currently consists of:
 - `MSTS-Consist-Files.md`: initial `.con` formation schema, ordered vehicle entries, folder/name references, orientation, load data, validation, and open questions.
 - `MSTS-Vehicles-Rolling-Stock.md`: initial `.eng`, `.wag`, and `.cvf` file-family boundaries, cross-file references, cab-view groups, preservation rules, and open questions.
 - `MSTS-Shape-Files.md`: initial `.s`/`.sd` asset schema, indexed geometry and LOD structure, descriptor metadata, shape-consuming references, preservation boundaries, and open questions.
+- `MSTS-Texture-Files.md`: initial `.ace` texture schema, container/header structure, channels, alpha, mipmaps, DXT surfaces, texture consumers, preservation boundaries, and open questions.
 - `MSTS-World-Files.md`: tile filenames, object identity and placement, static and dynamic track objects, TDB consistency, Open Rails overlays, validation, and open questions.
 - `_Sidebar.md`: MSTS domain-knowledge navigation.
 
@@ -182,6 +183,8 @@ Exact-title searches did not locate public mirrors of the foundational 2001 Word
 - The rolling-stock reference guide and current implementations support the file-family boundary, but detailed `.eng`, `.wag`, and `.cvf` parameter grammars, units, defaults, and original editor behavior remain open.
 - Shape files contain indexed geometry, material/state arrays, transformation hierarchies, LOD distance levels, subobjects, primitives, and optional animation data; `.sd` files are optional descriptor metadata. Preserve array order and indices during round trips.
 - Shape descriptors expose detail, alternative-texture, snapping, obstruction, bounding-box, and optional sound/animation records. Visual obstruction, descriptor bounds, shape volumes, and physical collision remain separate unresolved concepts.
+- ACE textures combine a SIMISA envelope with binary image data. Implementations expose channel-based and raw surfaces, BGR/BGRA formats, DXT1/DXT3/DXT5 compression, and optional mipmaps; preserve header bytes, raw format codes, channel records, and serialized levels.
+- Texture lookup is context-dependent across shape `ImageNames`, world forest/transfer/speedpost records, route and environment directories, terrain textures, and cab views. Seasonal precedence and the complete alternative-texture flag map remain unresolved.
 - Open Rails same-named files under `WORLD/OpenRails` modify base objects by matching UID and compatible type; this is not original MSTS behavior.
 - A TDB `SignalItem` contains common `TrItemId`, `TrItemSData`, and `TrItemRData` records plus `TrSignalType(flags, direction, rotation, subtype)` and optional counted `TrSignalDir` junction links.
 - TDB `TrSignalDir` has four integer fields: junction node and path selector are supported by independent and derived implementations; the second and fourth fields remain unresolved and must be retained.
