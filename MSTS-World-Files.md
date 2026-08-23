@@ -2,7 +2,7 @@
 
 An MSTS world file records the objects placed on one route tile. It supplies visible scenery, static and dynamic track objects, signals, platforms, sidings, roads, and other interactive objects. Terrain elevation and texture data are stored separately under `TILES`; a missing `.w` file can therefore leave the terrain visible while removing the placed objects on it.
 
-The documented schema covers file and object identity, placement, `TrackObj`, `Dyntrack`, signals, speedposts, platforms, and sidings, together with their relationships to the [[track database|MSTS-Track-Database]] and [[track section database|MSTS-Track-Sections]]. Crossings, forests, pickups, and other subtype-specific records remain follow-up work.
+The documented schema covers file and object identity, placement, `TrackObj`, `Dyntrack`, signals, speedposts, level crossings, platforms, and sidings, together with their relationships to the [[track database|MSTS-Track-Database]] and [[track section database|MSTS-Track-Sections]]. Forests, pickups, and other subtype-specific records remain follow-up work.
 
 ## Location and tile filename
 
@@ -230,6 +230,53 @@ Route `speedpost.dat` is an authoring catalogue, not the per-location operationa
 
 Consequently, the world record remains self-describing for placement and digit rendering even if the catalogue later changes. Tools should not replace the embedded values merely because the current `speedpost.dat` entry differs. A complete `speedpost.dat` schema is separate follow-up work.
 
+## Level-crossing objects
+
+A world `LevelCr` places the visible crossing shape, stores its warning and animation parameters, and links it to `LevelCrItem` records in both the rail TDB and road RDB:
+
+```text
+LevelCr (
+    UiD ( object-id )
+    LevelCrParameters ( warning-time minimum-distance )
+    CrashProbability ( value )
+    LevelCrData ( flags intersection-count )
+    LevelCrTiming ( initial-warning serious-warning animation-time )
+    TrItemId ( database-id item-id )
+    ...
+    FileName ( crossing-shape.s )
+    StaticFlags ( flags )
+    Position ( x y z )
+    QDirection ( x y z w )
+    VDbId ( id )
+)
+```
+
+The field names below reflect implementation terminology, not a recovered original MSTS specification:
+
+| Record or field | Meaning and evidence |
+| --- | --- |
+| `LevelCrParameters` first value | FTS/Open Rails call this warning time; TSRE5 exposes it as the activation sensitivity. The disagreement means the exact MSTS trigger rule and unit remain unresolved. |
+| `LevelCrParameters` second value | Minimum distance in both implementation lineages; TSRE5 exposes it as a sensitivity setting. Its precise geometric reference point remains unresolved. |
+| `CrashProbability` | Numeric crash-probability setting. FTS/Open Rails parse an integer while TSRE5 stores a float and writes its numeric value. Preserve the original numeric token because accepted MSTS type, scale, and runtime use are not yet established. |
+| `LevelCrData` first value | Hexadecimal flags. Implementations treat bit 0 (`0x1`) as invisible when set. They treat bits 1 and 2 together (`0x6`) as a silent-crossing convention; FTS also treats an invisible crossing as silent at runtime. Preserve all bits independently. |
+| `LevelCrData` second value | TSRE5 treats this as the number of rail-road intersections and allocates room for twice that many `TrItemId` records. FTS/Open Rails retain the value but do not use it to control link parsing. Its original name and required relationship to the repeated links remain unverified. |
+| `LevelCrTiming` | Three values called initial warning, serious warning, and animation time/length by both lineages. Their exact units and state-machine semantics still need primary or experimental confirmation. |
+| `TrItemId` | Repeatable `(database-id, item-id)` pair. Selector 0 identifies a zero-based `LevelCrItem` in the rail TDB; selector 1 identifies one in the road RDB. |
+| `FileName` | Placed crossing shape. Its animation hierarchy must be compatible with the configured timing for a moving gate or barrier, but that shape contract is outside this slice. |
+
+The repeated links are operational data, not part of the world transform. A crossing can cover several nearby rail-road intersections, so no fixed serialized link count should be imposed. TSRE5's creation path detects intersections, creates one TDB and one RDB item for each, sets the second `LevelCrData` value to the intersection count, then serializes all rail links followed by all road links. Preservation tooling should recognize that convention without rewriting other orders or unmatched lists.
+
+FTS/Open Rails derive `visible = (flags & 0x1) == 0` and `silent = !visible || (flags & 0x6) == 0x6`. TSRE5 labels the latter combination a silent MSTS workaround. These are implementation interpretations. They do not establish names for bits 1 and 2 separately, nor do they justify clearing either bit or discarding the second serialized `LevelCrData` value.
+
+For each world level crossing, validate:
+
+1. Every repeated link is retained in source order and resolves through its own database selector.
+2. Each selected item exists, has type `LevelCrItem`, belongs to one vector node in that database, and resolves near the placed crossing.
+3. Selector 0 is used for rail items and selector 1 for road items; unknown selector values are preserved and diagnosed rather than coerced.
+4. The declared intersection count is compared with the rail and road link counts. Report disagreement without truncating links or synthesizing missing items.
+5. Candidate rail/road pairs form geometric intersections. Use TSRE5's grouped ordering only as an implementation convention, not the sole pairing proof.
+6. All `LevelCrData` bits, timing values, and the original `CrashProbability` token survive round trips even when their semantics are unsupported.
+
 ## Platform and siding objects
 
 A world `Platform` or `Siding` binds one placed marker to the two TDB endpoint records that define its track extent:
@@ -311,6 +358,7 @@ Because Route Editor operations can change UIDs, an overlay can become stale eve
 - Apply the TDB/world checks above without assuming a one-to-one vector-section/object relationship.
 - Validate every `TrItemId` against the selected rail or road database.
 - Require all rail items linked from one world speedpost to be `SpeedPostItem` records with one subtype.
+- Resolve every level-crossing link through its selected TDB or RDB and require a `LevelCrItem`, while preserving count and pairing disagreements.
 - Require platform and siding world objects to carry two matching, reciprocal TDB endpoint links.
 - Treat Open Rails overlays as a separate layer and reject UID/type mismatches.
 
@@ -324,6 +372,7 @@ Because Route Editor operations can change UIDs, an overlay can become stale eve
 | Static track | FTS [`World.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/World.cs); TSRE5 [`TrackObj.cpp`](https://github.com/GokuMK/TSRE5/blob/master/TrackObj.cpp) |
 | Dynamic track | FTS [`World.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/World.cs) and [`Track.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/Track.cs); TSRE5 [`DynTrackObj.cpp`](https://github.com/GokuMK/TSRE5/blob/master/DynTrackObj.cpp) |
 | Speedposts | FTS [`TrackItem.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/TrackItem.cs), [`World.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/World.cs), and [`DynamicShapes.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/ActivityRunner/Viewer3D/Shapes/DynamicShapes.cs); TSRE5 [`TRitem.cpp`](https://github.com/GokuMK/TSRE5/blob/master/TRitem.cpp), [`SpeedpostObj.cpp`](https://github.com/GokuMK/TSRE5/blob/master/SpeedpostObj.cpp), [`SpeedPost.cpp`](https://github.com/GokuMK/TSRE5/blob/master/SpeedPost.cpp), and [`SpeedPostDAT.cpp`](https://github.com/GokuMK/TSRE5/blob/master/SpeedPostDAT.cpp) |
+| Level crossings | FTS [`TrackItem.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/TrackItem.cs) and [`World.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/World.cs); TSRE5 [`TRitem.cpp`](https://github.com/GokuMK/TSRE5/blob/master/TRitem.cpp), [`LevelCrObj.cpp`](https://github.com/GokuMK/TSRE5/blob/master/LevelCrObj.cpp), and [`TDB.cpp`](https://github.com/GokuMK/TSRE5/blob/master/TDB.cpp) |
 | Platforms and sidings | FTS [`TrackItem.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/TrackItem.cs) and [`World.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/World.cs); TSRE5 [`TRitem.cpp`](https://github.com/GokuMK/TSRE5/blob/master/TRitem.cpp), [`PlatformObj.cpp`](https://github.com/GokuMK/TSRE5/blob/master/PlatformObj.cpp), and [`TDB.cpp`](https://github.com/GokuMK/TSRE5/blob/master/TDB.cpp) |
 | TDB/world worked examples | Stephen Dearne, [*A TDB Primer*, v1.2](https://archive.org/download/ukts-archive-files-22001-23000/UKTS_22427_UKTS_22427_TDBPrimer_V1.2.zip/TDB%20Primer%20v1.2.pdf#page=4), pages 4-8 |
 
@@ -336,7 +385,7 @@ FTS retains Open Rails parser ancestry, so those projects are one derived implem
 - Determine the ordering and meaning of repeated `JNodePosn` records for every junction shape.
 - Measure positional and angular tolerances used by MSTS and Route Editor when reconciling TDB and world records.
 - Document empty dynamic-track section slots and Route Editor repair/rebuild behavior.
-- Expand the remaining interactive object subtypes and their expected rail/road `TrItemId` links; complete speedpost, signal, and platform/siding flag semantics from original evidence.
+- Expand the remaining interactive object subtypes and their expected rail/road `TrItemId` links; complete speedpost, signal, level-crossing, and platform/siding flag semantics from original evidence.
 - Document `.ws` world-sound files separately.
 
 ## Sources

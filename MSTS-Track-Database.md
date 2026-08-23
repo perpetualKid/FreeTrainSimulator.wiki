@@ -10,7 +10,7 @@ Stephen Dearne's community-researched [*A TDB Primer*, v1.2](https://archive.org
 
 - **Foundations:** [Serialization](#serialization) · [Index spaces](#index-spaces)
 - **Network model:** [Track graph](#track-graph) ([pins](#pins), [universal IDs](#universal-id-uid)) · [Vector nodes and sections](#vector-nodes-and-sections)
-- **Track-item schemas:** [Overview](#track-items) · [Signals](#signal-items) · [Speedposts](#speedpost-items) · [Platforms and sidings](#platform-and-siding-items)
+- **Track-item schemas:** [Overview](#track-items) · [Signals](#signal-items) · [Speedposts](#speedpost-items) · [Level crossings](#level-crossing-items) · [Platforms and sidings](#platform-and-siding-items)
 - **Integration and reference:** [Coordinate model](#coordinate-model) · [Cross-file relationships](#cross-file-relationships) · [Validation](#validation-checklist) · [Implementation map](#fts-implementation-map) · [Open questions](#open-questions) · [Sources](#sources)
 
 ## Serialization
@@ -118,7 +118,7 @@ The primer's minimal track example on [pages 5-8](https://archive.org/download/u
 | [`PlatformItem`](#platform-and-siding-items) | One endpoint of a platform, linked to its opposite endpoint. |
 | [`SidingItem`](#platform-and-siding-items) | One endpoint of a named siding, linked to its opposite endpoint. |
 | `CrossoverItem` | One side of a crossover and its node/shape association. |
-| `LevelCrItem` | Rail-side level-crossing location. |
+| [`LevelCrItem`](#level-crossing-items) | Rail- or road-side level-crossing location in the TDB or RDB that contains it. |
 | `PickupItem` | Fuel, water, freight, or other pickup location. |
 | `SoundRegionItem` | Boundary or point controlling track sound regions. |
 | `HazzardItem` | Hazard location; the token preserves the original spelling. |
@@ -244,6 +244,38 @@ Speedpost-item validation should check:
 4. All TDB items linked from one world speedpost have the same low-two-bit subtype. TSRE5 diagnoses subtype disagreement.
 5. Speed, displayed number, unit, train-class flags, and angle are compared across a multi-track group. TSRE5 propagates these values while editing, but only subtype equality is currently confirmed as an explicit load-time validation, so disagreement in the other fields should be reported without destructive normalization.
 
+### Level-crossing items
+
+`LevelCrItem` is a point on either the rail TDB or the road RDB. The item record itself has no crossing-specific payload in FTS/Open Rails or TSRE5; its meaning comes from its type, owning database, track location, and one or more [[world `LevelCr` links|MSTS-World-Files]].
+
+```text
+LevelCrItem (
+    TrItemId ( item-id )
+    TrItemSData ( section-distance common-value )
+    TrItemPData ( x z tile-x tile-z )
+    TrItemRData ( x y z tile-x tile-z )
+)
+```
+
+`TrItemPData` occurs in the Open Rails parser and TSRE5 authoring path but is not required by the current FTS `LevelCrossingItem` model. Its two-dimensional local/tile position is redundant with the other location forms. A preservation parser should retain it when present rather than treating the FTS coverage difference as evidence that it is invalid.
+
+The same grammar is used in both databases. Database ownership is therefore external to the item block:
+
+| Owning file | World selector | Role |
+| --- | ---: | --- |
+| Rail `.tdb` | 0 | Location of the crossing on a rail vector node. |
+| Road `.rdb` | 1 | Location of the crossing on a road vector node. |
+
+TSRE5 creates one TDB item and one RDB item for each rail-road intersection detected while authoring a crossing. It then writes the rail links followed by the road links in the world object. This establishes a useful pairing convention for that editor, but it does not prove that MSTS requires alternating or grouped order, exactly one pair, or equal rail and road counts in every serialized record. Readers should retain each link's selector and order.
+
+Level-crossing item validation should check:
+
+1. The item belongs to exactly one vector node in its owning database unless observed content establishes a valid exception.
+2. `TrItemSData`, `TrItemPData` when present, and `TrItemRData` resolve to the same point within a documented tolerance.
+3. Every world link uses the selector for the item's actual database and resolves to a `LevelCrItem` at that zero-based item ID.
+4. The corresponding rail and road locations describe a geometric intersection near the placed world object. Pairing inferred from link order or `LevelCrData` should be diagnosed separately from raw link validity.
+5. Missing, duplicate, or orphan links are reported without deleting the item or renumbering either database.
+
 ### Platform and siding items
 
 Platforms and sidings are extents rather than point objects. MSTS represents each extent with two TDB track items, one at each endpoint, plus one placed [[world `Platform` or `Siding` object|MSTS-World-Files]] that references both item IDs.
@@ -328,6 +360,7 @@ Global `tsection.dat` supplies the shared section and shape tables. A route-loca
 - Track-item IDs match their zero-based table positions.
 - Every `TrItemRef` points to an existing item.
 - World speedposts resolve to subtype-compatible `SpeedPostItem` records, preserving their variable-length data.
+- World level crossings resolve selector-0 links through the TDB and selector-1 links through the RDB; every selected item is a `LevelCrItem`.
 - Paired platform and siding items refer to one another.
 - Section and shape indices exist in the combined global and route track-section definitions.
 - World tiles and UIDs resolve to compatible placed objects where such objects are expected.
@@ -350,7 +383,7 @@ The FTS source retains ancestry from Open Rails but is actively separating legac
 
 - Confirm the semantic meaning and bit layout of both vector-section flags across a representative route corpus.
 - Name and define the integer discarded in `UiD` and the commonly `00` vector-section field.
-- Document the remaining type-specific track-item records and complete the speedpost, signal, and platform/siding flag tables.
+- Document the remaining type-specific track-item records and complete the speedpost, signal, level-crossing, and platform/siding flag tables.
 - Establish exact consistency rules between `.tdb` vector sections and world-file track objects.
 - Record repair behavior of the MSTS Route Editor for stale counts, orphan items, and broken links.
 

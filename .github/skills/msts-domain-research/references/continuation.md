@@ -171,6 +171,14 @@ Exact-title searches did not locate public mirrors of the foundational 2001 Word
 - One world `Speedpost` stores digit texture, counted four-value text-face tuples, three-value text sizing, and repeatable `TrItemId` links. Sign-face count and linked-track count are independent.
 - Ordinary speedpost links select database 0 and identify TDB `SpeedPostItem` records. TSRE5 requires linked rail items to share one subtype and propagates speed, number, unit, train class, and angle while editing multi-track objects.
 - Route `speedpost.dat` supplies authoring families for speed, warning, resume, and milepost shapes and text rendering. Editors copy selected values into each world object; it is not the per-location TDB state.
+- `LevelCrItem` has only common track-item location records. The same grammar occurs in the rail TDB and road RDB; database ownership is supplied by the containing file and selected by the world link.
+- A world `LevelCr` contains `LevelCrParameters` (two values), `CrashProbability` (one numeric value), `LevelCrData` (flags plus an unresolved count), `LevelCrTiming` (three values), and repeatable `TrItemId(database-id, item-id)` records.
+- Level-crossing selector 0 identifies a TDB `LevelCrItem`; selector 1 identifies an RDB `LevelCrItem`. Preserve every selector, item ID, and occurrence independently.
+- TSRE5 authors one rail and one road item per detected intersection, stores the intersection count as the second `LevelCrData` value, and writes grouped rail links followed by road links. This is independent implementation evidence, not a fixed MSTS cardinality or ordering rule.
+- FTS/Open Rails and TSRE5 interpret `LevelCrData` bit 0 as invisible and bits 1 plus 2 together as a silent convention. Individual meanings of bits 1 and 2 and all remaining bits are unresolved.
+- The implementations name `LevelCrTiming` values initial warning, serious warning, and animation time. Their exact units and state-machine semantics remain unverified.
+- FTS/Open Rails parse `CrashProbability` as an integer while TSRE5 stores and writes a float. Preserve the original numeric token until original-content or experimental evidence resolves the accepted type and scale.
+- The private archive scan did not locate a dedicated level-crossing source during this slice. Do not infer primary-era corroboration from the collection overview alone.
 - Several `TrVectorSection` flags and consumed/reserved fields remain uncertain.
 - Tolerant FTS/Open Rails parsing does not prove equivalent MSTS/editor tolerance.
 
@@ -209,8 +217,8 @@ After the signal-item/world-signal slice was integrated, focused wiki validation
 
 ## Recommended next work
 
-1. Document level-crossing records and their rail/road world links.
-2. Continue the remaining TDB item and world interactive-object schemas together, preserving unknown and repeated records.
+1. Continue the remaining TDB item and world interactive-object schemas together, preserving unknown and repeated records.
+2. Confirm level-crossing timing, flag, count, and crash-probability semantics against original content or controlled MSTS/Route Editor experiments.
 3. Test unknown vector-section fields, TDB/world tolerances, and Route Editor repair behavior against a route corpus.
 4. Test `tsection.dat` collection headers, duplicate IDs, uncertain shape fields, and dynamic-track conversion against original content and a controlled MSTS/Route Editor installation.
 5. Document route (`.trk`) and path (`.pat`) files, then activities/services/traffic.
