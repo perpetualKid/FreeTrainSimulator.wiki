@@ -27,7 +27,7 @@ Keep rendered wiki pages in the repository root for predictable GitHub Wiki page
 
 - Reserve unprefixed names for entry points and broad established pages such as `Home.md`, `News.md`, and `Profiles.md`.
 - Give growing topic families a clear filename prefix, such as `MSTS-`, `News-`, or `Development-`.
-- Keep every page basename unique across the repository so `[[Page-Name]]` links remain unambiguous.
+- Keep every page basename unique across the repository so short internal page links remain unambiguous.
 - Add each published page to `_Sidebar.md` under its reader-facing section.
 - Place images and other page assets under `media/<topic>/`; use stable relative paths and descriptive filenames.
 - Place scripts, research workflow files, and agent support material under `.github/` rather than alongside published pages.
