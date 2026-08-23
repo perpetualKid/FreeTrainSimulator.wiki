@@ -122,7 +122,7 @@ This process is intentionally evidence-first. Reverse-engineered knowledge is we
 | Route definition (`.trk`) | Route entry point | Partial |
 | Path files (`.pat`) | Network consumer | Partial |
 | Activities, services, and traffic | Operations | Partial |
-| Rolling stock (`.eng`, `.wag`, `.con`) | Vehicles | Planned |
+| Rolling stock (`.eng`, `.wag`, `.con`) | Vehicles | Partial |
 | Shapes, descriptors, and textures | Assets | Planned |
 
 ## Sources and provenance

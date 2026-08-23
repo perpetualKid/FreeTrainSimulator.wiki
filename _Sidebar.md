@@ -34,6 +34,8 @@
 - [[Activity Files (.act)|MSTS-Activity-Files]]
 - [[Service Files (.srv)|MSTS-Service-Files]]
 - [[Traffic Files (.trf)|MSTS-Traffic-Files]]
+- [[Consist Files (.con)|MSTS-Consist-Files]]
+- [[Vehicles and Rolling Stock|MSTS-Vehicles-Rolling-Stock]]
 - [[World Files (.w)|MSTS-World-Files]]
 
 ## News archive

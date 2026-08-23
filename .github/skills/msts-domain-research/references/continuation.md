@@ -22,6 +22,8 @@ The MSTS documentation currently consists of:
 - `MSTS-Activity-Files.md`: initial `.act` orchestration schema, activity headers, player/AI service relationships, events, activity objects, and Open Rails boundaries.
 - `MSTS-Service-Files.md`: initial `.srv` service schema, consist/path references, timetable fields, validation, and open questions.
 - `MSTS-Traffic-Files.md`: initial `.trf` traffic schema, ordered AI-service definitions, activity/path relationships, validation, and open questions.
+- `MSTS-Consist-Files.md`: initial `.con` formation schema, ordered vehicle entries, folder/name references, orientation, load data, validation, and open questions.
+- `MSTS-Vehicles-Rolling-Stock.md`: initial `.eng`, `.wag`, and `.cvf` file-family boundaries, cross-file references, cab-view groups, preservation rules, and open questions.
 - `MSTS-World-Files.md`: tile filenames, object identity and placement, static and dynamic track objects, TDB consistency, Open Rails overlays, validation, and open questions.
 - `_Sidebar.md`: MSTS domain-knowledge navigation.
 
@@ -175,6 +177,8 @@ Exact-title searches did not locate public mirrors of the foundational 2001 Word
 - Activities are orchestration records that connect a route, player service, optional AI traffic, paths, consists, events, and activity objects. The `.act` header and file block are broadly corroborated by Open Rails and TSRE5, but event semantics and many defaults remain unresolved.
 - Services define consist/path/timetable data and traffic files define ordered AI-service collections. Keep `.srv` and `.trf` as separate reusable schemas rather than flattening them into activities.
 - Open Rails `ORTS` activity records and richer event behavior are extensions; parser support does not establish original MSTS support.
+- Consists assemble ordered engine, wagon, and EOT definitions by folder/name and are distinct from reusable vehicle physics files. Engine/control definitions can reference cab-view files; wagon definitions can carry interior and freight-animation data.
+- The rolling-stock reference guide and current implementations support the file-family boundary, but detailed `.eng`, `.wag`, and `.cvf` parameter grammars, units, defaults, and original editor behavior remain open.
 - Open Rails same-named files under `WORLD/OpenRails` modify base objects by matching UID and compatible type; this is not original MSTS behavior.
 - A TDB `SignalItem` contains common `TrItemId`, `TrItemSData`, and `TrItemRData` records plus `TrSignalType(flags, direction, rotation, subtype)` and optional counted `TrSignalDir` junction links.
 - TDB `TrSignalDir` has four integer fields: junction node and path selector are supported by independent and derived implementations; the second and fourth fields remain unresolved and must be retained.
