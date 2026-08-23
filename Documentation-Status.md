@@ -23,7 +23,7 @@ This page is the source of truth for wiki coverage. Use it to track which topics
 | MSTS knowledge | Kuju structured file format | Partial | [Kuju File Format](MSTS-Kuju-Format) | Text and binary foundations; SIMISA signature details remain incomplete. |
 | MSTS knowledge | Track database (`.tdb`) | Partial | [Track Database (.tdb)](MSTS-Track-Database) | Graph, vector sections, rail item schemas, road level crossings, and RDB car-spawner endpoints documented; unknown fields and original-behavior confirmation remain. |
 | MSTS knowledge | Track sections (`tsection.dat`) | Partial | [Track Sections](MSTS-Track-Sections) | Global and dynamic-track grammars documented; uncertain fields and producer-specific bounds need experiments. |
-| MSTS knowledge | World files (`.w`) | Partial | [World Files](MSTS-World-Files) | Tile/object identity, track-bearing records, signals, speedposts, level crossings, platforms/sidings, pickups, hazards, sound regions, and road car spawners documented; remaining subtypes and uncertain fields need expansion. |
+| MSTS knowledge | World files (`.w`) | Partial | [World Files](MSTS-World-Files) | Tile/object identity, shape-backed scenery, forests, transfer regions, track-bearing records, and major interactive schemas documented; uncertain fields, original behavior, and `.ws` coverage remain. |
 | Tooling | Toolbox | Partial | [[Toolbox]] | Page exists, but needs usage and workflow coverage. |
 | Localization | Translations | Partial | [[Translations]] | Page exists, but needs contributor workflow and conventions. |
 | News-linked feature | GameSave format | Planned | n/a | News item exists, but no dedicated deep-dive page yet. |
@@ -33,7 +33,7 @@ This page is the source of truth for wiki coverage. Use it to track which topics
 ## Next documentation priorities
 
 1. Test `tsection.dat` collection bounds, duplicate IDs, and dynamic-track conversion against original content and the MSTS Route Editor.
-2. Expand the remaining world-file object subtypes and confirm existing rail/road `TrItemId` contracts against original content.
+2. Confirm world-file scenery, forest, transfer, and existing rail/road `TrItemId` semantics against original content or controlled MSTS/Route Editor experiments.
 3. Confirm level-crossing timing, flags, count semantics, and `CrashProbability` numeric type against original content or controlled MSTS/Route Editor experiments.
 4. Test malformed and producer-specific crossover pairs, shape mismatches, and `XoverPts` placement tolerances against original content or controlled MSTS Route Editor experiments.
 5. Confirm pickup capacity units, pickup flags, and sound-region tuple semantics against primary notes, original content, or controlled MSTS experiments.

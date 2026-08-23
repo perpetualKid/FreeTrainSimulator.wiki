@@ -2,7 +2,7 @@
 
 An MSTS world file records the objects placed on one route tile. It supplies visible scenery, static and dynamic track objects, signals, platforms, sidings, roads, and other interactive objects. Terrain elevation and texture data are stored separately under `TILES`; a missing `.w` file can therefore leave the terrain visible while removing the placed objects on it.
 
-The documented schema covers file and object identity, placement, `TrackObj`, `Dyntrack`, signals, speedposts, level crossings, platforms, sidings, pickups, hazards, sound regions, and road car spawners, together with their relationships to the [[track database|MSTS-Track-Database]] and [[track section database|MSTS-Track-Sections]]. Forests and other subtype-specific records remain follow-up work.
+The documented schema covers file and object identity, placement, shape-backed scenery, forests, transfer regions, `TrackObj`, `Dyntrack`, signals, speedposts, level crossings, platforms, sidings, pickups, hazards, sound regions, and road car spawners, together with their relationships to the [[track database|MSTS-Track-Database]] and [[track section database|MSTS-Track-Sections]].
 
 ## Location and tile filename
 
@@ -81,6 +81,99 @@ This scalar world-object `UiD` must not be confused with a TDB node's compound `
 MSTS and graphics libraries do not necessarily use the same handedness. Both FTS and TSRE5 negate the serialized Z component when converting world positions and quaternion orientations into their internal graphics coordinates, then reverse that conversion when writing. This is implementation evidence for a handedness boundary, not permission to rewrite signs in the serialized format.
 
 A preservation model should retain serialized `Position`, `QDirection`, and `Matrix3x3` values separately from any converted runtime matrix. Quaternion signs are also non-unique: $q$ and $-q$ represent the same rotation. Semantic comparison should account for that while lossless round trips preserve the original components.
+
+## Shape-backed scenery objects
+
+`Static`, `CollideObject`, and `Gantry` are distinct top-level object tokens that place route shape files. The examined implementations agree on their shared placement payload but do not establish that the three object types are semantically interchangeable in MSTS.
+
+```text
+Static (
+    UiD ( object-id )
+    FileName ( shape-file.s )
+    StaticFlags ( flags )
+    Position ( x y z )
+    QDirection ( x y z w )
+    VDbId ( id )
+)
+
+CollideObject (
+    UiD ( object-id )
+    CollideFlags ( flags )
+    CollideFunction ( value )
+    FileName ( shape-file.s )
+    StaticFlags ( flags )
+    Position ( x y z )
+    QDirection ( x y z w )
+    VDbId ( id )
+)
+
+Gantry (
+    UiD ( object-id )
+    FileName ( shape-file.s )
+    StaticFlags ( flags )
+    Position ( x y z )
+    QDirection ( x y z w )
+    VDbId ( id )
+)
+```
+
+The order and presence of common records can vary, and `Matrix3x3` can supply orientation instead of `QDirection`. `FileName` resolves under the route `SHAPES` directory unless a supported `StaticFlags` convention selects a shared resource. Preserve the top-level object token even when a renderer uses the same shape-loading path for all three types.
+
+TSRE5 independently parses and writes `CollideFlags` and optional `CollideFunction` for `CollideObject`. It uses bit 1 (`0x2`) of `CollideFlags` as a collision-disable switch and distinguishes function value 1 from other enabled values in its editor collision model. The complete MSTS bit layout, function enumeration, defaults, and runtime effects remain unresolved, so both numeric records must be retained without normalization. The current FTS/Open Rails world parser routes `CollideObject` through its ordinary static-object model and skips these two records; that is an implementation coverage gap, not evidence that the records are dispensable.
+
+Neither examined lineage exposes a gantry-specific child record in a world object. TSRE5 parses and writes `Gantry` through its static-shape class while retaining the top-level token. FTS/Open Rails parses it through a basic object class with an explicit TODO for real gantry handling. This supports the shared child layout only; it does not prove that MSTS assigns no special placement, electrification, or editor semantics to the object type. Route `gantry.dat` and its `GantrySet`/`GantryTable` records are a separate authoring/configuration schema, not children of the world `Gantry` block.
+
+## Forest objects
+
+A `Forest` defines a rotated rectangular area populated with procedurally rendered tree billboards:
+
+```text
+Forest (
+    UiD ( object-id )
+    TreeTexture ( texture-file.ace )
+    ScaleRange ( minimum-scale maximum-scale )
+    Area ( width depth )
+    Population ( tree-count )
+    TreeSize ( width height )
+    StaticFlags ( flags )
+    Position ( x y z )
+    QDirection ( x y z w )
+    VDbId ( id )
+)
+```
+
+| Record | Implementation-supported interpretation |
+| --- | --- |
+| `TreeTexture` | Route texture used for the tree billboards. It is a texture name, not a shape filename. |
+| `ScaleRange` | Two dimensionless scale factors. FTS/Open Rails selects a random value between them for each tree and multiplies both `TreeSize` dimensions by it. TSRE5 retains both values but its examined renderer does not apply them. |
+| `Area` | Width and depth of the local rectangular population area. Both lineages use these as world-space horizontal dimensions, supporting metres as the runtime interpretation. |
+| `Population` | Number of candidate tree placements generated within the area. Implementations use an integer count; TSRE5 stores it in a floating member but reads the binary token as an unsigned integer and writes its numeric value. |
+| `TreeSize` | Base billboard width and height. Both lineages use these as world-space dimensions, supporting metres as the runtime interpretation. |
+
+Both runtimes distribute trees across `Area`, rotate the area by the world orientation, and project individual trees onto terrain. Their exact random generator, seed, track-clearance behavior, billboard geometry, and rendering omissions are implementation behavior rather than serialized MSTS requirements.
+
+FTS/Open Rails sets an internal `IsYard` property when `TreeTexture` is absent and omits such records from ordinary forest rendering. TSRE5 instead represents a missing texture as an empty string and can write a `Forest` without `TreeTexture`. This is evidence for a recognized textureless variant, but the original MSTS meaning of that variant, the term "yard," and the required remaining fields are not yet confirmed. Preserve omission separately from an explicitly empty string.
+
+## Transfer objects
+
+A `Transfer` places one texture over a rotated rectangular region of terrain:
+
+```text
+Transfer (
+    UiD ( object-id )
+    Width ( width )
+    Height ( depth )
+    FileName ( texture-file.ace )
+    StaticFlags ( flags )
+    Position ( x y z )
+    QDirection ( x y z w )
+    VDbId ( id )
+)
+```
+
+Despite the record names, the derived FTS/Open Rails and independent TSRE5 renderers use `Width` and `Height` as the two horizontal dimensions of a terrain-following rectangle, not as horizontal width plus vertical elevation. Their geometry supports metres as the runtime interpretation. `FileName` identifies a route texture, not an `.s` shape; implementations resolve it through the route texture resources and map it across the rectangle.
+
+TSRE5 initializes newly created transfer regions to width 10, height 10, and texture `shadwrct.ace`. These are editor defaults, not established MSTS serialization defaults. FTS/Open Rails has no equivalent parser defaults: omitted dimensions remain zero in its model. Preserve absent records, explicit zeroes, and producer defaults as distinct states. The implementation renderers tessellate the rectangle against terrain, but tessellation spacing and seasonal-texture selection are runtime details rather than fields in this world-object grammar.
 
 ## Static track objects
 
@@ -492,6 +585,10 @@ Because Route Editor operations can change UIDs, an overlay can become stale eve
 - Resolve pickup and hazard links to their matching rail item types, retaining pickup configuration and TDB current-content data separately.
 - Preserve repeated sound-region links and compare their track type and rotation with the world object.
 - Resolve a car spawner's first two ordered selector-1 links to RDB `CarSpawnerItem` endpoints and verify a connected road route between them.
+- Preserve the top-level token for `Static`, `CollideObject`, and `Gantry`; retain collision records even when the active runtime ignores them.
+- Resolve shape-backed scenery `FileName` values as shapes, but resolve `Forest.TreeTexture` and `Transfer.FileName` as route textures.
+- Require forest pair records to retain exactly two values and diagnose invalid population, scale, or dimensions without replacing their raw values.
+- Retain textureless forests, missing transfer dimensions, explicit zeroes, and repeated or unknown subtype records without applying editor defaults.
 - Treat Open Rails overlays as a separate layer and reject UID/type mismatches.
 
 ## Implementation evidence
@@ -501,6 +598,9 @@ Because Route Editor operations can change UIDs, an overlay can become stale eve
 | Filename and tile coordinates | FTS [`TileHelper.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/FreeTrainSimulator.Common/Position/TileHelper.cs) and [`Tile.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/FreeTrainSimulator.Common/Position/Tile.cs); TSRE5 [`Tile.cpp`](https://github.com/GokuMK/TSRE5/blob/master/Tile.cpp) and [`Route.cpp`](https://github.com/GokuMK/TSRE5/blob/master/Route.cpp) |
 | Envelope and root loading | FTS [`WorldFile.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Files/WorldFile.cs); TSRE5 [`Tile.cpp`](https://github.com/GokuMK/TSRE5/blob/master/Tile.cpp) |
 | Shared fields and object dispatch | FTS [`World.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/World.cs); TSRE5 [`WorldObj.cpp`](https://github.com/GokuMK/TSRE5/blob/master/WorldObj.cpp) |
+| Static, collision, and gantry objects | FTS [`World.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/World.cs); TSRE5 [`StaticObj.cpp`](https://github.com/GokuMK/TSRE5/blob/master/StaticObj.cpp) and [`WorldObj.cpp`](https://github.com/GokuMK/TSRE5/blob/master/WorldObj.cpp) |
+| Forest objects | FTS [`World.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/World.cs) and [`Forest.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/ActivityRunner/Viewer3D/Forest.cs); TSRE5 [`ForestObj.cpp`](https://github.com/GokuMK/TSRE5/blob/master/ForestObj.cpp) |
+| Transfer objects | FTS [`World.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/World.cs) and [`Transfers.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/ActivityRunner/Viewer3D/Transfers.cs); TSRE5 [`TransferObj.cpp`](https://github.com/GokuMK/TSRE5/blob/master/TransferObj.cpp) |
 | Static track | FTS [`World.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/World.cs); TSRE5 [`TrackObj.cpp`](https://github.com/GokuMK/TSRE5/blob/master/TrackObj.cpp) |
 | Dynamic track | FTS [`World.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/World.cs) and [`Track.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/Track.cs); TSRE5 [`DynTrackObj.cpp`](https://github.com/GokuMK/TSRE5/blob/master/DynTrackObj.cpp) |
 | Speedposts | FTS [`TrackItem.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/TrackItem.cs), [`World.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/World.cs), and [`DynamicShapes.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/ActivityRunner/Viewer3D/Shapes/DynamicShapes.cs); TSRE5 [`TRitem.cpp`](https://github.com/GokuMK/TSRE5/blob/master/TRitem.cpp), [`SpeedpostObj.cpp`](https://github.com/GokuMK/TSRE5/blob/master/SpeedpostObj.cpp), [`SpeedPost.cpp`](https://github.com/GokuMK/TSRE5/blob/master/SpeedPost.cpp), and [`SpeedPostDAT.cpp`](https://github.com/GokuMK/TSRE5/blob/master/SpeedPostDAT.cpp) |
@@ -517,10 +617,13 @@ FTS retains Open Rails parser ancestry, so those projects are one derived implem
 
 - Establish the original allocation and reuse rules for world-object `UiD` values and the exact behavior of duplicate IDs.
 - Define all `StaticFlags`, `CollideFlags`, `VDbId`, `ViewDbSphere`, and `Tr_Watermark` semantics from primary or experimental evidence.
+- Confirm `CollideFunction` values and the distinct MSTS runtime/editor semantics of `Static`, `CollideObject`, and `Gantry`.
+- Confirm forest scale, area and tree-size units, textureless-forest semantics, missing-field behavior, and producer defaults against original content or controlled MSTS tests.
+- Confirm transfer dimensions, texture lookup, omitted-field behavior, and original editor defaults against original content or controlled MSTS tests.
 - Determine the ordering and meaning of repeated `JNodePosn` records for every junction shape.
 - Measure positional and angular tolerances used by MSTS and Route Editor when reconciling TDB and world records.
 - Document empty dynamic-track section slots and Route Editor repair/rebuild behavior.
-- Expand the remaining interactive object subtypes and complete pickup, sound-region, speedpost, signal, level-crossing, platform/siding, and car-spawner semantics from original evidence.
+- Complete pickup, sound-region, speedpost, signal, level-crossing, platform/siding, car-spawner, scenery, forest, and transfer semantics from original evidence.
 - Document `.ws` world-sound files separately.
 
 ## Sources

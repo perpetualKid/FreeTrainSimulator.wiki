@@ -198,6 +198,14 @@ Exact-title searches did not locate public mirrors of the foundational 2001 Word
 - Route-root `carspawn.dat` is one counted default list of `CarSpawnerItem ( shape-file vehicle-length )` records. FTS parses the second value as distance and uses it as vehicle length; preserve the count, order, numeric token, optional `IgnoreXRotation`, unknown children, and missing-shape references.
 - `OpenRails/carspawn.dat`, `CarSpawnerList`, `ListName`, and world `ORTSListName` are Open Rails named-list behavior. Unknown names fall back to list zero in the examined runtime; that fallback is not an MSTS serialization default.
 - The primary-era car-spawner note could not be recovered during this slice, so no primary claim was inferred from the archive inventory.
+- `Static`, `CollideObject`, and `Gantry` share the common placed-shape payload in FTS/Open Rails and TSRE5, but their distinct top-level tokens must be preserved. Shared implementation classes do not prove identical MSTS semantics.
+- TSRE5 independently parses and writes `CollideFlags` plus optional `CollideFunction` for `CollideObject`; it treats `CollideFlags` bit 1 (`0x2`) as disabling collision and distinguishes function 1 from other enabled values. FTS/Open Rails currently skips both fields through its static-object parser, so their omission there is a coverage gap.
+- No gantry-specific world child record was found in either examined lineage. TSRE5 round-trips `Gantry` through its static-shape class; FTS/Open Rails has an explicit TODO for specialized handling. This does not establish that MSTS gives gantries no special semantics, and route `gantry.dat` remains a separate schema.
+- `Forest` contains `TreeTexture` string, two-value `ScaleRange`, two-value `Area`, scalar integer `Population`, and two-value `TreeSize`, plus common placement fields. FTS/Open Rails and TSRE5 agree on this child inventory and use `Area` and `TreeSize` as world dimensions; only FTS/Open Rails applies the scale range in the examined renderer.
+- FTS/Open Rails labels a forest with absent `TreeTexture` as `IsYard` and suppresses ordinary forest rendering. TSRE5 preserves the omission as an empty texture and can write it back. Treat the textureless variant and the term yard as implementation evidence until original MSTS behavior is confirmed.
+- `Transfer` contains scalar `Width`, scalar `Height`, texture-valued `FileName`, and common placement fields. Both lineages render width and height as the horizontal dimensions of a rotated terrain-following rectangle, supporting metres as their runtime interpretation; the misleading `Height` name is not vertical elevation in those implementations.
+- TSRE5's new-transfer defaults of 10 by 10 with `shadwrct.ace` are editor behavior. FTS/Open Rails leaves omitted dimensions at zero. Preserve omission, explicit zero, and producer defaults separately.
+- The private primary-document archive was not configured during this slice, so the scenery/forest/transfer findings remain implementation-supported and require original-content or controlled MSTS confirmation.
 - Several `TrVectorSection` flags and consumed/reserved fields remain uncertain.
 - Tolerant FTS/Open Rails parsing does not prove equivalent MSTS/editor tolerance.
 
@@ -236,7 +244,7 @@ After the signal-item/world-signal slice was integrated, focused wiki validation
 
 ## Recommended next work
 
-1. Continue the remaining world-object schemas together, preserving unknown and repeated records.
+1. Confirm scenery collision controls, forest units and textureless variants, and transfer dimensions/defaults against original content or controlled MSTS/Route Editor experiments.
 2. Confirm car-spawner units, defaults, optional base-list records, and malformed endpoint behavior against original content or controlled MSTS/Route Editor experiments.
 3. Test malformed and producer-specific crossover pairs, shape disagreements, and crossover-point tolerances against original content or controlled MSTS/Route Editor experiments.
 4. Confirm pickup capacity units, pickup flags, and sound-region tuple semantics against primary notes, original content, or controlled MSTS experiments.
