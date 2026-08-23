@@ -138,6 +138,43 @@ The inline geometry fields have the same meaning as the route dynamic-track gram
 
 `SectionIdx` selects the route `TrackPath` that orders the non-empty inline section IDs. It is therefore a dynamic shape/path index, while each inline `section-id` identifies one route-specific geometry definition. All five slots should be preserved, including empty or sentinel forms whose exact editor rules are not yet documented.
 
+## Signal objects
+
+A world `Signal` places one signal shape and links its enabled heads to `SignalItem` records in the [[track database|MSTS-Track-Database]]:
+
+```text
+Signal (
+    UiD ( object-id )
+    FileName ( signal-shape.s )
+    Position ( x y z )
+    QDirection ( x y z w )
+    VDbId ( id )
+    SignalSubObj ( enabled-subobject-flags )
+    SignalUnits ( head-count
+        SignalUnit ( subobject-index
+            TrItemId ( database-id item-id )
+        )
+    )
+)
+```
+
+`FileName` identifies a signal shape declared by route signal configuration. `SignalSubObj` is a bit mask: bit $n$ enables shape subobject $n$. Enabled subobjects can include signal heads and non-head parts such as number or gradient plates.
+
+`SignalUnits` is not simply a second copy of all enabled bits. It contains one `SignalUnit` for each enabled **signal-head** subobject:
+
+| Field | Meaning |
+| --- | --- |
+| `head-count` | Number of following `SignalUnit` blocks. |
+| `subobject-index` | Index of the head in the signal shape's subobject table. |
+| `database-id` | Database selector; 0 selects the rail TDB and 1 selects the road database in TSRE5's generalized handling. Ordinary rail signals are expected to use 0. |
+| `item-id` | Zero-based `TrItemTable` index in the selected database. For database 0 it must identify a `SignalItem`. |
+
+One physical multi-head mast is therefore represented by one world `Signal`, but normally has one linked TDB `SignalItem` per enabled head. Enabled decorative subobjects do not receive `SignalUnit` records; instead, TSRE5's authoring logic reflects compatible plate and user subobjects in the signal flags of the head on the same face.
+
+The signal shape and route `sigcfg.dat` provide the subtype contract. For each unit, the selected subobject must exist, must be a signal head, and its configured signal subtype must match the linked `SignalItem` subtype. The linked item must also belong to a vector node, and its track position and facing should agree with the placed shape after coordinate conversion.
+
+Preservation tooling should not assume a fixed maximum from the serialized grammar merely because TSRE5 stores 32 subobject slots. It should retain the count, indices, mask, and unknown records as written, then report implementation limits separately.
+
 ## TDB and world consistency
 
 The TDB is the operational network; world files are the placed-object representation. A train can still follow TDB geometry when its visible world object is absent, which demonstrates that neither file is a complete substitute for the other.
@@ -196,7 +233,7 @@ FTS retains Open Rails parser ancestry, so those projects are one derived implem
 - Determine the ordering and meaning of repeated `JNodePosn` records for every junction shape.
 - Measure positional and angular tolerances used by MSTS and Route Editor when reconciling TDB and world records.
 - Document empty dynamic-track section slots and Route Editor repair/rebuild behavior.
-- Expand every interactive object subtype and its expected rail/road `TrItemId` links.
+- Expand the remaining interactive object subtypes and their expected rail/road `TrItemId` links; complete signal flag semantics from original evidence.
 - Document `.ws` world-sound files separately.
 
 ## Sources

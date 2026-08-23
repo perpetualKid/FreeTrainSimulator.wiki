@@ -126,6 +126,58 @@ Common child records include:
 
 Vector nodes connect to items through `TrItemRef` entries. A validator should verify that every reference is in range, that an item is associated with the expected node, and that paired records such as platform or siding endpoints link consistently.
 
+### Signal items
+
+One `SignalItem` represents one signal head on the track network. A physical multi-head signal can therefore have several `SignalItem` records, all linked from `SignalUnit` records in one placed [[world `Signal` object|MSTS-World-Files]].
+
+A representative TDB record is:
+
+```text
+SignalItem (
+    TrItemId ( item-id )
+    TrItemSData ( section-distance flags )
+    TrItemRData ( x y z tile-x tile-z )
+    TrSignalType ( signal-flags direction rotation signal-subtype )
+    TrSignalDirs ( direction-count
+        TrSignalDir ( junction-node unknown-1 junction-path unknown-2 )
+    )
+)
+```
+
+Structured-text child order is not assumed to be significant. `TrSignalDirs` is optional and normally appears when the signal head is linked to a junction route.
+
+| Record or field | Meaning and evidence |
+| --- | --- |
+| `TrItemId` | Zero-based index of this record in `TrItemTable`. |
+| `TrItemSData` first value | Distance in metres along the owning vector node. FTS and TSRE5 use it as the track position. |
+| `TrItemSData` second value | Hexadecimal item flags shared with other track-item types; exact bit meanings remain outside this slice. |
+| `TrItemRData` | Redundant world location: local X, Y, Z followed by tile X and Z. It should resolve to the same track point as `TrItemSData`. |
+| `TrSignalType` first value | Hexadecimal signal flags. Bit 0 is set for a junction-linked signal head in both FTS comments and TSRE5 authoring logic. TSRE5 also maps higher bits to enabled number plate, gradient plate, and `USER1` through `USER4` subobjects; a complete original MSTS bit table is not yet established. |
+| `TrSignalType` second value | Facing direction along the owning vector node, observed and implemented as 0 or 1. |
+| `TrSignalType` third value | Signal rotation angle. TSRE5 stores and applies it in radians; original-content confirmation of normalization and range remains needed. |
+| `TrSignalType` fourth value | Signal subtype name, matched against the corresponding signal-head subtype from `sigcfg.dat`. |
+| `TrSignalDirs` count | Number of following direction records. Readers should diagnose, but preserve, count mismatches. |
+
+Each TDB `TrSignalDir` contains four integers. Current derived and independent implementations agree on these two fields:
+
+- the first value is a one-based junction track-node index;
+- the third value selects a diverging junction path, observed as 0 or 1.
+
+The second and fourth values are preserved by TSRE5 but discarded by the FTS legacy parser. TSRE5 currently writes 1 and 0 respectively when creating a junction link. Those values are observations, not established constants, so a preservation reader must retain all four integers.
+
+Do not substitute `TrSignalRDir` for `TrSignalDir`. The route `.tdb` stores node-based `TrSignalDir` records. The companion `.tit` item table can store six-value `TrSignalRDir` records for the same counted direction collection; TSRE5 explicitly switches between the two forms when writing `.tdb` and `.tit`.
+
+Signal-item validation should check:
+
+1. The item is referenced by exactly one owning vector node unless observed content establishes a valid exception.
+2. `TrItemSData` and `TrItemRData` resolve to the same point on that vector node within a documented tolerance.
+3. Direction is 0 or 1 and agrees with the head's facing orientation.
+4. The signal subtype exists in `sigcfg.dat` and matches the linked world signal subobject.
+5. Every `TrSignalDir` junction-node index resolves to a `TrJunctionNode`, and its selected path exists.
+6. Every linked world `SignalUnit` selects database 0 for the rail TDB and points back to this `SignalItem` ID.
+
+Missing world links, wrong track-item types, absent vector-node references, and mismatched signal subtypes are all diagnosed by TSRE5. The TDB Primer's pages 36-45 describe Route Editor signal-repair and TDB-rebuild behavior, but do not define every field above; implementation-derived meanings remain labeled accordingly.
+
 ## Coordinate model
 
 MSTS divides the world into integer-addressed tiles. Positions combine:
@@ -178,7 +230,7 @@ The FTS source retains ancestry from Open Rails but is actively separating legac
 
 - Confirm the semantic meaning and bit layout of both vector-section flags across a representative route corpus.
 - Name and define the integer discarded in `UiD` and the commonly `00` vector-section field.
-- Document every type-specific track-item record and its flags.
+- Document the remaining type-specific track-item records and complete the signal flag table.
 - Establish exact consistency rules between `.tdb` vector sections and world-file track objects.
 - Record repair behavior of the MSTS Route Editor for stale counts, orphan items, and broken links.
 

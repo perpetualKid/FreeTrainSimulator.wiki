@@ -156,6 +156,11 @@ Exact-title searches did not locate public mirrors of the foundational 2001 Word
 - Repeated `JNodePosn` records occur. TSRE5 retains them as a list, while the current FTS model retains only one; preservation tooling should not collapse them.
 - FTS and TSRE5 negate Z when converting MSTS positions and quaternions to their internal graphics coordinates. Preserve raw serialized values separately from runtime transforms.
 - Open Rails same-named files under `WORLD/OpenRails` modify base objects by matching UID and compatible type; this is not original MSTS behavior.
+- A TDB `SignalItem` contains common `TrItemId`, `TrItemSData`, and `TrItemRData` records plus `TrSignalType(flags, direction, rotation, subtype)` and optional counted `TrSignalDir` junction links.
+- TDB `TrSignalDir` has four integer fields: junction node and path selector are supported by independent and derived implementations; the second and fourth fields remain unresolved and must be retained.
+- `.tit` uses six-value `TrSignalRDir` records where `.tdb` uses node-based `TrSignalDir`; do not merge these grammars.
+- One world `Signal` can represent a multi-head mast. `SignalSubObj` enables all shape parts, while `SignalUnits` contains only enabled heads and maps each subobject index to a database/item pair.
+- Each world signal head normally links to one TDB `SignalItem`; decorative enabled subobjects influence head flags but do not receive `SignalUnit` records.
 - Several `TrVectorSection` flags and consumed/reserved fields remain uncertain.
 - Tolerant FTS/Open Rails parsing does not prove equivalent MSTS/editor tolerance.
 
@@ -190,12 +195,12 @@ Workspace file-search tools may not see `<MSTS_DOCS_ROOT>` when it is outside th
 
 Use `../scripts/validate-wiki.ps1` from this skill or invoke it from the wiki root as shown in `SKILL.md`.
 
-After the initial world-file article was added, focused wiki validation passed for seven MSTS pages and 47 internal wiki links. Run the validator again after integration edits, followed by editor diagnostics and `git diff --check`.
+After the TDB signal-item section was added, focused wiki validation passed for seven MSTS pages and 52 internal wiki links. Run the validator again after integration edits, followed by editor diagnostics and `git diff --check`.
 
 ## Recommended next work
 
-1. Return to `.tdb` with world dependencies established; expand every track-item subtype and map its expected world-object `TrItemId` links.
-2. Expand world interactive-object schemas alongside those TDB item types, preserving unknown and repeated records.
+1. Document paired platform and siding TDB endpoints and their world-object `TrItemId` links.
+2. Continue the remaining TDB item and world interactive-object schemas together, preserving unknown and repeated records.
 3. Test unknown vector-section fields, TDB/world tolerances, and Route Editor repair behavior against a route corpus.
 4. Test `tsection.dat` collection headers, duplicate IDs, uncertain shape fields, and dynamic-track conversion against original content and a controlled MSTS/Route Editor installation.
 5. Document route (`.trk`) and path (`.pat`) files, then activities/services/traffic.
