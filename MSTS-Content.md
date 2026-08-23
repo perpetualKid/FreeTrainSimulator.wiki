@@ -117,7 +117,7 @@ This process is intentionally evidence-first. Reverse-engineered knowledge is we
 | --- | --- | --- |
 | [Kuju structured file format](MSTS-Kuju-Format) | Foundation | In progress |
 | [Track database (`.tdb`)](MSTS-Track-Database) | First schema | In progress |
-| `tsection.dat` track sections and shapes | Required by `.tdb` | Planned |
+| [`tsection.dat` track sections and shapes](MSTS-Track-Sections) | Required by `.tdb` | In progress |
 | World files (`.w`) and tile coordinates | Required for `.tdb` cross-references | Planned |
 | Route definition (`.trk`) | Route entry point | Planned |
 | Path files (`.pat`) | Network consumer | Planned |

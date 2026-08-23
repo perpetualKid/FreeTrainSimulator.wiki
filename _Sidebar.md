@@ -25,6 +25,7 @@
 - [[Research Sources|MSTS-Research-Sources]]
 - [[Kuju File Format|MSTS-Kuju-Format]]
 - [[Track Database (.tdb)|MSTS-Track-Database]]
+- [[Track Sections (tsection.dat)|MSTS-Track-Sections]]
 
 ## News archive
 

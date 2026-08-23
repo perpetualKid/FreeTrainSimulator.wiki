@@ -1,6 +1,6 @@
 # MSTS research continuation checkpoint
 
-Last substantive research session: 22 August 2026.
+Last substantive research session: 23 August 2026.
 
 ## Objective
 
@@ -16,6 +16,7 @@ The MSTS documentation currently consists of:
 - `MSTS-Research-Sources.md`: source register, local archive inventory, hashes, provenance, and research backlog.
 - `MSTS-Kuju-Format.md`: SIMISA envelope, structured text, structured binary, parser layering, and contemporary conversion workflow.
 - `MSTS-Track-Database.md`: TDB graph, nodes, pins, vector sections, track items, coordinates, cross-file relationships, validation, implementation map, and open questions.
+- `MSTS-Track-Sections.md`: global section/shape grammar, MSTS route dynamic-track grammar, Open Rails route overlays, index compatibility, validation, and open questions.
 - `_Sidebar.md`: MSTS domain-knowledge navigation.
 
 At the checkpoint, the four `MSTS-*.md` pages are new/untracked files. `_Sidebar.md` and `Content-Storage.md` also contain related navigation/context changes. `Home.md` and `Documentation-Status.md` have unrelated existing modifications. Inspect current status and do not revert changes not made for the active task.
@@ -142,6 +143,10 @@ Exact-title searches did not locate public mirrors of the foundational 2001 Word
 - Common content exists as structured text and structured binary; compressed SIMISA content also exists.
 - `.tdb` contains a one-based track-node graph and a zero-based heterogeneous track-item table.
 - Vector sections refer to section/shape definitions in global and route `tsection.dat` and cross-reference world tiles/object UIDs.
+- Global `tsection.dat` defines indexed straight/curved geometry and shape paths; collection header values are not safely interpreted as record counts.
+- MSTS route-root `tsection.dat` uses a distinct dynamic-track grammar: inline `SectionCurve` records plus `SectionIdx/TrackPath` compositions.
+- Open Rails route-local section/shape overlays are an extension and must be distinguished from the MSTS route-root dynamic-track file.
+- Section and shape IDs are installation/content contracts. Changing their assignments requires coordinated world/TDB updates and may require database rebuilds.
 - World files provide visible object placement; TDB geometry and world placement can diverge and must be validated together.
 - Several `TrVectorSection` flags and consumed/reserved fields remain uncertain.
 - Tolerant FTS/Open Rails parsing does not prove equivalent MSTS/editor tolerance.
@@ -186,9 +191,9 @@ At the checkpoint:
 
 ## Recommended next work
 
-1. Document `tsection.dat` because TDB geometry cannot be interpreted without it. Compare the standardized global repository, FTS/Open Rails readers, TSRE5, original route content, and Michael Vone/authoring notes.
-2. Document world (`.w`) files and tile coordinates next, including `TrackObj`, `UiD`, `SectionIdx`, position/orientation, text/binary forms, and TDB consistency rules.
-3. Return to `.tdb` with those dependencies established; expand every track-item subtype and test unknown vector-section fields against a route corpus.
+1. Document world (`.w`) files and tile coordinates next, including `TrackObj`, `Dyntrack`, `UiD`, `SectionIdx`, position/orientation, text/binary forms, and TDB consistency rules.
+2. Return to `.tdb` with those dependencies established; expand every track-item subtype and test unknown vector-section fields against a route corpus.
+3. Test `tsection.dat` collection headers, duplicate IDs, uncertain shape fields, and dynamic-track conversion against original content and a controlled MSTS/Route Editor installation.
 4. Document route (`.trk`) and path (`.pat`) files, then activities/services/traffic.
 5. In parallel, establish provenance and public preservation copies for the 2001 Word collection.
 
