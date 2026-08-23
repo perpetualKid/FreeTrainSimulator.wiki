@@ -19,6 +19,9 @@ The MSTS documentation currently consists of:
 - `MSTS-Track-Sections.md`: global section/shape grammar, MSTS route dynamic-track grammar, Open Rails route overlays, index compatibility, validation, and open questions.
 - `MSTS-Route-Definition.md`: initial `.trk` route-definition schema, route/database relationships, implementation differences, preservation rules, and open questions.
 - `MSTS-Path-Files.md`: initial `.pat` schema, `TrackPDP` coordinates, `TrPathNode` links, main/siding branches, TDB resolution, implementation flag interpretations, and open questions.
+- `MSTS-Activity-Files.md`: initial `.act` orchestration schema, activity headers, player/AI service relationships, events, activity objects, and Open Rails boundaries.
+- `MSTS-Service-Files.md`: initial `.srv` service schema, consist/path references, timetable fields, validation, and open questions.
+- `MSTS-Traffic-Files.md`: initial `.trf` traffic schema, ordered AI-service definitions, activity/path relationships, validation, and open questions.
 - `MSTS-World-Files.md`: tile filenames, object identity and placement, static and dynamic track objects, TDB consistency, Open Rails overlays, validation, and open questions.
 - `_Sidebar.md`: MSTS domain-knowledge navigation.
 
@@ -169,6 +172,9 @@ Exact-title searches did not locate public mirrors of the foundational 2001 Word
 - Path files contain `TrackPDP` coordinate/flag records and `TrPathNode` links. `fromPDP` indexes the same file's point collection, while `next-main-node` and `next-siding-node` traverse the path-node collection; `0xFFFFFFFF` is used as the no-next-node sentinel in the examined derived lineage.
 - Path-point and path-node flag meanings remain partly unresolved. FTS/Open Rails interpret several low-order bits and the upper 16 bits of `path-flags`, but shared parser ancestry and editor comments do not establish original MSTS semantics.
 - Path points are spatial anchors resolved against the route TDB, not world-object UIDs. Preserve unresolved points and branch links rather than flattening or deleting them.
+- Activities are orchestration records that connect a route, player service, optional AI traffic, paths, consists, events, and activity objects. The `.act` header and file block are broadly corroborated by Open Rails and TSRE5, but event semantics and many defaults remain unresolved.
+- Services define consist/path/timetable data and traffic files define ordered AI-service collections. Keep `.srv` and `.trf` as separate reusable schemas rather than flattening them into activities.
+- Open Rails `ORTS` activity records and richer event behavior are extensions; parser support does not establish original MSTS support.
 - Open Rails same-named files under `WORLD/OpenRails` modify base objects by matching UID and compatible type; this is not original MSTS behavior.
 - A TDB `SignalItem` contains common `TrItemId`, `TrItemSData`, and `TrItemRData` records plus `TrSignalType(flags, direction, rotation, subtype)` and optional counted `TrSignalDir` junction links.
 - TDB `TrSignalDir` has four integer fields: junction node and path selector are supported by independent and derived implementations; the second and fourth fields remain unresolved and must be retained.
@@ -265,7 +271,7 @@ After the signal-item/world-signal slice was integrated, focused wiki validation
 5. Confirm level-crossing timing, flag, count, and crash-probability semantics against original content or controlled MSTS/Route Editor experiments.
 6. Test unknown vector-section fields, TDB/world tolerances, and Route Editor repair behavior against a route corpus.
 7. Test `tsection.dat` collection headers, duplicate IDs, uncertain shape fields, and dynamic-track conversion against original content and a controlled MSTS/Route Editor installation.
-8. Complete route (`.trk`) field coverage and test `RouteStart`, units, missing databases, and alternate `FileName` values; then complete path (`.pat`) flag, matching-tolerance, and malformed-graph coverage before documenting activities/services/traffic.
+8. Complete route (`.trk`) field coverage and test `RouteStart`, units, missing databases, and alternate `FileName` values; complete path (`.pat`) flag, matching-tolerance, and malformed-graph coverage; then test `.act`, `.srv`, and `.trf` time units, references, event semantics, and malformed-record behavior.
 9. In parallel, establish provenance and public preservation copies for the 2001 Word collection.
 
 For every new topic, update the roadmap and source register rather than leaving discoveries only in chat history.

@@ -121,7 +121,7 @@ This process is intentionally evidence-first. Reverse-engineered knowledge is we
 | [World files (`.w`) and tile coordinates](MSTS-World-Files) | Required for `.tdb` cross-references | In progress |
 | Route definition (`.trk`) | Route entry point | Partial |
 | Path files (`.pat`) | Network consumer | Partial |
-| Activities, services, and traffic | Operations | Planned |
+| Activities, services, and traffic | Operations | Partial |
 | Rolling stock (`.eng`, `.wag`, `.con`) | Vehicles | Planned |
 | Shapes, descriptors, and textures | Assets | Planned |
 

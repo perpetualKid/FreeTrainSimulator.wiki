@@ -31,6 +31,9 @@
 - [[Track Sections (tsection.dat)|MSTS-Track-Sections]]
 - [[Route Definition (.trk)|MSTS-Route-Definition]]
 - [[Path Files (.pat)|MSTS-Path-Files]]
+- [[Activity Files (.act)|MSTS-Activity-Files]]
+- [[Service Files (.srv)|MSTS-Service-Files]]
+- [[Traffic Files (.trf)|MSTS-Traffic-Files]]
 - [[World Files (.w)|MSTS-World-Files]]
 
 ## News archive
