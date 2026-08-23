@@ -20,3 +20,15 @@ The outcome should look similar to this:
 Once done, you can build the source from Visual Studio (Build --> Rebuild Solution) or run `dotnet build` from command line.
 
 ![image](https://user-images.githubusercontent.com/7158903/207696960-891aef84-83a3-487a-a69f-a4935e38c9c5.png)
+
+## Wiki repository organization
+
+Keep rendered wiki pages in the repository root for predictable GitHub Wiki page names, links, history, and web editing. Use the sidebar to express the reader-facing hierarchy rather than relying on page directories.
+
+- Reserve unprefixed names for entry points and broad established pages such as `Home.md`, `News.md`, and `Profiles.md`.
+- Give growing topic families a clear filename prefix, such as `MSTS-`, `News-`, or `Development-`.
+- Keep every page basename unique across the repository so `[[Page-Name]]` links remain unambiguous.
+- Add each published page to `_Sidebar.md` under its reader-facing section.
+- Place images and other page assets under `media/<topic>/`; use stable relative paths and descriptive filenames.
+- Place scripts, research workflow files, and agent support material under `.github/` rather than alongside published pages.
+- Treat page renames or moves as migrations: update inbound links, sidebar entries, validators, and external references together.

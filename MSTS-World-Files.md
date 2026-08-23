@@ -175,6 +175,50 @@ The signal shape and route `sigcfg.dat` provide the subtype contract. For each u
 
 Preservation tooling should not assume a fixed maximum from the serialized grammar merely because TSRE5 stores 32 subobject slots. It should retain the count, indices, mask, and unknown records as written, then report implementation limits separately.
 
+## Platform and siding objects
+
+A world `Platform` or `Siding` binds one placed marker to the two TDB endpoint records that define its track extent:
+
+```text
+Platform (
+    UiD ( object-id )
+    PlatformData ( object-flags )
+    TrItemId ( database-id endpoint-a-id )
+    TrItemId ( database-id endpoint-b-id )
+    StaticFlags ( flags )
+    Position ( x y z )
+    QDirection ( x y z w )
+    VDbId ( id )
+)
+
+Siding (
+    UiD ( object-id )
+    SidingData ( object-flags )
+    TrItemId ( database-id endpoint-a-id )
+    TrItemId ( database-id endpoint-b-id )
+    StaticFlags ( flags )
+    Position ( x y z )
+    QDirection ( x y z w )
+    VDbId ( id )
+)
+```
+
+The two repeated `TrItemId` records are the operational identity of the extent. For ordinary rail platforms and sidings both `database-id` values are 0, and both item IDs select records of the matching type in the route TDB. Each selected endpoint's `PlatformTrItemData` or `SidingTrItemData` must point to the other selected ID.
+
+`PlatformData` and `SidingData` are hexadecimal object flags. TSRE5 applies the same storage to both object types and interprets bit 1 (`0x2`) as the left side and bit 2 (`0x4`) as the right side of the track span. The complete original MSTS bit layout is not established, so other bits must be preserved. The disabled state used by TSRE5 is instead bit 0 of each linked TDB endpoint's type-specific flags.
+
+The world transform places the marker object, but the two TDB items locate the actual endpoints on the rail network. Editing an endpoint in TSRE5 changes that TDB item's section distance and redundant world location; it does not derive the endpoint from the world object's `Position`. A validator should therefore treat the TDB pair as the span geometry and use the world transform as a separate placement-consistency check.
+
+For each world platform or siding, validate:
+
+1. Exactly two `TrItemId` records are present and both select the rail TDB.
+2. Both item IDs exist, are distinct, and have the type required by the world object.
+3. The selected endpoint records link reciprocally to one another.
+4. Each endpoint belongs to one vector node and resolves to a valid track position.
+5. The world object is the reciprocal owner of both items and does not mix endpoints from another pair.
+
+FTS shares one `StationObject` parser for the repeated links; its current model exposes `PlatformData` for platforms but not `SidingData`. TSRE5 independently parses and writes both records. This is an implementation coverage difference, not evidence that `SidingData` is absent from the MSTS schema.
+
 ## TDB and world consistency
 
 The TDB is the operational network; world files are the placed-object representation. A train can still follow TDB geometry when its visible world object is absent, which demonstrates that neither file is a complete substitute for the other.
@@ -211,6 +255,7 @@ Because Route Editor operations can change UIDs, an overlay can become stale eve
 - Verify all five dynamic-track section slots and their route `tsection.dat` definitions.
 - Apply the TDB/world checks above without assuming a one-to-one vector-section/object relationship.
 - Validate every `TrItemId` against the selected rail or road database.
+- Require platform and siding world objects to carry two matching, reciprocal TDB endpoint links.
 - Treat Open Rails overlays as a separate layer and reject UID/type mismatches.
 
 ## Implementation evidence
@@ -222,6 +267,7 @@ Because Route Editor operations can change UIDs, an overlay can become stale eve
 | Shared fields and object dispatch | FTS [`World.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/World.cs); TSRE5 [`WorldObj.cpp`](https://github.com/GokuMK/TSRE5/blob/master/WorldObj.cpp) |
 | Static track | FTS [`World.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/World.cs); TSRE5 [`TrackObj.cpp`](https://github.com/GokuMK/TSRE5/blob/master/TrackObj.cpp) |
 | Dynamic track | FTS [`World.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/World.cs) and [`Track.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/Track.cs); TSRE5 [`DynTrackObj.cpp`](https://github.com/GokuMK/TSRE5/blob/master/DynTrackObj.cpp) |
+| Platforms and sidings | FTS [`TrackItem.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/TrackItem.cs) and [`World.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/World.cs); TSRE5 [`TRitem.cpp`](https://github.com/GokuMK/TSRE5/blob/master/TRitem.cpp), [`PlatformObj.cpp`](https://github.com/GokuMK/TSRE5/blob/master/PlatformObj.cpp), and [`TDB.cpp`](https://github.com/GokuMK/TSRE5/blob/master/TDB.cpp) |
 | TDB/world worked examples | Stephen Dearne, [*A TDB Primer*, v1.2](https://archive.org/download/ukts-archive-files-22001-23000/UKTS_22427_UKTS_22427_TDBPrimer_V1.2.zip/TDB%20Primer%20v1.2.pdf#page=4), pages 4-8 |
 
 FTS retains Open Rails parser ancestry, so those projects are one derived implementation lineage. TSRE5 is used as independent implementation evidence. Their agreement supports field layouts and coordinate conversion; it does not establish all MSTS validation tolerances.
@@ -233,7 +279,7 @@ FTS retains Open Rails parser ancestry, so those projects are one derived implem
 - Determine the ordering and meaning of repeated `JNodePosn` records for every junction shape.
 - Measure positional and angular tolerances used by MSTS and Route Editor when reconciling TDB and world records.
 - Document empty dynamic-track section slots and Route Editor repair/rebuild behavior.
-- Expand the remaining interactive object subtypes and their expected rail/road `TrItemId` links; complete signal flag semantics from original evidence.
+- Expand the remaining interactive object subtypes and their expected rail/road `TrItemId` links; complete signal and platform/siding flag semantics from original evidence.
 - Document `.ws` world-sound files separately.
 
 ## Sources

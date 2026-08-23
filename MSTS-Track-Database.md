@@ -178,6 +178,59 @@ Signal-item validation should check:
 
 Missing world links, wrong track-item types, absent vector-node references, and mismatched signal subtypes are all diagnosed by TSRE5. The TDB Primer's pages 36-45 describe Route Editor signal-repair and TDB-rebuild behavior, but do not define every field above; implementation-derived meanings remain labeled accordingly.
 
+### Platform and siding items
+
+Platforms and sidings are extents rather than point objects. MSTS represents each extent with two TDB track items, one at each endpoint, plus one placed [[world `Platform` or `Siding` object|MSTS-World-Files]] that references both item IDs.
+
+The endpoint records share this structure:
+
+```text
+PlatformItem (
+    TrItemId ( item-id )
+    TrItemSData ( section-distance common-value )
+    TrItemRData ( x y z tile-x tile-z )
+    PlatformTrItemData ( endpoint-flags linked-item-id )
+    PlatformName ( platform-name )
+    Station ( station-name )
+    PlatformMinWaitingTime ( seconds )
+    PlatformNumPassengersWaiting ( count )
+)
+
+SidingItem (
+    TrItemId ( item-id )
+    TrItemSData ( section-distance common-value )
+    TrItemRData ( x y z tile-x tile-z )
+    SidingTrItemData ( endpoint-flags linked-item-id )
+    SidingName ( siding-name )
+)
+```
+
+Structured-text child order is not assumed to be significant. Both FTS and TSRE5 parse the two type-specific data records as a hexadecimal flags value followed by a zero-based `TrItemTable` index. For a valid pair, endpoint A's `linked-item-id` identifies endpoint B and endpoint B links back to A. The linked record must have the same item type and must not be the record itself.
+
+| Record or field | Meaning and evidence |
+| --- | --- |
+| `TrItemSData`, `TrItemRData` | Locate this endpoint on its owning vector node, using the same redundant distance and world-location forms as other track items. |
+| `endpoint-flags` | Type-specific hexadecimal flags. TSRE5 interprets bit 0 as disabled for both platforms and sidings. Other bits are not established here and must be retained. |
+| `linked-item-id` | Reciprocal ID of the other endpoint. FTS and TSRE5 agree on this field, and TSRE5 checks it against the two IDs carried by the world object. |
+| `PlatformName` | Platform display/operational name. |
+| `Station` | Station name to which the platform belongs. |
+| `PlatformMinWaitingTime` | Integer minimum waiting time. FTS names the field as a time and TSRE5 exposes it as such; the serialized record does not declare a unit, so seconds is the implementation interpretation pending primary confirmation. |
+| `PlatformNumPassengersWaiting` | Integer initial or configured passenger count. Exact MSTS lifecycle behavior remains to be tested. |
+| `SidingName` | Display/operational name of the siding. |
+
+TSRE5 writes the platform name, station name, minimum waiting time, and passenger count to both platform endpoints when editing them. It similarly writes the siding name to each endpoint. A validator should compare the duplicated values and report disagreement, but preservation tooling should retain both serialized copies rather than silently choosing one.
+
+TSRE5 creates a new pair on one vector node with endpoints initially two metres apart and writes `0xFFFF0000` to the second endpoint's type-specific flags. That is TSRE5 authoring behavior, not evidence that MSTS requires that value or limits paired endpoints to that initial separation. The full flag layout and Route Editor's endpoint-order convention remain open questions.
+
+Platform and siding validation should check:
+
+1. Each endpoint is referenced by exactly one owning vector node and resolves consistently through `TrItemSData` and `TrItemRData`.
+2. Both linked IDs exist, identify the same item type, are distinct, and form an A-to-B/B-to-A pair.
+3. Exactly one compatible world object references both endpoints, unless observed content establishes a valid exception.
+4. Both world references select database 0 and their item IDs agree with the reciprocal TDB pair.
+5. Names and, for platforms, station/waiting/passenger values agree across the pair; disagreements are diagnosed without data loss.
+6. The two endpoints define a valid track span. Do not compute length as a simple difference of section distances unless both belong to the same vector node.
+
 ## Coordinate model
 
 MSTS divides the world into integer-addressed tiles. Positions combine:
@@ -230,7 +283,7 @@ The FTS source retains ancestry from Open Rails but is actively separating legac
 
 - Confirm the semantic meaning and bit layout of both vector-section flags across a representative route corpus.
 - Name and define the integer discarded in `UiD` and the commonly `00` vector-section field.
-- Document the remaining type-specific track-item records and complete the signal flag table.
+- Document the remaining type-specific track-item records and complete the signal and platform/siding flag tables.
 - Establish exact consistency rules between `.tdb` vector sections and world-file track objects.
 - Record repair behavior of the MSTS Route Editor for stale counts, orphan items, and broken links.
 

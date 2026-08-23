@@ -161,6 +161,11 @@ Exact-title searches did not locate public mirrors of the foundational 2001 Word
 - `.tit` uses six-value `TrSignalRDir` records where `.tdb` uses node-based `TrSignalDir`; do not merge these grammars.
 - One world `Signal` can represent a multi-head mast. `SignalSubObj` enables all shape parts, while `SignalUnits` contains only enabled heads and maps each subobject index to a database/item pair.
 - Each world signal head normally links to one TDB `SignalItem`; decorative enabled subobjects influence head flags but do not receive `SignalUnit` records.
+- Platforms and sidings are represented by two TDB endpoint items plus one world object carrying two `TrItemId(database-id, item-id)` records.
+- `PlatformTrItemData` and `SidingTrItemData` each contain hexadecimal endpoint flags and the reciprocal endpoint's zero-based item ID.
+- Platform name, station, minimum waiting time, and passenger count are serialized on both platform endpoints; siding name is serialized on both siding endpoints. Diagnose disagreement without discarding either copy.
+- TSRE5 interprets TDB endpoint flag bit 0 as disabled and world `PlatformData`/`SidingData` bits 1 and 2 as left/right side. Other bits and original MSTS defaults remain unresolved.
+- TSRE5's `0xFFFF0000` value on a newly created second endpoint is implementation authoring behavior, not an established MSTS requirement.
 - Several `TrVectorSection` flags and consumed/reserved fields remain uncertain.
 - Tolerant FTS/Open Rails parsing does not prove equivalent MSTS/editor tolerance.
 
@@ -195,11 +200,11 @@ Workspace file-search tools may not see `<MSTS_DOCS_ROOT>` when it is outside th
 
 Use `../scripts/validate-wiki.ps1` from this skill or invoke it from the wiki root as shown in `SKILL.md`.
 
-After the TDB signal-item section was added, focused wiki validation passed for seven MSTS pages and 52 internal wiki links. Run the validator again after integration edits, followed by editor diagnostics and `git diff --check`.
+After the signal-item/world-signal slice was integrated, focused wiki validation passed for seven MSTS pages and 53 internal wiki links. Run the validator again after integration edits, followed by editor diagnostics and `git diff --check`.
 
 ## Recommended next work
 
-1. Document paired platform and siding TDB endpoints and their world-object `TrItemId` links.
+1. Document TDB speedpost records and their world `Speedpost` object links.
 2. Continue the remaining TDB item and world interactive-object schemas together, preserving unknown and repeated records.
 3. Test unknown vector-section fields, TDB/world tolerances, and Route Editor repair behavior against a route corpus.
 4. Test `tsection.dat` collection headers, duplicate IDs, uncertain shape fields, and dynamic-track conversion against original content and a controlled MSTS/Route Editor installation.
