@@ -191,6 +191,13 @@ Exact-title searches did not locate public mirrors of the foundational 2001 Word
 - `SoundRegionItem` contains `TrItemSRData ( value-1 track-type rotation )`. TSRE5 initializes the unresolved first value to zero, mirrors the second value to world `SoundregionTrackType`, and uses the third as rotation. One world `Soundregion` can carry repeated links to items on several vector nodes.
 - The current FTS/Open Rails world parsers examined do not model `Soundregion`; TSRE5 is the only complete implementation evidence currently recorded for that cross-file contract. Do not turn its authoring search distance, defaults, or link cardinality into MSTS grammar requirements.
 - `EmptyItem` is ID-only in both TDB and RDB. TSRE5 converts deleted items to empty slots, removes graph references, and can reuse their IDs. Empty slots should have no vector-node or world owners and must not be compacted without coordinated reference rewriting.
+- `CarSpawnerItem` belongs to the RDB and contains only common `TrItemId`, `TrItemSData`, and `TrItemRData` records in the examined FTS and TSRE5 parsers/writers. `CarSpawnerTrItemData` appears in token tables but has no recovered parser, writer, or semantic use; token presence is not grammar evidence.
+- A normal world `CarSpawner` owns two ordered RDB endpoints through `TrItemId ( 1 item-id )` records. The first is the start and the second is the destination in the examined runtimes; FTS follows the connected road graph and reverses traversal only when needed to find that route.
+- TSRE5 creates the endpoint pair through shared platform/siding code and stores reciprocal IDs in memory, but does not serialize them for `CarSpawnerItem`. Do not synthesize a reciprocal type-specific block from that implementation detail.
+- World `CarFrequency` and `CarAvSpeed` default to 5 and 20 in FTS/Open Rails and TSRE5. The derived runtime treats them as a mean interval in seconds and average speed in metres per second, with randomized actual values. These units and defaults remain implementation-derived.
+- Route-root `carspawn.dat` is one counted default list of `CarSpawnerItem ( shape-file vehicle-length )` records. FTS parses the second value as distance and uses it as vehicle length; preserve the count, order, numeric token, optional `IgnoreXRotation`, unknown children, and missing-shape references.
+- `OpenRails/carspawn.dat`, `CarSpawnerList`, `ListName`, and world `ORTSListName` are Open Rails named-list behavior. Unknown names fall back to list zero in the examined runtime; that fallback is not an MSTS serialization default.
+- The primary-era car-spawner note could not be recovered during this slice, so no primary claim was inferred from the archive inventory.
 - Several `TrVectorSection` flags and consumed/reserved fields remain uncertain.
 - Tolerant FTS/Open Rails parsing does not prove equivalent MSTS/editor tolerance.
 
@@ -229,13 +236,14 @@ After the signal-item/world-signal slice was integrated, focused wiki validation
 
 ## Recommended next work
 
-1. Continue the remaining TDB item and world interactive-object schemas together, preserving unknown and repeated records.
-2. Test malformed and producer-specific crossover pairs, shape disagreements, and crossover-point tolerances against original content or controlled MSTS/Route Editor experiments.
-3. Confirm pickup capacity units, pickup flags, and sound-region tuple semantics against primary notes, original content, or controlled MSTS experiments.
-4. Confirm level-crossing timing, flag, count, and crash-probability semantics against original content or controlled MSTS/Route Editor experiments.
-5. Test unknown vector-section fields, TDB/world tolerances, and Route Editor repair behavior against a route corpus.
-6. Test `tsection.dat` collection headers, duplicate IDs, uncertain shape fields, and dynamic-track conversion against original content and a controlled MSTS/Route Editor installation.
-7. Document route (`.trk`) and path (`.pat`) files, then activities/services/traffic.
-8. In parallel, establish provenance and public preservation copies for the 2001 Word collection.
+1. Continue the remaining world-object schemas together, preserving unknown and repeated records.
+2. Confirm car-spawner units, defaults, optional base-list records, and malformed endpoint behavior against original content or controlled MSTS/Route Editor experiments.
+3. Test malformed and producer-specific crossover pairs, shape disagreements, and crossover-point tolerances against original content or controlled MSTS/Route Editor experiments.
+4. Confirm pickup capacity units, pickup flags, and sound-region tuple semantics against primary notes, original content, or controlled MSTS experiments.
+5. Confirm level-crossing timing, flag, count, and crash-probability semantics against original content or controlled MSTS/Route Editor experiments.
+6. Test unknown vector-section fields, TDB/world tolerances, and Route Editor repair behavior against a route corpus.
+7. Test `tsection.dat` collection headers, duplicate IDs, uncertain shape fields, and dynamic-track conversion against original content and a controlled MSTS/Route Editor installation.
+8. Document route (`.trk`) and path (`.pat`) files, then activities/services/traffic.
+9. In parallel, establish provenance and public preservation copies for the 2001 Word collection.
 
 For every new topic, update the roadmap and source register rather than leaving discoveries only in chat history.

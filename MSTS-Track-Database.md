@@ -2,7 +2,7 @@
 
 An MSTS track database describes the connected rail network of a route and the operational items located on that network. Its two principal collections are **track nodes**, which form the graph and its geometry, and **track items**, such as signals, platforms, sidings, speedposts, and pickups.
 
-The file normally resides in the route root. Its base name is supplied by the route's `.trk` definition and is conventionally the same as the route key. A road database (`.rdb`) uses closely related structures but is a separate file and is not covered in detail here.
+The file normally resides in the route root. Its base name is supplied by the route's `.trk` definition and is conventionally the same as the route key. A road database (`.rdb`) is a separate file using the same `TrackDB` graph and table structure; road-backed level crossings and car spawners are covered where their cross-file ownership matters.
 
 Stephen Dearne's community-researched [*A TDB Primer*, v1.2](https://archive.org/download/ukts-archive-files-22001-23000/UKTS_22427_UKTS_22427_TDBPrimer_V1.2.zip/TDB%20Primer%20v1.2.pdf#page=2) states that the TDB syntax rules were not published in the MSTS documentation. The primer therefore supplies worked observations of Route Editor output, not an official schema. The descriptions below combine those observations with content samples and implementation evidence.
 
@@ -10,7 +10,7 @@ Stephen Dearne's community-researched [*A TDB Primer*, v1.2](https://archive.org
 
 - **Foundations:** [Serialization](#serialization) · [Index spaces](#index-spaces)
 - **Network model:** [Track graph](#track-graph) ([pins](#pins), [universal IDs](#universal-id-uid)) · [Vector nodes and sections](#vector-nodes-and-sections)
-- **Track-item schemas:** [Overview](#track-items) · [Crossovers](#crossover-items) · [Signals](#signal-items) · [Speedposts](#speedpost-items) · [Level crossings](#level-crossing-items) · [Platforms and sidings](#platform-and-siding-items) · [Other point items](#pickup-hazard-sound-region-and-empty-items)
+- **Track-item schemas:** [Overview](#track-items) · [Crossovers](#crossover-items) · [Signals](#signal-items) · [Speedposts](#speedpost-items) · [Level crossings](#level-crossing-items) · [Platforms and sidings](#platform-and-siding-items) · [Other point items](#pickup-hazard-sound-region-and-empty-items) · [Car spawners](#road-car-spawner-items)
 - **Integration and reference:** [Coordinate model](#coordinate-model) · [Cross-file relationships](#cross-file-relationships) · [Validation](#validation-checklist) · [Implementation map](#fts-implementation-map) · [Open questions](#open-questions) · [Sources](#sources)
 
 ## Serialization
@@ -123,6 +123,7 @@ The primer's minimal track example on [pages 5-8](https://archive.org/download/u
 | [`SoundRegionItem`](#pickup-hazard-sound-region-and-empty-items) | Boundary or point controlling track sound regions. |
 | [`HazzardItem`](#pickup-hazard-sound-region-and-empty-items) | Hazard location; the token preserves the original spelling. |
 | [`EmptyItem`](#pickup-hazard-sound-region-and-empty-items) | ID-only unused table slot, including slots left or reused by editors. |
+| [`CarSpawnerItem`](#road-car-spawner-items) | One endpoint of a road-traffic interval in the RDB. |
 
 Common child records include:
 
@@ -434,6 +435,32 @@ Validation for this group should check:
 4. A sound region's world track type agrees with each linked item's second `TrItemSRData` value; disagreement is reported without normalization.
 5. Empty items have no graph or world references. Removing or reusing an empty slot must not renumber unrelated track items implicitly.
 
+### Road car-spawner items
+
+`CarSpawnerItem` occurs in the road database rather than the rail TDB. A normal road-traffic interval is represented by two RDB items, each owned by a road vector node through `TrItemRef`, and one [[world `CarSpawner` object|MSTS-World-Files]] that references both item IDs.
+
+```text
+CarSpawnerItem (
+    TrItemId ( item-id )
+    TrItemSData ( section-distance common-value )
+    TrItemRData ( x y z tile-x tile-z )
+)
+```
+
+FTS and TSRE5 both read this as a common-location-only item. TSRE5 also writes only these common records. `CarSpawnerTrItemData` exists in implementation token tables, but no parser, writer, or observed semantic use was found in the examined code. Token presence alone does not establish that such a child record belongs in the MSTS RDB grammar.
+
+The two endpoints do not contain serialized reciprocal IDs. Their pairing and order come from the two repeated world links. TSRE5 happens to reuse its platform/siding pair-creation routine and keeps reciprocal IDs in a shared in-memory array, but its `CarSpawnerItem` writer does not serialize that array. Do not synthesize a type-specific block from this implementation detail.
+
+The first world link is the start endpoint and the second is the destination in the examined runtimes. FTS first attempts to follow the connected road graph from the first location to the second; if that fails, it reverses direction and tries again. The endpoints can therefore span several connected road vector nodes and need not belong to the same node. Link order controls traffic direction even when the stored world transform faces another way.
+
+Car-spawner validation should check:
+
+1. Each endpoint ID exists in the RDB, identifies a `CarSpawnerItem`, and is referenced by exactly one road vector node.
+2. `TrItemSData` and `TrItemRData` resolve to the same point on that node within a documented tolerance.
+3. One compatible world `CarSpawner` references two distinct endpoint IDs using selector 1, retaining their source order.
+4. A connected road route exists from the first endpoint to the second in either traversal orientation. Report disconnected endpoints without reordering the links.
+5. Additional, missing, repeated, or non-1 selectors are preserved and diagnosed. Do not infer pairing from table adjacency or add `CarSpawnerTrItemData` merely because a token name exists.
+
 ## Coordinate model
 
 MSTS divides the world into integer-addressed tiles. Positions combine:
@@ -469,6 +496,7 @@ Global `tsection.dat` supplies the shared section and shape tables. A route-loca
 - World level crossings resolve selector-0 links through the TDB and selector-1 links through the RDB; every selected item is a `LevelCrItem`.
 - Paired platform and siding items refer to one another.
 - Pickup, hazard, and sound-region world links resolve to the matching item type; empty items have no graph or world owners.
+- World car spawners retain two ordered selector-1 links to RDB `CarSpawnerItem` endpoints connected by the road graph.
 - Section and shape indices exist in the combined global and route track-section definitions.
 - World tiles and UIDs resolve to compatible placed objects where such objects are expected.
 - Tile/local coordinate pairs are normalized consistently at tile boundaries.
@@ -481,6 +509,7 @@ Global `tsection.dat` supplies the shared section and shape tables. A route-loca
 | Select `TrackDB` root | [`TrackDatabaseFile.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Files/TrackDatabaseFile.cs) |
 | Parse graph, nodes, pins, `UiD`, vector sections | [`Track.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/Track.cs) |
 | Parse item variants | [`TrackItem.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/TrackItem.cs) |
+| Parse road items | [`RoadTrack.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/RoadTrack.cs) |
 | Resolve track sections and shapes | [`TrackSectionsFile.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Files/TrackSectionsFile.cs) |
 | Convert to the FTS domain model | [`TrackModelImportHandler.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/FreeTrainSimulator.Models.Imported/ImportHandler/TrainSimulator/TrackModelImportHandler.cs) |
 
@@ -490,7 +519,7 @@ The FTS source retains ancestry from Open Rails but is actively separating legac
 
 - Confirm the semantic meaning and bit layout of both vector-section flags across a representative route corpus.
 - Name and define the integer discarded in `UiD` and the commonly `00` vector-section field.
-- Document the remaining type-specific track-item records and complete the pickup, sound-region, speedpost, signal, level-crossing, and platform/siding unknown fields and flag tables.
+- Complete the pickup, sound-region, speedpost, signal, level-crossing, platform/siding, and car-spawner unknown fields and flag tables from original evidence.
 - Test malformed and producer-specific crossover pairs, shape disagreements, and crossover-point tolerances against original content and the MSTS Route Editor.
 - Establish exact consistency rules between `.tdb` vector sections and world-file track objects.
 - Record repair behavior of the MSTS Route Editor for stale counts, orphan items, and broken links.
@@ -500,7 +529,7 @@ The FTS source retains ancestry from Open Rails but is actively separating legac
 - Stephen Dearne (SDTrains), [*A TDB Primer*, v1.2](https://archive.org/download/ukts-archive-files-22001-23000/UKTS_22427_UKTS_22427_TDBPrimer_V1.2.zip/TDB%20Primer%20v1.2.pdf), especially pages 2, 4-8, 21-31, and 36-45: worked TDB/world examples, track items, `tsection.dat` relationships, and Route Editor repair/rebuild behavior. See the [[source register|MSTS-Research-Sources]] for file identity and limitations.
 - FTS source files linked in the implementation map above.
 - Open Rails [`TrackDatabaseFile.cs`](https://github.com/openrails/openrails/blob/master/Source/Orts.Formats.Msts/TrackDatabaseFile.cs), an earlier implementation with useful field comments and history.
-- TSRE5 [`TRitem.cpp`](https://github.com/GokuMK/TSRE5/blob/master/TRitem.cpp), [`TDB.cpp`](https://github.com/GokuMK/TSRE5/blob/master/TDB.cpp), and [`TSectionDAT.cpp`](https://github.com/GokuMK/TSRE5/blob/master/TSectionDAT.cpp): independent crossover parsing, authoring, reciprocal validation, database merging, and track-shape crossover-point handling.
+- TSRE5 [`TRitem.cpp`](https://github.com/GokuMK/TSRE5/blob/master/TRitem.cpp), [`TDB.cpp`](https://github.com/GokuMK/TSRE5/blob/master/TDB.cpp), and [`TSectionDAT.cpp`](https://github.com/GokuMK/TSRE5/blob/master/TSectionDAT.cpp): independent track-item parsing and authoring, including crossover pairing and common-only RDB car-spawner endpoints.
 - Open Rails [Use of MSTS Files](https://open-rails.readthedocs.io/en/latest/compatibility.html#msts-files-used-in-whole-or-part-by-open-rails), confirming `.tdb` compatibility and its route context.
 
 See [[MSTS content|MSTS-Content]] for the documentation roadmap.
