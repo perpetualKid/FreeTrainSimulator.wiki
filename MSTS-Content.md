@@ -119,8 +119,8 @@ This process is intentionally evidence-first. Reverse-engineered knowledge is we
 | [Track database (`.tdb`)](MSTS-Track-Database) | First schema | In progress |
 | [`tsection.dat` track sections and shapes](MSTS-Track-Sections) | Required by `.tdb` | In progress |
 | [World files (`.w`) and tile coordinates](MSTS-World-Files) | Required for `.tdb` cross-references | In progress |
-| Route definition (`.trk`) | Route entry point | Planned |
-| Path files (`.pat`) | Network consumer | Planned |
+| Route definition (`.trk`) | Route entry point | Partial |
+| Path files (`.pat`) | Network consumer | Partial |
 | Activities, services, and traffic | Operations | Planned |
 | Rolling stock (`.eng`, `.wag`, `.con`) | Vehicles | Planned |
 | Shapes, descriptors, and textures | Assets | Planned |

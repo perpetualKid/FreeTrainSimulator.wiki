@@ -23,6 +23,8 @@ This page is the source of truth for wiki coverage. Use it to track which topics
 | MSTS knowledge | Kuju structured file format | Partial | [Kuju File Format](MSTS-Kuju-Format) | Text and binary foundations; SIMISA signature details remain incomplete. |
 | MSTS knowledge | Track database (`.tdb`) | Partial | [Track Database (.tdb)](MSTS-Track-Database) | Graph, vector sections, rail item schemas, road level crossings, and RDB car-spawner endpoints documented; unknown fields and original-behavior confirmation remain. |
 | MSTS knowledge | Track sections (`tsection.dat`) | Partial | [Track Sections](MSTS-Track-Sections) | Global and dynamic-track grammars documented; uncertain fields and producer-specific bounds need experiments. |
+| MSTS knowledge | Route definition (`.trk`) | Partial | [Route Definition](MSTS-Route-Definition) | Root structure, route identity, start position, environment, defaults, and database naming are documented; original required fields, units, and editor behavior remain incomplete. |
+| MSTS knowledge | Path files (`.pat`) | Partial | [Path Files](MSTS-Path-Files) | Track data points, linked main/siding nodes, TDB resolution, preservation rules, and flag uncertainties are documented; original field requirements and editor tolerances remain incomplete. |
 | MSTS knowledge | World files (`.w`) | Partial | [World Files](MSTS-World-Files) | Tile/object identity, shape-backed scenery, forests, transfer regions, track-bearing records, and major interactive schemas documented; uncertain fields, original behavior, and `.ws` coverage remain. |
 | Tooling | Toolbox | Partial | [[Toolbox]] | Page exists, but needs usage and workflow coverage. |
 | Localization | Translations | Partial | [[Translations]] | Page exists, but needs contributor workflow and conventions. |
@@ -39,4 +41,5 @@ This page is the source of truth for wiki coverage. Use it to track which topics
 5. Confirm pickup capacity units, pickup flags, and sound-region tuple semantics against primary notes, original content, or controlled MSTS experiments.
 6. Confirm car-spawner frequency/speed units, defaults, `carspawn.dat` optional records, and endpoint repair behavior against primary notes, original content, or controlled MSTS experiments.
 7. Expand [[Toolbox]] and [[Translations]] into their canonical workflow pages.
-8. Add dedicated articles for GameSave format, Multiplayer Server, and Dispatcher View so news posts stop carrying long-term reference material.
+8. Complete route-definition `.trk` coverage, including original-content field presence, units, and `RouteStart` behavior.
+9. Add dedicated articles for GameSave format, Multiplayer Server, and Dispatcher View so news posts stop carrying long-term reference material.

@@ -29,6 +29,8 @@
 	- [[Track-item schemas|MSTS-Track-Database#track-items]]
 	- [[Validation|MSTS-Track-Database#validation-checklist]]
 - [[Track Sections (tsection.dat)|MSTS-Track-Sections]]
+- [[Route Definition (.trk)|MSTS-Route-Definition]]
+- [[Path Files (.pat)|MSTS-Path-Files]]
 - [[World Files (.w)|MSTS-World-Files]]
 
 ## News archive
