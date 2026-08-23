@@ -33,6 +33,7 @@ This page is the source of truth for wiki coverage. Use it to track which topics
 | MSTS knowledge | Shape files (`.s`, `.sd`) | Partial | [Shape Files](MSTS-Shape-Files) | Shape geometry, LOD structure, optional descriptors, asset lookup, and preservation boundaries are documented; complete geometry, animation, texture-flag, and collision semantics remain incomplete. |
 | MSTS knowledge | Texture files (`.ace`) | Partial | [Texture Files](MSTS-Texture-Files) | ACE container structure, surface formats, channels, mipmaps, compression, texture references, and preservation boundaries are documented; complete header, seasonal lookup, and original encoder semantics remain incomplete. |
 | MSTS knowledge | Sound assets (`.sms`, `.wav`, `.ws`) | Partial | [Sound Assets](MSTS-Sound-Files) | Sound-management structure, WAV payloads, world-sound records, references, and preservation boundaries are documented; original trigger, codec, loop, and world-sound semantics remain incomplete. |
+| MSTS knowledge | Experimental validation | Partial | [Validation Experiments](MSTS-Validation-Experiments) | Reproducible protocols and matrices are documented; the SCE corpus has an initial static characterization, while graph/cross-reference checks and controlled MSTS/Route Editor results remain open. |
 | MSTS knowledge | World files (`.w`) | Partial | [World Files](MSTS-World-Files) | Tile/object identity, shape-backed scenery, forests, transfer regions, track-bearing records, and major interactive schemas documented; uncertain fields, original behavior, and `.ws` coverage remain. |
 | Tooling | Toolbox | Partial | [[Toolbox]] | Page exists, but needs usage and workflow coverage. |
 | Localization | Translations | Partial | [[Translations]] | Page exists, but needs contributor workflow and conventions. |
@@ -42,7 +43,7 @@ This page is the source of truth for wiki coverage. Use it to track which topics
 
 ## Next documentation priorities
 
-1. Test `tsection.dat` collection bounds, duplicate IDs, and dynamic-track conversion against original content and the MSTS Route Editor.
+1. Execute the [validation experiments](MSTS-Validation-Experiments) for `tsection.dat` collection bounds, duplicate IDs, and dynamic-track conversion against original content and the MSTS Route Editor.
 2. Confirm world-file scenery, forest, transfer, and existing rail/road `TrItemId` semantics against original content or controlled MSTS/Route Editor experiments.
 3. Confirm level-crossing timing, flags, count semantics, and `CrashProbability` numeric type against original content or controlled MSTS/Route Editor experiments.
 4. Test malformed and producer-specific crossover pairs, shape mismatches, and `XoverPts` placement tolerances against original content or controlled MSTS Route Editor experiments.

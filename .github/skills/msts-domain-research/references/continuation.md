@@ -28,6 +28,7 @@ The MSTS documentation currently consists of:
 - `MSTS-Shape-Files.md`: initial `.s`/`.sd` asset schema, indexed geometry and LOD structure, descriptor metadata, shape-consuming references, preservation boundaries, and open questions.
 - `MSTS-Texture-Files.md`: initial `.ace` texture schema, container/header structure, channels, alpha, mipmaps, DXT surfaces, texture consumers, preservation boundaries, and open questions.
 - `MSTS-Sound-Files.md`: initial `.sms`/`.wav`/`.ws` sound schema, streams and triggers, playback commands, RIFF/WAV payloads, world-sound placement, cross-file references, preservation boundaries, and open questions.
+- `MSTS-Validation-Experiments.md`: reproducible static and controlled-runtime validation protocol, route/world and track-item experiment matrices, result template, and current absence of claimed MSTS execution results.
 - `MSTS-World-Files.md`: tile filenames, object identity and placement, static and dynamic track objects, TDB consistency, Open Rails overlays, validation, and open questions.
 - `_Sidebar.md`: MSTS domain-knowledge navigation.
 
@@ -191,6 +192,8 @@ Exact-title searches did not locate public mirrors of the foundational 2001 Word
 - Texture lookup is context-dependent across shape `ImageNames`, world forest/transfer/speedpost records, route and environment directories, terrain textures, and cab views. Seasonal precedence and the complete alternative-texture flag map remain unresolved.
 - Sound assets separate `.sms` playback definitions from RIFF/WAV audio payloads; `.ws` is a separate world-sound schema. Preserve stream/trigger order, raw event numbers, commands, WAV chunks, cue points, and world/TDB sound-region links.
 - FTS/Open Rails provide derived sound-parser/runtime evidence while TSRE5 independently supports sound-region editing. Original trigger numbering, codec strictness, cue-point release behavior, and `.ws` semantics remain unresolved.
+- Experimental validation is now documented separately from schema claims. Static checks can establish counts, indices, reciprocal links, and unresolved references; MSTS/Route Editor behavior requires a controlled version, one-variable change, output hashes, and captured rewrites or runtime results.
+- Read-only workspace inspection completed an initial characterization of the `SCE` mixed-content corpus: Unicode structured-text `SCE.trk`/`.tdb`/`.rdb`, matching route identity and companion basenames, declared TDB/RDB node and item-table values, route dynamic `TSECTION.DAT`, 114 world files, 26 world-sound files, 100 paths, one active activity, nine services, and one traffic file. Exact graph, duplicate, pin, UID, asset, hash, and runtime checks remain open; the private source path is intentionally omitted.
 - Open Rails same-named files under `WORLD/OpenRails` modify base objects by matching UID and compatible type; this is not original MSTS behavior.
 - A TDB `SignalItem` contains common `TrItemId`, `TrItemSData`, and `TrItemRData` records plus `TrSignalType(flags, direction, rotation, subtype)` and optional counted `TrSignalDir` junction links.
 - TDB `TrSignalDir` has four integer fields: junction node and path selector are supported by independent and derived implementations; the second and fourth fields remain unresolved and must be retained.
@@ -280,7 +283,7 @@ After the signal-item/world-signal slice was integrated, focused wiki validation
 
 ## Recommended next work
 
-1. Confirm scenery collision controls, forest units and textureless variants, and transfer dimensions/defaults against original content or controlled MSTS/Route Editor experiments.
+1. Execute the validation matrix for scenery collision controls, forest units and textureless variants, transfer dimensions/defaults, and route/world identity against original content or controlled MSTS/Route Editor experiments.
 2. Confirm car-spawner units, defaults, optional base-list records, and malformed endpoint behavior against original content or controlled MSTS/Route Editor experiments.
 3. Test malformed and producer-specific crossover pairs, shape disagreements, and crossover-point tolerances against original content or controlled MSTS/Route Editor experiments.
 4. Confirm pickup capacity units, pickup flags, and sound-region tuple semantics against primary notes, original content, or controlled MSTS experiments.
