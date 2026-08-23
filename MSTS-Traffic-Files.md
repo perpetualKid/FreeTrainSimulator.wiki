@@ -63,7 +63,7 @@ flowchart LR
     AI -->|vehicle selection through service/consist data| CON[consist.con]
 ```
 
-An activity can select traffic separately from its player service. Do not merge AI entries into the player service model: their timing, UID, path, and timetable data can use different structures and defaults. Detailed service and consist relationships are documented in [[MSTS-Service-Files|service files (`.srv`)]] .
+An activity can select traffic separately from its player service. Do not merge AI entries into the player service model: their timing, UID, path, and timetable data can use different structures and defaults. Detailed service and consist relationships are documented in [[service files (`.srv`)|MSTS-Service-Files]] .
 .
 ## Implementation differences and open questions
 
@@ -85,4 +85,4 @@ The exact traffic signature, service-reference resolution, time units, UID scope
 - Open Rails [`TrafficFile.cs`](https://github.com/openrails/openrails/blob/master/Source/Orts.Formats.Msts/TrafficFile.cs): derived traffic parser and service definitions.
 - FTS traffic format code in the [`Orts.Formats.Msts`](https://github.com/perpetualKid/FreeTrainSimulator/tree/development/Source/Orts.Formats/Msts) source tree: derived format implementation.
 - TSRE5 [`Activity.h`](https://github.com/GokuMK/TSRE5/blob/master/Activity.h) and [`Activity.cpp`](https://github.com/GokuMK/TSRE5/blob/master/Activity.cpp): independent traffic/activity structure evidence.
-- [[MSTS-Activity-Files|Activity files (`.act`)]] and [[MSTS-Service-Files|service files (`.srv`)]]: consuming activity and service contracts.
+- [[Activity files (`.act`)|MSTS-Activity-Files]] and [[service files (`.srv`)|MSTS-Service-Files]]: consuming activity and service contracts.

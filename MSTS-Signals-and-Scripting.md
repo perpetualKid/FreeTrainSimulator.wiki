@@ -171,7 +171,7 @@ The complete placed signal crosses three schemas:
 4. The TDB `SignalItem` stores position, facing, rotation, signal subtype, and optional `TrSignalDir` junction links.
 5. The signal subtype should agree with the selected shape head's `SigSubSType` and identify the logical signal type whose script computes `state` and `draw_state`.
 
-One world signal shape can therefore represent several operational heads. Enabled decorative or feature subobjects do not automatically receive TDB items. See [[MSTS-World-Files#signal-objects|world signal objects]] and [[MSTS-Track-Database#signal-items|TDB signal items]] for their complete local records.
+One world signal shape can therefore represent several operational heads. Enabled decorative or feature subobjects do not automatically receive TDB items. See [[world signal objects|MSTS-World-Files#signal-objects]] and [[TDB signal items|MSTS-Track-Database#signal-items]] for their complete local records.
 
 ## Observed variants
 
@@ -212,8 +212,8 @@ The SCE files are observed community content. They establish that the documented
 
 ## Sources
 
-- Joseph Hoevet, *A Guide to Programming Signals for Microsoft Train Simulator, Part 1: Language Reference* (20 pages) and *Part 2: Programming Guide* (28 pages): community technical references for the script language and programming patterns. Public preservation locations and page-level evidence mapping remain research tasks; see the [[MSTS-Research-Sources|source register]].
+- Joseph Hoevet, *A Guide to Programming Signals for Microsoft Train Simulator, Part 1: Language Reference* (20 pages) and *Part 2: Programming Guide* (28 pages): community technical references for the script language and programming patterns. Public preservation locations and page-level evidence mapping remain research tasks; see the [[source register|MSTS-Research-Sources]].
 - Preserved Train Simulator authoring notes, *How to Make Signal Config and Script Files* and *How to Make Signals*: primary-era technical material with publisher and distribution provenance still unresolved.
 - Stephen Dearne (SDTrains), [*A TDB Primer*, v1.2](https://archive.org/download/ukts-archive-files-22001-23000/UKTS_22427_UKTS_22427_TDBPrimer_V1.2.zip/TDB%20Primer%20v1.2.pdf), especially pages 36-45 for community observations of signal repair and TDB rebuilding.
 - SCE mixed-content corpus: observed `sigcfg.dat` and producer-named signal script file; private source location omitted.
-- [[MSTS-Track-Database#signal-items|Track database signal items]], [[MSTS-World-Files#signal-objects|world signal objects]], and [[MSTS-Shape-Files|shape files]]: related schemas and implementation evidence.
+- [[Track database signal items|MSTS-Track-Database#signal-items]], [[world signal objects|MSTS-World-Files#signal-objects]], and [[shape files|MSTS-Shape-Files]]: related schemas and implementation evidence.

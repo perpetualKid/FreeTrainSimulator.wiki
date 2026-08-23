@@ -125,4 +125,4 @@ The preserved `.eng`/`.wag` reference guide is useful for vehicle terminology an
 - Open Rails consist and vehicle format code in the [`Orts.Formats.Msts`](https://github.com/openrails/openrails/tree/master/Source/Orts.Formats.Msts) source tree: derived compatibility behavior.
 - TSRE5 consist and vehicle editor structures in the [TSRE5 repository](https://github.com/GokuMK/TSRE5): independent editor evidence.
 - `*.eng and .wag file reference guide`, recorded in the [[MSTS research source register|MSTS-Research-Sources]]: community/primary-era vehicle documentation with unverified publisher provenance.
-- [[MSTS-Activity-Files|Activity files (`.act`)]], [[MSTS-Service-Files|service files (`.srv`)]], and [[MSTS-Traffic-Files|traffic files (`.trf`)]]: consuming operations contracts.
+- [[Activity files (`.act`)|MSTS-Activity-Files]], [[service files (`.srv`)|MSTS-Service-Files]], and [[traffic files (`.trf`)|MSTS-Traffic-Files]]: consuming operations contracts.

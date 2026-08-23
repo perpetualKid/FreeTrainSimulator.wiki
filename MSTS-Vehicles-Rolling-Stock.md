@@ -72,7 +72,7 @@ The common vehicle layer describes the object that is placed in a consist. The e
 | Appearance | `Shape`, `MainShape`, `InteriorShapeFileName` | Shape and optional interior references | Cross-file implementation evidence. |
 | Dimensions | `Size ( width height length )` or equivalent fields | Vehicle dimensions | FTS parses these as distances, normally metres. Original units and tolerances remain unverified. |
 | Mass | `Mass` | Vehicle mass | FTS/Open Rails parse mass in kilograms; preserve raw values and unit suffixes. |
-| Sounds | `Sound`, inside/cab sound records | SMS references for external and internal sound | See [[MSTS-Sound-Files|sound assets]]. |
+| Sounds | `Sound`, inside/cab sound records | SMS references for external and internal sound | See [sound assets](MSTS-Sound-Files). |
 | Lights | `Lights` | Light effects and visibility state | Implementation evidence; complete original light grammar remains open. |
 | Animation | coupling, door, freight, and shape-state records | Visual state changes tied to vehicle operation or load | Producer-dependent; preserve unknown animation records. |
 
@@ -115,7 +115,7 @@ Wagon definitions add load, interior, wheel, and specialized vehicle behavior:
 | --- | --- | --- |
 | Freight animation | `FreightAnimations`, `FreightShapeFileName`, maximum animation level | Shape states for loaded or unloaded freight. Matching to consist load state remains incomplete. |
 | Interior | `Inside`, `InteriorShapeFileName`, `PassengerCabinFile` | Passenger or interior shape and optional cabin data. |
-| Interior sound | `InteriorSoundFileName` and nested sound references | Internal SMS selection; see [[MSTS-Sound-Files|sound assets]]. |
+| Interior sound | `InteriorSoundFileName` and nested sound references | Internal SMS selection; see [sound assets](MSTS-Sound-Files). |
 | Wheels and axles | `NumWagonAxles`, wheelbase, bearing and friction records | Rolling resistance and wheel geometry; several detailed records are ORTS extensions. |
 | Passenger power | scripted passenger-car power-supply records | Open Rails extension for heating and auxiliary power behavior. |
 | 3D cab | `ORTS3DCab` and related shape/sound/head-position records | Open Rails extension beyond the basic cab-view contract. |
@@ -197,4 +197,4 @@ Numeric storage, defaults, optional blocks, cab-view lookup, freight animation m
 - Open Rails format code in the [`Orts.Formats.Msts`](https://github.com/openrails/openrails/tree/master/Source/Orts.Formats.Msts) source tree: derived compatibility behavior.
 - TSRE5 vehicle and cab editor structures in the [TSRE5 repository](https://github.com/GokuMK/TSRE5): independent editor evidence.
 - `*.eng and .wag file reference guide`, recorded in the [[MSTS research source register|MSTS-Research-Sources]]: preserved parameter and unit reference with unverified publisher provenance.
-- [[MSTS-Consist-Files|consist files (`.con`)]] and [[MSTS-Service-Files|service files (`.srv`)]]: composition and operations contracts.
+- [[consist files (`.con`)|MSTS-Consist-Files]] and [[service files (`.srv`)|MSTS-Service-Files]]: composition and operations contracts.

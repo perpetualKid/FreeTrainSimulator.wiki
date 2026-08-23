@@ -166,4 +166,4 @@ The preserved shape-authoring note documents `.sd` location, detail levels, alte
 - Open Rails shape and descriptor code in the [`Orts.Formats.Msts`](https://github.com/openrails/openrails/tree/master/Source/Orts.Formats.Msts) source tree: shared derived lineage.
 - TSRE5 shape viewer/editor code in the [TSRE5 repository](https://github.com/GokuMK/TSRE5): independent implementation evidence; field-by-field extraction remains open.
 - *How to write shape data files*, recorded in the [[MSTS research source register|MSTS-Research-Sources]]: preserved authoring note with unverified publisher provenance.
-- [[MSTS-Vehicles-Rolling-Stock|vehicles and rolling stock]], [[MSTS-World-Files|world files (`.w`)]], and [[MSTS-Track-Sections|track section database (`tsection.dat`)]]: shape-consuming schemas.
+- [[vehicles and rolling stock|MSTS-Vehicles-Rolling-Stock]], [[world files (`.w`)|MSTS-World-Files]], and [[track section database (`tsection.dat`)|MSTS-Track-Sections]]: shape-consuming schemas.

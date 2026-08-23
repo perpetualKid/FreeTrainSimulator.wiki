@@ -84,7 +84,7 @@ flowchart LR
 
 A player activity normally selects one player service. That service connects a consist with a path and timetable. AI traffic can select a traffic definition containing multiple AI service entries, each with its own timing and path/service data. The exact filename lookup and whether a particular producer embeds or externalizes a definition must be validated against the activity itself; preserve both the serialized reference and any embedded block.
 
-Detailed `.srv` and `.trf` schemas belong on separate pages because those files can be reused by more than one activity and are not merely nested activity records. See [[MSTS-Service-Files|service files (`.srv`)]] and [[MSTS-Traffic-Files|traffic files (`.trf`)]] when those pages are available.
+Detailed `.srv` and `.trf` schemas belong on separate pages because those files can be reused by more than one activity and are not merely nested activity records. See [[service files (`.srv`)|MSTS-Service-Files]] and [[traffic files (`.trf`)|MSTS-Traffic-Files]] when those pages are available.
 
 ## Events and objects
 
@@ -137,6 +137,6 @@ Notable boundaries include:
 - Open Rails [`AIPath.cs`](https://github.com/openrails/openrails/blob/master/Source/Orts.Simulation/Simulation/AIs/AIPath.cs) and [`ActivityLoader.cs`](https://github.com/openrails/openrails/blob/master/Source/ContentChecker/ActivityLoader.cs): runtime path integration and content loading.
 - TSRE5 [`Activity.h`](https://github.com/GokuMK/TSRE5/blob/master/Activity.h), [`Activity.cpp`](https://github.com/GokuMK/TSRE5/blob/master/Activity.cpp), [`ActivityEvent.h`](https://github.com/GokuMK/TSRE5/blob/master/ActivityEvent.h), and [`ActivityTimetable.h`](https://github.com/GokuMK/TSRE5/blob/master/ActivityTimetable.h): independent activity-editor structure and event evidence.
 - *Activity Editor by Dirk Roscher*, recorded in the [[MSTS research source register|MSTS-Research-Sources]]: community/tool-design evidence, not a complete file specification.
-- [[MSTS-Path-Files|Path files (`.pat`)]], [[MSTS-Route-Definition|route definition (`.trk`)]], and [[MSTS-Content|MSTS content]]: related path, route, and content-tree contracts.
+- [[Path files (`.pat`)|MSTS-Path-Files]], [[route definition (`.trk`)|MSTS-Route-Definition]], and [[MSTS content|MSTS-Content]]: related path, route, and content-tree contracts.
 
 See [[MSTS research source register|MSTS-Research-Sources]] for provenance and evidence classification.
