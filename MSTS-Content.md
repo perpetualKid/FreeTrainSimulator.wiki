@@ -63,7 +63,7 @@ The tree is a conceptual map, not a claim that every directory or file is mandat
 
 - A route's `.trk` file supplies route metadata and the base filename used to locate files such as its `.tdb`.
 - The track database describes the rail network as nodes and track items. Its vector sections refer to section and shape indices defined by global and route-specific `tsection.dat` files.
-- World files place visible track shapes and other objects by tile. Track database records retain cross-references to world tiles and object identifiers.
+- [[World files|MSTS-World-Files]] place visible track shapes and other objects by tile. Track database records retain cross-references to world tiles and tile-local object identifiers.
 - Paths locate their points in the same tile-based coordinate system and are resolved against the track database.
 - Activities refer to services, traffic, paths, consists, and rolling stock, so a single runnable activity crosses both the route and `TRAINS` trees.
 
@@ -118,7 +118,7 @@ This process is intentionally evidence-first. Reverse-engineered knowledge is we
 | [Kuju structured file format](MSTS-Kuju-Format) | Foundation | In progress |
 | [Track database (`.tdb`)](MSTS-Track-Database) | First schema | In progress |
 | [`tsection.dat` track sections and shapes](MSTS-Track-Sections) | Required by `.tdb` | In progress |
-| World files (`.w`) and tile coordinates | Required for `.tdb` cross-references | Planned |
+| [World files (`.w`) and tile coordinates](MSTS-World-Files) | Required for `.tdb` cross-references | In progress |
 | Route definition (`.trk`) | Route entry point | Planned |
 | Path files (`.pat`) | Network consumer | Planned |
 | Activities, services, and traffic | Operations | Planned |

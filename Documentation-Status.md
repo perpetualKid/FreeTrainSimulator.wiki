@@ -23,6 +23,7 @@ This page is the source of truth for wiki coverage. Use it to track which topics
 | MSTS knowledge | Kuju structured file format | Partial | [Kuju File Format](MSTS-Kuju-Format) | Text and binary foundations; SIMISA signature details remain incomplete. |
 | MSTS knowledge | Track database (`.tdb`) | Partial | [Track Database (.tdb)](MSTS-Track-Database) | Graph and item overview; type-specific records and unknown fields need expansion. |
 | MSTS knowledge | Track sections (`tsection.dat`) | Partial | [Track Sections](MSTS-Track-Sections) | Global and dynamic-track grammars documented; uncertain fields and producer-specific bounds need experiments. |
+| MSTS knowledge | World files (`.w`) | Partial | [World Files](MSTS-World-Files) | Tile/object identity and track-bearing records documented; interactive object subtypes and uncertain flags need expansion. |
 | Tooling | Toolbox | Partial | [[Toolbox]] | Page exists, but needs usage and workflow coverage. |
 | Localization | Translations | Partial | [[Translations]] | Page exists, but needs contributor workflow and conventions. |
 | News-linked feature | GameSave format | Planned | n/a | News item exists, but no dedicated deep-dive page yet. |
@@ -31,8 +32,8 @@ This page is the source of truth for wiki coverage. Use it to track which topics
 
 ## Next documentation priorities
 
-1. Document world (`.w`) files and their tile/UID cross-references to the track database.
-2. Expand [[Track Database (.tdb)|MSTS-Track-Database]] with type-specific track-item records and evidence for currently unknown fields.
-3. Test `tsection.dat` collection bounds, duplicate IDs, and dynamic-track conversion against original content and the MSTS Route Editor.
+1. Expand [[Track Database (.tdb)|MSTS-Track-Database]] with type-specific track-item records and their [[world-object links|MSTS-World-Files]].
+2. Test `tsection.dat` collection bounds, duplicate IDs, and dynamic-track conversion against original content and the MSTS Route Editor.
+3. Expand world-file interactive object subtypes and their expected rail/road `TrItemId` links.
 4. Expand [[Toolbox]] and [[Translations]] into their canonical workflow pages.
 5. Add dedicated articles for GameSave format, Multiplayer Server, and Dispatcher View so news posts stop carrying long-term reference material.

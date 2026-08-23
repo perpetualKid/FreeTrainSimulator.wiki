@@ -1,0 +1,209 @@
+# World files (`.w`)
+
+An MSTS world file records the objects placed on one route tile. It supplies visible scenery, static and dynamic track objects, signals, platforms, sidings, roads, and other interactive objects. Terrain elevation and texture data are stored separately under `TILES`; a missing `.w` file can therefore leave the terrain visible while removing the placed objects on it.
+
+This first schema slice concentrates on file and object identity, placement, `TrackObj`, `Dyntrack`, and their relationships with the [[track database|MSTS-Track-Database]] and [[track section database|MSTS-Track-Sections]]. The subtype-specific fields for signals, platforms, crossings, forests, pickups, and other objects remain follow-up work.
+
+## Location and tile filename
+
+World files normally reside in:
+
+```text
+ROUTES/<route>/WORLD/w<signed-X><signed-Z>.w
+```
+
+Each coordinate is a sign followed by six decimal digits. For example, `w-011283+014482.w` identifies tile X = -11283 and tile Z = 14482. The basename without `.w` is therefore 15 characters and the complete filename is 17 characters.
+
+An ordinary MSTS world tile is 2048 metres square. `Position` coordinates are local to the tile and are measured from its centre. A normalized local X or Z coordinate is consequently in the half-open range from -1024 m to 1024 m, subject to boundary conventions and floating-point tolerance. The same absolute point can be represented relative to an adjacent tile, so validators should normalize before comparing positions.
+
+Do not confuse world filenames with the encoded terrain-tile basenames used for `.t` and related files. They address the same route grid through different naming schemes.
+
+## Serialization
+
+World files use the [[Kuju structured file format|MSTS-Kuju-Format]]. A normal Unicode text file begins:
+
+```text
+SIMISA@@@@@@@@@@JINX0w0t______
+
+Tr_Worldfile (
+    object-type ( ... )
+    object-type ( ... )
+)
+```
+
+Binary and compressed world files also occur. The preserved authoring note *How to Convert Files to Binary Format* states that world files could be converted with `ffeditc` for smaller, faster distribution while editable source text should be retained. FTS opens `.w` files through the shared structured-block reader, which handles text, binary, and compressed envelopes before exposing the same object blocks.
+
+Binary world tokens require the world-file token offset described on the Kuju-format page. A parser must identify the envelope and content family before interpreting raw token numbers.
+
+## Top-level records
+
+The root block is `Tr_Worldfile`. It contains object blocks and a small amount of file-level metadata. `Tr_Watermark` changes the current static detail level applied to following objects until another watermark appears.
+
+Known MSTS object families include:
+
+| Token | General role |
+| --- | --- |
+| `Static`, `CollideObject`, `Gantry` | Ordinary placed shapes and collision-aware variants. |
+| `TrackObj` | Placed static track shape resolved through global `tsection.dat`. |
+| `Dyntrack` | Placed dynamic track with five inline geometry slots. |
+| `Signal`, `Speedpost` | Rail-operational objects linked to TDB track items. |
+| `Platform`, `Siding` | Station or siding markers linked to pairs of TDB track items. |
+| `LevelCr` | Level crossing with rail and/or road item references. |
+| `Pickup`, `Hazard` | Interactive trackside objects linked to TDB items. |
+| `CarSpawner` | Road traffic source/path object linked to road data. |
+| `Forest`, `Transfer` | Procedural forest area and transfer region. |
+
+`VDbIdCount` and `ViewDbSphere` also occur at file level. Their complete role in MSTS view-database culling is not documented in this slice. Unknown top-level records must be retained for round trips rather than discarded merely because a simulator does not use them.
+
+The similarly named `.ws` file is a separate world-sound file rooted at `Tr_Worldsoundfile`; it is not a binary or alternate form of `.w`.
+
+## Shared object fields
+
+Most world object blocks can contain these common records:
+
+| Record | Serialized value | Meaning |
+| --- | --- | --- |
+| `UiD` | unsigned integer | Object identifier within this world tile. |
+| `FileName` | string | Shape or other resource selected by the object subtype. |
+| `Position` | X, Y, Z floats | Translation relative to the centre of the tile. |
+| `QDirection` | X, Y, Z, W floats | Quaternion orientation. |
+| `Matrix3x3` | nine floats | Rotation/orientation matrix used by some objects instead of `QDirection`. |
+| `StaticFlags` | bit flags | Rendering/editor flags; individual bits need separate documentation. |
+| `VDbId` | unsigned integer | Reference into view-database metadata; exact lifecycle remains incomplete. |
+| `StaticDetailLevel` | integer | Explicit object detail level where present. |
+
+`UiD` is not globally unique. The durable identity of a world object is at least `(tile X, tile Z, UiD)`. Other files that store only a world filename and UID rely on that pair.
+
+This scalar world-object `UiD` must not be confused with a TDB node's compound `UiD (...)` record. The TDB record includes the world tile and world-object ID, an unresolved integer, a second tile/local position, and direction values. Its world-object component is what resolves to `UiD` in the target `.w` file.
+
+### Coordinate conversion
+
+MSTS and graphics libraries do not necessarily use the same handedness. Both FTS and TSRE5 negate the serialized Z component when converting world positions and quaternion orientations into their internal graphics coordinates, then reverse that conversion when writing. This is implementation evidence for a handedness boundary, not permission to rewrite signs in the serialized format.
+
+A preservation model should retain serialized `Position`, `QDirection`, and `Matrix3x3` values separately from any converted runtime matrix. Quaternion signs are also non-unique: $q$ and $-q$ represent the same rotation. Semantic comparison should account for that while lossless round trips preserve the original components.
+
+## Static track objects
+
+`TrackObj` places a track shape already defined by global `tsection.dat`:
+
+```text
+TrackObj (
+    UiD ( object-id )
+    SectionIdx ( shape-index )
+    Elevation ( value )
+    JNodePosn ( tile-x tile-z x y z )
+    FileName ( shape-file.s )
+    StaticFlags ( flags )
+    Position ( x y z )
+    QDirection ( x y z w )
+    VDbId ( id )
+)
+```
+
+The order shown is representative rather than mandatory for structured text.
+
+Despite its name, `SectionIdx` in a `TrackObj` selects a **track shape**, not one `TrackSection` geometry record. The shape's `SectionIdx` path records in global `tsection.dat` then identify the ordered geometry sections through that shape. The `FileName` should agree with the selected `TrackShape`, but both values exist in observed records and should be checked independently.
+
+`JNodePosn` contains tile X, tile Z, and local X, Y, Z. It associates junction-related positions with the placed shape. More than one `JNodePosn` can occur. TSRE5 retains a list, while the current FTS `TrackObject` model retains only the last parsed location; preservation tooling should retain all occurrences until their ordering and switch-path semantics are fully established.
+
+## Dynamic track objects
+
+`Dyntrack` embeds five section slots and resolves their stable IDs through the route-root `tsection.dat`:
+
+```text
+Dyntrack (
+    UiD ( object-id )
+    TrackSections (
+        TrackSection ( SectionCurve ( curved-flag ) section-id parameter-1 parameter-2 )
+        TrackSection ( SectionCurve ( curved-flag ) section-id parameter-1 parameter-2 )
+        TrackSection ( SectionCurve ( curved-flag ) section-id parameter-1 parameter-2 )
+        TrackSection ( SectionCurve ( curved-flag ) section-id parameter-1 parameter-2 )
+        TrackSection ( SectionCurve ( curved-flag ) section-id parameter-1 parameter-2 )
+    )
+    SectionIdx ( dynamic-shape-index )
+    Elevation ( value )
+    JNodePosn ( tile-x tile-z x y z )
+    CollideFlags ( flags )
+    StaticFlags ( flags )
+    Position ( x y z )
+    QDirection ( x y z w )
+    VDbId ( id )
+)
+```
+
+The inline geometry fields have the same meaning as the route dynamic-track grammar:
+
+- `curved-flag = 0`: `parameter-1` is straight length in metres and `parameter-2` is zero;
+- nonzero `curved-flag`: `parameter-1` is arc angle in radians and `parameter-2` is radius in metres.
+
+`SectionIdx` selects the route `TrackPath` that orders the non-empty inline section IDs. It is therefore a dynamic shape/path index, while each inline `section-id` identifies one route-specific geometry definition. All five slots should be preserved, including empty or sentinel forms whose exact editor rules are not yet documented.
+
+## TDB and world consistency
+
+The TDB is the operational network; world files are the placed-object representation. A train can still follow TDB geometry when its visible world object is absent, which demonstrates that neither file is a complete substitute for the other.
+
+For a TDB `TrVectorSection`, validate:
+
+1. Its world tile identifies an existing `w<signed-X><signed-Z>.w` file.
+2. Its world UID resolves to an object with the same `UiD` in that file.
+3. Its shape index agrees with the object's `SectionIdx`.
+4. Its geometry section index belongs to a path of that shape or dynamic `TrackPath`.
+5. Its stored tile/local start and direction agree geometrically with the placed object after coordinate normalization and shape-path offsets.
+
+The relationship is not necessarily one TDB vector section to one world object. A compound `TrackShape` can contribute several geometry sections, so multiple consecutive `TrVectorSection` records can legitimately reference the same world tile, UID, and shape index.
+
+For a TDB junction or end-node `UiD`, validate its world tile and world-object ID against the target object. Junction rendering in FTS matches a junction node to `TrackObj` by tile and UID. `JNodePosn`, TDB location fields, and the object's placement offer additional geometric checks, but exact MSTS tolerance and repair behavior still need controlled experiments.
+
+For world objects carrying `TrItemId` records, validate both values: the first selects the rail or road database and the second identifies the item in that database. Different object subtypes expect different numbers and kinds of linked items, so those rules belong to their subtype schemas.
+
+## Open Rails world overlays
+
+Open Rails can read a same-named file under `WORLD/OpenRails` after the base world file. The extension matches an object by `UiD`, verifies a compatible object type, and applies the supplied child records to that object. This UID-based modification mechanism is an Open Rails extension, not original MSTS world-file behavior.
+
+Because Route Editor operations can change UIDs, an overlay can become stale even when its syntax remains valid. Overlay validation must therefore check both UID existence and object type against the current base file.
+
+## Validation checklist
+
+- Validate the filename as `w` plus two signed six-digit tile coordinates plus `.w`.
+- Verify the root record is `Tr_Worldfile` after decoding the Kuju envelope.
+- Require each object `UiD` to be unique within its tile; diagnose duplicates without silently renumbering them.
+- Retain object order, repeated records, unknown blocks, watermarks, and view-database metadata for round trips.
+- Require `Position` plus either `QDirection` or `Matrix3x3` for placed objects that need a transform.
+- Compare positions only after tile normalization and coordinate-system conversion.
+- Resolve `TrackObj.SectionIdx` through global track shapes and `Dyntrack.SectionIdx` through route dynamic paths.
+- Verify all five dynamic-track section slots and their route `tsection.dat` definitions.
+- Apply the TDB/world checks above without assuming a one-to-one vector-section/object relationship.
+- Validate every `TrItemId` against the selected rail or road database.
+- Treat Open Rails overlays as a separate layer and reject UID/type mismatches.
+
+## Implementation evidence
+
+| Concern | Independent or derived evidence |
+| --- | --- |
+| Filename and tile coordinates | FTS [`TileHelper.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/FreeTrainSimulator.Common/Position/TileHelper.cs) and [`Tile.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/FreeTrainSimulator.Common/Position/Tile.cs); TSRE5 [`Tile.cpp`](https://github.com/GokuMK/TSRE5/blob/master/Tile.cpp) and [`Route.cpp`](https://github.com/GokuMK/TSRE5/blob/master/Route.cpp) |
+| Envelope and root loading | FTS [`WorldFile.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Files/WorldFile.cs); TSRE5 [`Tile.cpp`](https://github.com/GokuMK/TSRE5/blob/master/Tile.cpp) |
+| Shared fields and object dispatch | FTS [`World.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/World.cs); TSRE5 [`WorldObj.cpp`](https://github.com/GokuMK/TSRE5/blob/master/WorldObj.cpp) |
+| Static track | FTS [`World.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/World.cs); TSRE5 [`TrackObj.cpp`](https://github.com/GokuMK/TSRE5/blob/master/TrackObj.cpp) |
+| Dynamic track | FTS [`World.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/World.cs) and [`Track.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/Track.cs); TSRE5 [`DynTrackObj.cpp`](https://github.com/GokuMK/TSRE5/blob/master/DynTrackObj.cpp) |
+| TDB/world worked examples | Stephen Dearne, [*A TDB Primer*, v1.2](https://archive.org/download/ukts-archive-files-22001-23000/UKTS_22427_UKTS_22427_TDBPrimer_V1.2.zip/TDB%20Primer%20v1.2.pdf#page=4), pages 4-8 |
+
+FTS retains Open Rails parser ancestry, so those projects are one derived implementation lineage. TSRE5 is used as independent implementation evidence. Their agreement supports field layouts and coordinate conversion; it does not establish all MSTS validation tolerances.
+
+## Open questions
+
+- Establish the original allocation and reuse rules for world-object `UiD` values and the exact behavior of duplicate IDs.
+- Define all `StaticFlags`, `CollideFlags`, `VDbId`, `ViewDbSphere`, and `Tr_Watermark` semantics from primary or experimental evidence.
+- Determine the ordering and meaning of repeated `JNodePosn` records for every junction shape.
+- Measure positional and angular tolerances used by MSTS and Route Editor when reconciling TDB and world records.
+- Document empty dynamic-track section slots and Route Editor repair/rebuild behavior.
+- Expand every interactive object subtype and its expected rail/road `TrItemId` links.
+- Document `.ws` world-sound files separately.
+
+## Sources
+
+- Stephen Dearne (SDTrains), [*A TDB Primer*, v1.2](https://archive.org/download/ukts-archive-files-22001-23000/UKTS_22427_UKTS_22427_TDBPrimer_V1.2.pdf), especially pages 4-8 and 27-31: worked TDB/world relationships and dynamic track. See the [[source register|MSTS-Research-Sources]] for identity and limitations.
+- Jim Ward, [Explaining MSTS' Route Folder Structure](https://trainsimulator.org/steam4me/tutorials/rt_fold.html), 22 April 2002, preserved copy updated 19 April 2010: operational distinction between terrain, placed world objects, TDB, and route `tsection.dat`.
+- *How to Convert Files to Binary Format*, preserved Train Simulator authoring note: editable Unicode world files and `ffeditc` binary conversion. See the [[source register|MSTS-Research-Sources]] for preservation status and provenance limits.
+- TSRE5 and FTS source files linked in the implementation table above.
+
+See [[MSTS content|MSTS-Content]] for the documentation roadmap.

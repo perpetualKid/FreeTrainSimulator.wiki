@@ -26,6 +26,7 @@
 - [[Kuju File Format|MSTS-Kuju-Format]]
 - [[Track Database (.tdb)|MSTS-Track-Database]]
 - [[Track Sections (tsection.dat)|MSTS-Track-Sections]]
+- [[World Files (.w)|MSTS-World-Files]]
 
 ## News archive
 

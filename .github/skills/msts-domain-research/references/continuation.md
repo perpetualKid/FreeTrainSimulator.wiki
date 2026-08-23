@@ -17,9 +17,10 @@ The MSTS documentation currently consists of:
 - `MSTS-Kuju-Format.md`: SIMISA envelope, structured text, structured binary, parser layering, and contemporary conversion workflow.
 - `MSTS-Track-Database.md`: TDB graph, nodes, pins, vector sections, track items, coordinates, cross-file relationships, validation, implementation map, and open questions.
 - `MSTS-Track-Sections.md`: global section/shape grammar, MSTS route dynamic-track grammar, Open Rails route overlays, index compatibility, validation, and open questions.
+- `MSTS-World-Files.md`: tile filenames, object identity and placement, static and dynamic track objects, TDB consistency, Open Rails overlays, validation, and open questions.
 - `_Sidebar.md`: MSTS domain-knowledge navigation.
 
-At the checkpoint, the four `MSTS-*.md` pages are new/untracked files. `_Sidebar.md` and `Content-Storage.md` also contain related navigation/context changes. `Home.md` and `Documentation-Status.md` have unrelated existing modifications. Inspect current status and do not revert changes not made for the active task.
+Inspect current status before editing and do not revert changes not made for the active task.
 
 ## Documentation architecture
 
@@ -148,6 +149,13 @@ Exact-title searches did not locate public mirrors of the foundational 2001 Word
 - Open Rails route-local section/shape overlays are an extension and must be distinguished from the MSTS route-root dynamic-track file.
 - Section and shape IDs are installation/content contracts. Changing their assignments requires coordinated world/TDB updates and may require database rebuilds.
 - World files provide visible object placement; TDB geometry and world placement can diverge and must be validated together.
+- World filenames encode signed X and Z tile coordinates as `w+000000-000000.w`; ordinary world tiles are 2048 metres square.
+- A world object's scalar `UiD` is tile-local. Cross-file identity is `(world tile, UiD)` and is distinct from the TDB node's compound 12-field `UiD` record.
+- `TrackObj.SectionIdx` selects a global track shape; `Dyntrack.SectionIdx` selects a route dynamic `TrackPath`, while each of its five inline section IDs selects route geometry.
+- Multiple TDB vector sections can reference one compound world track object. Do not enforce a one-to-one relationship.
+- Repeated `JNodePosn` records occur. TSRE5 retains them as a list, while the current FTS model retains only one; preservation tooling should not collapse them.
+- FTS and TSRE5 negate Z when converting MSTS positions and quaternions to their internal graphics coordinates. Preserve raw serialized values separately from runtime transforms.
+- Open Rails same-named files under `WORLD/OpenRails` modify base objects by matching UID and compatible type; this is not original MSTS behavior.
 - Several `TrVectorSection` flags and consumed/reserved fields remain uncertain.
 - Tolerant FTS/Open Rails parsing does not prove equivalent MSTS/editor tolerance.
 
@@ -182,19 +190,15 @@ Workspace file-search tools may not see `<MSTS_DOCS_ROOT>` when it is outside th
 
 Use `../scripts/validate-wiki.ps1` from this skill or invoke it from the wiki root as shown in `SKILL.md`.
 
-At the checkpoint:
-
-- editor diagnostics passed for all MSTS pages;
-- `git diff --check` passed;
-- all 34 internal links in the five affected documentation/navigation pages resolved;
-- a whole-wiki scan found one unrelated pre-existing broken link in `.NET-Framework.md`: `[[Linux Wine]]` should target the existing `Linux-Wine.md` page.
+After the initial world-file article was added, focused wiki validation passed for seven MSTS pages and 47 internal wiki links. Run the validator again after integration edits, followed by editor diagnostics and `git diff --check`.
 
 ## Recommended next work
 
-1. Document world (`.w`) files and tile coordinates next, including `TrackObj`, `Dyntrack`, `UiD`, `SectionIdx`, position/orientation, text/binary forms, and TDB consistency rules.
-2. Return to `.tdb` with those dependencies established; expand every track-item subtype and test unknown vector-section fields against a route corpus.
-3. Test `tsection.dat` collection headers, duplicate IDs, uncertain shape fields, and dynamic-track conversion against original content and a controlled MSTS/Route Editor installation.
-4. Document route (`.trk`) and path (`.pat`) files, then activities/services/traffic.
-5. In parallel, establish provenance and public preservation copies for the 2001 Word collection.
+1. Return to `.tdb` with world dependencies established; expand every track-item subtype and map its expected world-object `TrItemId` links.
+2. Expand world interactive-object schemas alongside those TDB item types, preserving unknown and repeated records.
+3. Test unknown vector-section fields, TDB/world tolerances, and Route Editor repair behavior against a route corpus.
+4. Test `tsection.dat` collection headers, duplicate IDs, uncertain shape fields, and dynamic-track conversion against original content and a controlled MSTS/Route Editor installation.
+5. Document route (`.trk`) and path (`.pat`) files, then activities/services/traffic.
+6. In parallel, establish provenance and public preservation copies for the 2001 Word collection.
 
 For every new topic, update the roadmap and source register rather than leaving discoveries only in chat history.
