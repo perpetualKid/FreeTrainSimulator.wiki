@@ -2,6 +2,12 @@
 
 This section preserves technical knowledge about Microsoft Train Simulator (MSTS) content: how an installation is organized, how its file formats are encoded, and what the records in individual file types mean. It describes the legacy formats as they exist in real content, including known variations and unresolved details. It is separate from [[Free Train Simulator content storage|Content-Storage]], which describes the newer internal storage used by Free Train Simulator (FTS).
 
+**On this page**
+
+- **Scope:** [Scope](#scope) · [Content tree](#content-tree) · [Content families](#content-families)
+- **Relationships and method:** [Key relationships](#key-relationships) · [Documentation conventions](#documentation-conventions) · [Evidence and confidence](#evidence-and-confidence)
+- **Roadmap:** [Initial roadmap](#initial-roadmap) · [Sources and provenance](#sources-and-provenance)
+
 ## Scope
 
 The documentation is organized in three layers:

@@ -4,6 +4,13 @@ An MSTS world file records the objects placed on one route tile. It supplies vis
 
 The documented schema covers file and object identity, placement, shape-backed scenery, forests, transfer regions, `TrackObj`, `Dyntrack`, signals, speedposts, level crossings, platforms, sidings, pickups, hazards, sound regions, and road car spawners, together with their relationships to the [[track database|MSTS-Track-Database]] and [[track section database|MSTS-Track-Sections]].
 
+**On this page**
+
+- **Foundations:** [Location and tile filename](#location-and-tile-filename) · [Serialization](#serialization) · [Top-level records](#top-level-records) · [Shared object fields](#shared-object-fields)
+- **Object schemas:** [Shape-backed scenery](#shape-backed-scenery) · [Forest objects](#forest-objects) · [Transfer objects](#transfer-objects) · [Static track objects](#static-track-objects) · [Dynamic track objects](#dynamic-track-objects)
+- **Interactive objects:** [Signal objects](#signal-objects) · [Speedpost objects](#speedpost-objects) · [Level-crossing objects](#level-crossing-objects) · [Platform and siding objects](#platform-and-siding-objects) · [Pickups, hazards, and sound regions](#pickups-hazards-and-sound-regions) · [Road car-spawner objects](#road-car-spawner-objects)
+- **Integration:** [TDB and world consistency](#tdb-and-world-consistency) · [Open Rails world overlays](#open-rails-world-overlays) · [Validation](#validation-checklist) · [Implementation evidence](#implementation-evidence) · [Open questions](#open-questions) · [Sources](#sources)
+
 ## Location and tile filename
 
 World files normally reside in:

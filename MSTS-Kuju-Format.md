@@ -4,6 +4,12 @@ The term **Kuju format** is commonly used for the family of structured files use
 
 For example, path (`.pat`), route (`.trk`), track database (`.tdb`), rolling-stock (`.eng` and `.wag`), world (`.w`), and shape (`.s`) files can share this serialization machinery while describing entirely different objects.
 
+**On this page**
+
+- **Foundations:** [Terminology](#terminology) · [SIMISA envelope](#simisa-envelope)
+- **Representations:** [Structured text](#structured-text) · [Structured binary](#structured-binary)
+- **Engineering use:** [Parser design implications](#parser-design-implications) · [Known uncertainties](#known-uncertainties) · [Sources](#sources)
+
 ## Terminology
 
 | Term | Meaning in this wiki |

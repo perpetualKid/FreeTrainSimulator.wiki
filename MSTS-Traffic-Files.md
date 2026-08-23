@@ -4,6 +4,12 @@ An MSTS traffic file defines a collection of AI service entries that can be sche
 
 This page describes the structure exposed by Open Rails and FTS. Those parsers share ancestry; TSRE5 provides independent activity-editor evidence for traffic and service structures. Original MSTS documentation has not yet established a complete `.trf` grammar or every traffic scheduling rule.
 
+**On this page**
+
+- **Structure:** [Serialization and outline](#serialization-and-outline) · [Traffic and service records](#traffic-and-service-records)
+- **Integration:** [Cross-file relationships](#cross-file-relationships) · [Implementation differences and open questions](#implementation-differences-and-open-questions)
+- **Preservation:** [Validation](#validation-checklist) · [Sources](#sources)
+
 ## Serialization and outline
 
 A traffic file uses Kuju/SIMISA structured serialization. A simplified outline is:

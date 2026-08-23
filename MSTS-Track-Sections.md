@@ -9,6 +9,12 @@ The name covers two related but different MSTS files:
 
 Open Rails adds a third use: an `OpenRails/tsection.dat` file can include the global file and add or replace ordinary section and shape definitions for one route. That overlay is an Open Rails extension, not evidence that the original MSTS Route Editor supported the same packaging.
 
+**On this page**
+
+- **File grammars:** [Serialization and file roles](#serialization-and-file-roles) · [Global track sections](#global-track-sections) · [Global track shapes](#global-track-shapes) · [Route dynamic track](#route-dynamic-track)
+- **Compatibility:** [Index resolution and compatibility](#index-resolution-and-compatibility) · [Open Rails route overlay](#open-rails-route-overlay)
+- **Preservation:** [Validation](#validation-checklist) · [Implementation evidence](#implementation-evidence) · [Open questions](#open-questions) · [Sources](#sources)
+
 ## Serialization and file roles
 
 Both files use the [[Kuju structured file format|MSTS-Kuju-Format]]. FTS expects the route-root dynamic-track file to have the text signature `SIMISA@@@@@@@@@@JINX0T0t______`. Global files are normally structured text as well; community-maintained editions also make extensive use of `_INFO` and `_Skip` blocks for build and authorship notes.

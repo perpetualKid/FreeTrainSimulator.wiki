@@ -4,6 +4,12 @@ MSTS rolling stock is split across reusable vehicle definition files and optiona
 
 A consist (`.con`) selects these definitions but does not embed their full physics or cab schema. This page establishes the file-family boundaries and common references; the complete parameter-by-parameter physics grammar remains a separate research task.
 
+**On this page**
+
+- **File families:** [File family and serialization](#file-family-and-serialization) · [Vehicle definitions](#vehicle-definitions) · [Cab-view files](#cab-view-files)
+- **Integration:** [Cross-file relationships](#cross-file-relationships) · [Implementation differences](#implementation-differences)
+- **Preservation:** [Validation](#validation-checklist) · [Open questions](#open-questions) · [Sources](#sources)
+
 ## File family and serialization
 
 These files use the Kuju/SIMISA structured serialization family, with file-specific roots and token vocabularies. A simplified outline is:

@@ -4,6 +4,12 @@ An MSTS service file defines a train service: the consist to run, the path it fo
 
 This page describes the common structure exposed by Open Rails and FTS. Those parsers share ancestry; TSRE5 activity and service tooling provides independent editor evidence. Original MSTS documentation has not yet established a complete `.srv` grammar or all units.
 
+**On this page**
+
+- **Structure:** [Serialization and outline](#serialization-and-outline) · [Core records](#core-records)
+- **Integration:** [Cross-file relationships](#cross-file-relationships) · [Implementation differences and open questions](#implementation-differences-and-open-questions)
+- **Preservation:** [Validation](#validation-checklist) · [Sources](#sources)
+
 ## Serialization and outline
 
 A service uses Kuju/SIMISA structured serialization. A simplified outline is:

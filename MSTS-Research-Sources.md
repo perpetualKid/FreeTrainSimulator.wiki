@@ -2,6 +2,11 @@
 
 This page records evidence used to reconstruct Microsoft Train Simulator (MSTS) domain knowledge. It distinguishes a document held in the research archive from a publicly accessible copy and from conclusions drawn by later implementations.
 
+**On this page**
+
+- **Register:** [Source-record fields](#source-record-fields) · [Verified sources](#verified-sources)
+- **Archive and backlog:** [Local collection overview](#local-collection-overview) · [Research backlog](#research-backlog)
+
 ## Source-record fields
 
 For each source, record:
