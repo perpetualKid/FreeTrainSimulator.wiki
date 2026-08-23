@@ -179,6 +179,12 @@ Exact-title searches did not locate public mirrors of the foundational 2001 Word
 - The implementations name `LevelCrTiming` values initial warning, serious warning, and animation time. Their exact units and state-machine semantics remain unverified.
 - FTS/Open Rails parse `CrashProbability` as an integer while TSRE5 stores and writes a float. Preserve the original numeric token until original-content or experimental evidence resolves the accepted type and scale.
 - The private archive scan did not locate a dedicated level-crossing source during this slice. Do not infer primary-era corroboration from the collection overview alone.
+- `CrossoverItem` contains the common location records plus `CrossoverTrItemData ( linked-item-id shape-id )`. Open Rails also accepts common `TrItemPData`; preserve it when present even though the current FTS model omits it.
+- A crossover is represented by two TDB items. Each item is owned by one vector node through `TrItemRef`, and each first `CrossoverTrItemData` value identifies the other zero-based track-item ID. TSRE5 creates and validates the reciprocal backlink and offsets this value by the track-item offset during database merges.
+- The inherited FTS/Open Rails parser names the first crossover value `TrackNode`, but its lineage does not use the value to index `TrackNodes`. This label conflicts with TSRE5's creation, merge, and validation behavior and must not be presented as the field semantic.
+- The second crossover value is a `TrackShape` index in `tsection.dat`. TSRE5 passes the placed shape index to both members; for `CrossOverShape` definitions it transforms each `XoverPts` coordinate and creates a pair only when that point resolves to exactly two nearby vector-node positions.
+- The TDB Primer pages 21-25 provide community-observed crossover, `TrItemTable`, and `TrItemRef` examples that corroborate the two-member structure and graph ownership. They are not an official field specification.
+- Crossovers have no expected world-object owner in the examined evidence. TSRE5 diagnoses world `TrItemId` references to crossover items as erroneous. Preserve unexpected links and malformed pairs for inspection rather than deleting or normalizing them during validation.
 - Several `TrVectorSection` flags and consumed/reserved fields remain uncertain.
 - Tolerant FTS/Open Rails parsing does not prove equivalent MSTS/editor tolerance.
 
@@ -218,10 +224,11 @@ After the signal-item/world-signal slice was integrated, focused wiki validation
 ## Recommended next work
 
 1. Continue the remaining TDB item and world interactive-object schemas together, preserving unknown and repeated records.
-2. Confirm level-crossing timing, flag, count, and crash-probability semantics against original content or controlled MSTS/Route Editor experiments.
-3. Test unknown vector-section fields, TDB/world tolerances, and Route Editor repair behavior against a route corpus.
-4. Test `tsection.dat` collection headers, duplicate IDs, uncertain shape fields, and dynamic-track conversion against original content and a controlled MSTS/Route Editor installation.
-5. Document route (`.trk`) and path (`.pat`) files, then activities/services/traffic.
-6. In parallel, establish provenance and public preservation copies for the 2001 Word collection.
+2. Test malformed and producer-specific crossover pairs, shape disagreements, and crossover-point tolerances against original content or controlled MSTS/Route Editor experiments.
+3. Confirm level-crossing timing, flag, count, and crash-probability semantics against original content or controlled MSTS/Route Editor experiments.
+4. Test unknown vector-section fields, TDB/world tolerances, and Route Editor repair behavior against a route corpus.
+5. Test `tsection.dat` collection headers, duplicate IDs, uncertain shape fields, and dynamic-track conversion against original content and a controlled MSTS/Route Editor installation.
+6. Document route (`.trk`) and path (`.pat`) files, then activities/services/traffic.
+7. In parallel, establish provenance and public preservation copies for the 2001 Word collection.
 
 For every new topic, update the roadmap and source register rather than leaving discoveries only in chat history.

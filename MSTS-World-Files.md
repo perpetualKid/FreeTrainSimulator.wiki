@@ -339,6 +339,8 @@ For a TDB junction or end-node `UiD`, validate its world tile and world-object I
 
 For world objects carrying `TrItemId` records, validate both values: the first selects the rail or road database and the second identifies the item in that database. Different object subtypes expect different numbers and kinds of linked items, so those rules belong to their subtype schemas.
 
+TDB `CrossoverItem` records are an explicit exception to the usual interactive-object relationship. The examined implementation and community evidence represents a crossover as a reciprocal TDB item pair whose geometry selects a `TrackShape` in `tsection.dat`; it does not assign either item to a world object. A world `TrItemId` link to a crossover should therefore be diagnosed and preserved for inspection, not treated as proof of a missing crossover world-object schema.
+
 ## Open Rails world overlays
 
 Open Rails can read a same-named file under `WORLD/OpenRails` after the base world file. The extension matches an object by `UiD`, verifies a compatible object type, and applies the supplied child records to that object. This UID-based modification mechanism is an Open Rails extension, not original MSTS world-file behavior.
@@ -357,6 +359,7 @@ Because Route Editor operations can change UIDs, an overlay can become stale eve
 - Verify all five dynamic-track section slots and their route `tsection.dat` definitions.
 - Apply the TDB/world checks above without assuming a one-to-one vector-section/object relationship.
 - Validate every `TrItemId` against the selected rail or road database.
+- Report world links to TDB `CrossoverItem` records as unexpected without deleting or retyping either record.
 - Require all rail items linked from one world speedpost to be `SpeedPostItem` records with one subtype.
 - Resolve every level-crossing link through its selected TDB or RDB and require a `LevelCrItem`, while preserving count and pairing disagreements.
 - Require platform and siding world objects to carry two matching, reciprocal TDB endpoint links.

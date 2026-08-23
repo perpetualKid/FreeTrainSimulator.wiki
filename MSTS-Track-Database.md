@@ -10,7 +10,7 @@ Stephen Dearne's community-researched [*A TDB Primer*, v1.2](https://archive.org
 
 - **Foundations:** [Serialization](#serialization) · [Index spaces](#index-spaces)
 - **Network model:** [Track graph](#track-graph) ([pins](#pins), [universal IDs](#universal-id-uid)) · [Vector nodes and sections](#vector-nodes-and-sections)
-- **Track-item schemas:** [Overview](#track-items) · [Signals](#signal-items) · [Speedposts](#speedpost-items) · [Level crossings](#level-crossing-items) · [Platforms and sidings](#platform-and-siding-items)
+- **Track-item schemas:** [Overview](#track-items) · [Crossovers](#crossover-items) · [Signals](#signal-items) · [Speedposts](#speedpost-items) · [Level crossings](#level-crossing-items) · [Platforms and sidings](#platform-and-siding-items)
 - **Integration and reference:** [Coordinate model](#coordinate-model) · [Cross-file relationships](#cross-file-relationships) · [Validation](#validation-checklist) · [Implementation map](#fts-implementation-map) · [Open questions](#open-questions) · [Sources](#sources)
 
 ## Serialization
@@ -117,7 +117,7 @@ The primer's minimal track example on [pages 5-8](https://archive.org/download/u
 | [`SpeedPostItem`](#speedpost-items) | Speed limit, warning, resume, or milepost information. |
 | [`PlatformItem`](#platform-and-siding-items) | One endpoint of a platform, linked to its opposite endpoint. |
 | [`SidingItem`](#platform-and-siding-items) | One endpoint of a named siding, linked to its opposite endpoint. |
-| `CrossoverItem` | One side of a crossover and its node/shape association. |
+| [`CrossoverItem`](#crossover-items) | One track-side member of a reciprocal crossover pair. |
 | [`LevelCrItem`](#level-crossing-items) | Rail- or road-side level-crossing location in the TDB or RDB that contains it. |
 | `PickupItem` | Fuel, water, freight, or other pickup location. |
 | `SoundRegionItem` | Boundary or point controlling track sound regions. |
@@ -132,6 +132,40 @@ Common child records include:
 - type-specific records containing names, flags, linked endpoint IDs, speed values, signal data, or crossover data.
 
 Vector nodes connect to items through `TrItemRef` entries. A validator should verify that every reference is in range, that an item is associated with the expected node, and that paired records such as platform or siding endpoints link consistently.
+
+### Crossover items
+
+A `CrossoverItem` marks one of the two track positions joined by a fixed crossover shape. The logical crossover is represented by two TDB items: each member belongs to one vector node through that node's `TrItemRef` collection and identifies the other member in its type-specific data.
+
+```text
+CrossoverItem (
+    TrItemId ( item-id )
+    TrItemSData ( section-distance common-value )
+    TrItemRData ( x y z tile-x tile-z )
+    CrossoverTrItemData ( linked-item-id shape-id )
+)
+```
+
+Open Rails also accepts the common `TrItemPData` record in a crossover item, while the current FTS model does not retain it. Preserve that record when present rather than treating the parser difference as a format constraint.
+
+| Record or field | Meaning and evidence |
+| --- | --- |
+| `TrItemId` | Zero-based ID of this member in `TrItemTable`. |
+| `TrItemSData`, `TrItemRData` | Locate this member on its owning vector node using the common distance and world-location forms. |
+| `linked-item-id` | Zero-based `TrItemTable` ID of the opposite crossover member. TSRE5 creates reciprocal pairs, validates the backlink, and offsets this value by the track-item offset when merging databases. These operations establish that it is an item ID, not a track-node index. The inherited FTS/Open Rails parser calls the property `TrackNode`; that name conflicts with the implemented reference behavior and should not be used as semantic evidence. |
+| `shape-id` | Index of the crossover's `TrackShape` in the applicable `tsection.dat` shape table. TSRE5 passes the placed track shape index to both pair members. For shapes marked `CrossOverShape`, it transforms each `XoverPts` shape-local point into route coordinates, finds the two nearby vector-node positions, and creates one reciprocal pair for each point that resolves to exactly two tracks. |
+
+The TDB Primer's worked junction and crossover examples on pages 21-25 show the two crossover members in `TrItemTable` and their ownership through vector-node `TrItemRef` records. This community observation corroborates the pair structure, but it is not an official field specification.
+
+Crossovers differ from ordinary interactive world objects. They have no corresponding placed world-object record or world `TrItemId` owner in the evidence examined here. Their geometry dependency is instead the `TrackShape` selected by `shape-id`, including its paths and crossover points. TSRE5 diagnoses a world-file reference to a `CrossoverItem` as erroneous. This is independent implementation evidence; a route-preservation tool should report an observed world link without deleting either record automatically.
+
+Crossover validation should check:
+
+1. Each member is referenced by exactly one vector node and its common location records resolve to a point on that node.
+2. `linked-item-id` is in range, is not the current item, selects another `CrossoverItem`, and that member links back to the current item.
+3. Both members use the same `shape-id`; disagreement should be reported while retaining both raw values.
+4. `shape-id` resolves to a `TrackShape`. When the definition supplies `CrossOverShape` and `XoverPts`, the two member locations should agree with one transformed crossover point within a documented tolerance.
+5. No world object claims either member through `TrItemId`. Unexpected links, orphan members, non-reciprocal pairs, and unresolved shape IDs should remain recoverable rather than being deleted or renumbered during validation.
 
 ### Signal items
 
@@ -359,6 +393,7 @@ Global `tsection.dat` supplies the shared section and shape tables. A route-loca
 - Node 0 is unused; all pin links refer to nodes in the range 1 through the declared count.
 - Track-item IDs match their zero-based table positions.
 - Every `TrItemRef` points to an existing item.
+- Crossover items form reciprocal same-shape pairs, each owned by one vector node and not by a world object.
 - World speedposts resolve to subtype-compatible `SpeedPostItem` records, preserving their variable-length data.
 - World level crossings resolve selector-0 links through the TDB and selector-1 links through the RDB; every selected item is a `LevelCrItem`.
 - Paired platform and siding items refer to one another.
@@ -384,6 +419,7 @@ The FTS source retains ancestry from Open Rails but is actively separating legac
 - Confirm the semantic meaning and bit layout of both vector-section flags across a representative route corpus.
 - Name and define the integer discarded in `UiD` and the commonly `00` vector-section field.
 - Document the remaining type-specific track-item records and complete the speedpost, signal, level-crossing, and platform/siding flag tables.
+- Test malformed and producer-specific crossover pairs, shape disagreements, and crossover-point tolerances against original content and the MSTS Route Editor.
 - Establish exact consistency rules between `.tdb` vector sections and world-file track objects.
 - Record repair behavior of the MSTS Route Editor for stale counts, orphan items, and broken links.
 
@@ -392,6 +428,7 @@ The FTS source retains ancestry from Open Rails but is actively separating legac
 - Stephen Dearne (SDTrains), [*A TDB Primer*, v1.2](https://archive.org/download/ukts-archive-files-22001-23000/UKTS_22427_UKTS_22427_TDBPrimer_V1.2.zip/TDB%20Primer%20v1.2.pdf), especially pages 2, 4-8, 21-31, and 36-45: worked TDB/world examples, track items, `tsection.dat` relationships, and Route Editor repair/rebuild behavior. See the [[source register|MSTS-Research-Sources]] for file identity and limitations.
 - FTS source files linked in the implementation map above.
 - Open Rails [`TrackDatabaseFile.cs`](https://github.com/openrails/openrails/blob/master/Source/Orts.Formats.Msts/TrackDatabaseFile.cs), an earlier implementation with useful field comments and history.
+- TSRE5 [`TRitem.cpp`](https://github.com/GokuMK/TSRE5/blob/master/TRitem.cpp), [`TDB.cpp`](https://github.com/GokuMK/TSRE5/blob/master/TDB.cpp), and [`TSectionDAT.cpp`](https://github.com/GokuMK/TSRE5/blob/master/TSectionDAT.cpp): independent crossover parsing, authoring, reciprocal validation, database merging, and track-shape crossover-point handling.
 - Open Rails [Use of MSTS Files](https://open-rails.readthedocs.io/en/latest/compatibility.html#msts-files-used-in-whole-or-part-by-open-rails), confirming `.tdb` compatibility and its route context.
 
 See [[MSTS content|MSTS-Content]] for the documentation roadmap.
