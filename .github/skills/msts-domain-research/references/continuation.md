@@ -24,6 +24,7 @@ The MSTS documentation currently consists of:
 - `MSTS-Traffic-Files.md`: initial `.trf` traffic schema, ordered AI-service definitions, activity/path relationships, validation, and open questions.
 - `MSTS-Consist-Files.md`: initial `.con` formation schema, ordered vehicle entries, folder/name references, orientation, load data, validation, and open questions.
 - `MSTS-Vehicles-Rolling-Stock.md`: initial `.eng`, `.wag`, and `.cvf` file-family boundaries, cross-file references, cab-view groups, preservation rules, and open questions.
+- `MSTS-Vehicles-Rolling-Stock.md`: expanded `.eng`/`.wag`/`.cvf` coverage with common physical records, brakes and couplers, engine-specific and wagon-specific groups, cab controls, and explicit Open Rails extension boundaries.
 - `MSTS-Shape-Files.md`: initial `.s`/`.sd` asset schema, indexed geometry and LOD structure, descriptor metadata, shape-consuming references, preservation boundaries, and open questions.
 - `MSTS-Texture-Files.md`: initial `.ace` texture schema, container/header structure, channels, alpha, mipmaps, DXT surfaces, texture consumers, preservation boundaries, and open questions.
 - `MSTS-Sound-Files.md`: initial `.sms`/`.wav`/`.ws` sound schema, streams and triggers, playback commands, RIFF/WAV payloads, world-sound placement, cross-file references, preservation boundaries, and open questions.
@@ -182,6 +183,8 @@ Exact-title searches did not locate public mirrors of the foundational 2001 Word
 - Open Rails `ORTS` activity records and richer event behavior are extensions; parser support does not establish original MSTS support.
 - Consists assemble ordered engine, wagon, and EOT definitions by folder/name and are distinct from reusable vehicle physics files. Engine/control definitions can reference cab-view files; wagon definitions can carry interior and freight-animation data.
 - The rolling-stock reference guide and current implementations support the file-family boundary, but detailed `.eng`, `.wag`, and `.cvf` parameter grammars, units, defaults, and original editor behavior remain open.
+- Rolling-stock definitions share identity, shape, sound, dimension, mass, brake, coupler, light, and animation groups; engine category selects steam, diesel, electric, or control-specific records, while wagons add freight, interior, and load-related groups.
+- Cab-view `Position` and `Direction` collections are index-paired in the examined implementations; `CabViewControls` contains type-specific gauges and displays. Preserve viewpoint order, controls, unknown fields, and raw references.
 - Shape files contain indexed geometry, material/state arrays, transformation hierarchies, LOD distance levels, subobjects, primitives, and optional animation data; `.sd` files are optional descriptor metadata. Preserve array order and indices during round trips.
 - Shape descriptors expose detail, alternative-texture, snapping, obstruction, bounding-box, and optional sound/animation records. Visual obstruction, descriptor bounds, shape volumes, and physical collision remain separate unresolved concepts.
 - ACE textures combine a SIMISA envelope with binary image data. Implementations expose channel-based and raw surfaces, BGR/BGRA formats, DXT1/DXT3/DXT5 compression, and optional mipmaps; preserve header bytes, raw format codes, channel records, and serialized levels.

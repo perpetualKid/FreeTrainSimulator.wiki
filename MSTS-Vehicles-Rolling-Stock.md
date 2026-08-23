@@ -6,7 +6,8 @@ A consist (`.con`) selects these definitions but does not embed their full physi
 
 **On this page**
 
-- **File families:** [File family and serialization](#file-family-and-serialization) · [Vehicle definitions](#vehicle-definitions) · [Cab-view files](#cab-view-files)
+- **File families:** [File family and serialization](#file-family-and-serialization) · [Vehicle definitions](#vehicle-definitions) · [Common physical records](#common-physical-records) · [Brakes and couplers](#brakes-and-couplers)
+- **Subsystems:** [Engine-specific records](#engine-specific-records) · [Wagon-specific records](#wagon-specific-records) · [Cab-view files](#cab-view-files)
 - **Integration:** [Cross-file relationships](#cross-file-relationships) · [Implementation differences](#implementation-differences)
 - **Preservation:** [Validation](#validation-checklist) · [Open questions](#open-questions) · [Sources](#sources)
 
@@ -61,6 +62,66 @@ The examined implementations recognize engine categories including `Steam`, `Die
 
 Wagons can reference interior shapes and freight animations, and their physical and braking parameters affect the assembled consist. A wagon definition may be used by more than one consist, so load state and activity-specific placement must not be written back into the reusable vehicle definition without explicit provenance.
 
+## Common physical records
+
+The common vehicle layer describes the object that is placed in a consist. The examined implementations commonly expose the following groups:
+
+| Group | Typical records | Working interpretation | Evidence status |
+| --- | --- | --- | --- |
+| Identity | `Wagon`, `Name`, `Description`, `Type` | Vehicle category and display metadata | FTS/Open Rails and TSRE5 evidence; exact required fields vary. |
+| Appearance | `Shape`, `MainShape`, `InteriorShapeFileName` | Shape and optional interior references | Cross-file implementation evidence. |
+| Dimensions | `Size ( width height length )` or equivalent fields | Vehicle dimensions | FTS parses these as distances, normally metres. Original units and tolerances remain unverified. |
+| Mass | `Mass` | Vehicle mass | FTS/Open Rails parse mass in kilograms; preserve raw values and unit suffixes. |
+| Sounds | `Sound`, inside/cab sound records | SMS references for external and internal sound | See [[MSTS-Sound-Files|sound assets]]. |
+| Lights | `Lights` | Light effects and visibility state | Implementation evidence; complete original light grammar remains open. |
+| Animation | coupling, door, freight, and shape-state records | Visual state changes tied to vehicle operation or load | Producer-dependent; preserve unknown animation records. |
+
+The root category and vehicle type must be applied before interpreting subtype records. A control trailer, tender, heating vehicle, and ordinary wagon can share physical records while having different operational roles.
+
+## Brakes and couplers
+
+Brake and coupling blocks are part of the assembled train's physical contract, but many values have no confirmed original MSTS units or defaults in the current evidence:
+
+| Group | Typical records or values | Working interpretation |
+| --- | --- | --- |
+| Brake system | `BrakeSystemType`, `BrakeEquipmentType` | Air, vacuum, electro-pneumatic, or producer-specific equipment and options. |
+| Brake force | `MaxBrakeForce`, handbrake force | Service or handbrake force values, commonly parsed as force units by FTS/Open Rails. |
+| Coupler spring | `Coupling ( Spring ( Tension ... ) ( Compression ... ) )` | Slack, spring, and break behavior for the coupling connection. |
+| Coupler animation | front/rear coupler and air-hose animation records | Optional shape references and animation dimensions. |
+| Advanced coupling | `ORTSCompressionSlack`, rigid or extended coupling records | Open Rails extension; not original MSTS evidence. |
+
+Coupler records can occur in more than one orientation or position. Preserve the order and distinguish omitted, zero, and explicitly rigid values. Do not reduce a coupling block to one scalar slack value during a round trip.
+
+## Engine-specific records
+
+An engine root conventionally contains a category such as `Steam`, `Diesel`, `Electric`, or `Control`. The category selects additional records and runtime subsystems.
+
+| Category | Typical groups | Evidence boundary |
+| --- | --- | --- |
+| Steam | boiler, heating, water, cylinder and regulator-related records | FTS/Open Rails simulation evidence; complete original steam grammar and units remain open. |
+| Diesel | idle/max/governor RPM, diesel transmission, gearbox, fuel tank, oil pressure, temperature, and exhaust records | FTS/Open Rails parser/runtime evidence; many records are implementation extensions or need content confirmation. |
+| Electric | pantographs, circuit breaker, master key, power supply, current and voltage records | Derived implementation evidence; electrical defaults and original records require separate study. |
+| Control | control-trailer gearbox, cab, power-supply, and traction cut-off records | Producer-dependent; do not treat a control vehicle as a powered engine without checking its category. |
+
+Common power and fuel records include `MaxPower`, `MaxForce`, `MaxCurrent`, `MaxDieselLevel`, and diesel consumption values. FTS/Open Rails associate these with power, force, current, and volume units, but the original MSTS accepted ranges, default values, and unit suffix behavior are not fully established.
+
+Records beginning with `ORTS` or nested in `ortsdieselengines`, `ortsmasterkey`, or `ortscircuitbreaker` are Open Rails extensions unless independent original-content evidence demonstrates otherwise. Preserve them in an extension layer.
+
+## Wagon-specific records
+
+Wagon definitions add load, interior, wheel, and specialized vehicle behavior:
+
+| Group | Typical records | Working interpretation |
+| --- | --- | --- |
+| Freight animation | `FreightAnimations`, `FreightShapeFileName`, maximum animation level | Shape states for loaded or unloaded freight. Matching to consist load state remains incomplete. |
+| Interior | `Inside`, `InteriorShapeFileName`, `PassengerCabinFile` | Passenger or interior shape and optional cabin data. |
+| Interior sound | `InteriorSoundFileName` and nested sound references | Internal SMS selection; see [[MSTS-Sound-Files|sound assets]]. |
+| Wheels and axles | `NumWagonAxles`, wheelbase, bearing and friction records | Rolling resistance and wheel geometry; several detailed records are ORTS extensions. |
+| Passenger power | scripted passenger-car power-supply records | Open Rails extension for heating and auxiliary power behavior. |
+| 3D cab | `ORTS3DCab` and related shape/sound/head-position records | Open Rails extension beyond the basic cab-view contract. |
+
+Load state belongs to a vehicle instance or consist operation, not automatically to the reusable `.wag` source. Keep freight-animation declarations separate from `.con` orientation and load records.
+
 ## Cab-view files
 
 A cab-view file uses a `Tr_CabViewFile` root and commonly contains:
@@ -72,6 +133,10 @@ A cab-view file uses a `Tr_CabViewFile` root and commonly contains:
 | `ViewsNight` / `ViewsLight` | Alternate view assets for lighting conditions. |
 | `CabViewControls` | Collection of gauges, dials, digits, and control display definitions. |
 | `CabViewCabs3D` | 3D cab-view records where supported by the producer. |
+
+Cab controls are usually represented as a counted or repeated collection below `CabViewControls`. Control records can describe speedometers, ammeters, reversers, throttles, fuel/water gauges, gears, pantographs, digits, needles, and other displays. The control type selects additional texture, position, range, and animation fields; do not parse all controls as one generic gauge.
+
+Viewpoint `Position` and `Direction` entries are index-paired in the examined implementations. Preserve both collections and their original cardinality. Night and light-view references select alternate cab assets, commonly under `NIGHT/` or `CABLIGHT/`, but lookup and fallback rules vary by producer.
 
 A vehicle's cab reference commonly resolves from the engine/control definition into a `.cvf` file under the vehicle folder or `CABVIEW/`. The exact relative-path, fallback, and multi-cab selection rules vary. Preserve raw references, viewpoint ordering, and unknown controls rather than collapsing them to a single camera.
 
