@@ -126,6 +126,20 @@ Its compatibility notes report three practical outcomes:
 
 The same notes warn that editing dynamic track before updating an older route can corrupt other dynamic-track sections. Their documented conversion workflow updates IDs in world files and rebuilds the TDB/RDB and item databases. This is community operational evidence, not a complete specification of MSTS's failure handling.
 
+### Community standardized database project
+
+The [perpetualKid/tsection.dat repository](https://github.com/perpetualKid/tsection.dat) is a current public home of a community-maintained standardized `GLOBAL/tsection.dat`. Its stated purpose is to reduce the incompatibility caused when each extended-track developer distributes a different installation-wide index space. The repository contains the maintained `tsection.dat` artifact and a limited `README.md` reference document; it does not claim to be an original Microsoft or Kuju specification.
+
+The README documents the project rules and migration warnings rather than a complete file grammar. In particular, it describes:
+
+- release installation through the repository's [Releases](https://github.com/perpetualKid/tsection.dat/releases) page, with the latest published release currently [Build 00060](https://github.com/perpetualKid/tsection.dat/releases/tag/00060), released 1 June 2024 and tagged at commit [`7ed28ba`](https://github.com/perpetualKid/tsection.dat/commit/7ed28ba6c43768811d112f17895486b8f01cfa2b);
+- compatibility categories for default routes, extended sections already included in the standardized file, and extended sections absent from it;
+- community allocation of ID blocks, reuse of existing geometry where possible, and submission of new section/shape entries for inclusion;
+- build-number handling through `_INFO(Build nnnnn)`, including warnings for development suffixes or missing build metadata; and
+- the need to update route references and rebuild related databases before editing dynamic track after an index migration.
+
+These are community compatibility and distribution practices. They are valuable evidence for the historical problem the standardized file addresses and for preserving its release history, but they must not be recast as original MSTS rules. The current repository file is also not automatically identical to the `tsection.dat` shipped with any particular MSTS build or route package. Record the exact release or commit when comparing its IDs or entries with route content; never replace a historical file merely because a newer community build exists.
+
 ## Open Rails route overlay
 
 Open Rails can load `ROUTES/<route>/OpenRails/tsection.dat` as a route-specific extension. The file can include the installation's global file, then repeat `TrackSections` and `TrackShapes` blocks. A repeated index replaces the included definition; a new index adds one. This allows a route to package special geometry without replacing the installation-wide global file.

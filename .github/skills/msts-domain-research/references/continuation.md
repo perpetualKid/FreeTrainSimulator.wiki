@@ -135,6 +135,12 @@ See the source register for their extracted scope and preservation status.
 - Steam4me route-folder tutorials preserved at `https://trainsimulator.org/steam4me/tutorials/`.
 - UKTrainSim archive copy of the TDB Primer, listed above.
 
+### Standardized global `tsection.dat` repository
+
+The public repository `https://github.com/perpetualKid/tsection.dat` is the current community-maintained home for the standardized global database. Direct inspection on 23 August 2026 found `README.md`, `tsection.dat`, `.gitattributes`, and `LICENSE` on `main`; the README is a limited reference document, not an official MSTS/Kuju specification. It explains the project's purpose, compatibility warnings, ID-block allocation and reuse practices, build checks through `_INFO(Build nnnnn)`, and dynamic-track migration guidance.
+
+The repository publishes ten visible releases, builds `00041` through `00060`. Build `00060` is the latest listed release, dated 1 June 2024 and associated with tag `00060` and commit `7ed28ba6c43768811d112f17895486b8f01cfa2b`. The repository's `LICENSE` identifies CC0 1.0 Universal. The current repository file must not be treated as byte-identical to the global file from any historical MSTS installation; exact build ancestry and per-release ID inventories remain open work. Cite an immutable release or commit when making an entry-level compatibility comparison.
+
 Exact-title searches did not locate public mirrors of the foundational 2001 Word notes in FTS, Open Rails, or TSRE5. Do not claim that no mirror exists; only that none has yet been verified.
 
 ## Technical findings captured so far
