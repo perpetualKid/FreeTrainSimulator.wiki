@@ -44,6 +44,7 @@
 - [[MSTS-Vehicles-Rolling-Stock|Vehicles and Rolling Stock]]
 - [[MSTS-Shape-Files|Shape Files (.s and .sd)]]
 - [[MSTS-Texture-Files|Texture Files (.ace)]]
+- [[MSTS-Sound-Files|Sound Assets (.sms, .wav, .ws)]]
 - [[MSTS-World-Files|World Files (.w)]]
 	- [[MSTS-World-Files#shape-backed-scenery|Shape-backed scenery]]
 	- [[MSTS-World-Files#static-track-objects|Static track objects]]
