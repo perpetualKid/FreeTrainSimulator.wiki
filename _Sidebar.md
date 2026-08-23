@@ -36,6 +36,7 @@
 - [[Traffic Files (.trf)|MSTS-Traffic-Files]]
 - [[Consist Files (.con)|MSTS-Consist-Files]]
 - [[Vehicles and Rolling Stock|MSTS-Vehicles-Rolling-Stock]]
+- [[Shape Files (.s and .sd)|MSTS-Shape-Files]]
 - [[World Files (.w)|MSTS-World-Files]]
 
 ## News archive

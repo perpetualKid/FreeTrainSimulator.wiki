@@ -123,7 +123,7 @@ This process is intentionally evidence-first. Reverse-engineered knowledge is we
 | Path files (`.pat`) | Network consumer | Partial |
 | Activities, services, and traffic | Operations | Partial |
 | Rolling stock (`.eng`, `.wag`, `.con`) | Vehicles | Partial |
-| Shapes, descriptors, and textures | Assets | Planned |
+| Shapes, descriptors, and textures | Assets | Partial |
 
 ## Sources and provenance
 

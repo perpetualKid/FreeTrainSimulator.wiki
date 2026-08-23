@@ -151,6 +151,6 @@ The FTS/Open Rails TrackViewer editing code supplies additional authoring and ro
 - FTS [`PathFile.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Files/PathFile.cs), [`Path.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/Path.cs), and [`Enums.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Enums.cs): path parsing, models, and flag names.
 - Open Rails [`PathFile.cs`](https://github.com/openrails/openrails/blob/master/Source/Orts.Formats.Msts/PathFile.cs), [`AIPath.cs`](https://github.com/openrails/openrails/blob/master/Source/Orts.Simulation/Simulation/AIs/AIPath.cs), and TrackViewer [`SavePatFile.cs`](https://github.com/openrails/openrails/blob/master/Source/Contrib/TrackViewer/Editing/SavePatFile.cs): derived runtime interpretation and path writing.
 - *ORTS TrackViewer: Viewing MSTS tracks and editing MSTS paths*, recorded in the [[MSTS research source register|MSTS-Research-Sources]]: Open Rails tool documentation and editing context.
-- The [[track database (`.tdb`)|MSTS-Track-Database]] and [[world files (`.w`)|MSTS-World-Files]] pages: related coordinate and network contracts.
+- The [[MSTS-Track-Database|track database (`.tdb`)]] and [[MSTS-World-Files|world files (`.w`)]] pages: related coordinate and network contracts.
 
 See [[MSTS content|MSTS-Content]] for the documentation roadmap.

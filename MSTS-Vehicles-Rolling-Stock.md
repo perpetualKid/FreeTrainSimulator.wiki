@@ -126,4 +126,4 @@ Numeric storage, defaults, optional blocks, cab-view lookup, freight animation m
 - Open Rails format code in the [`Orts.Formats.Msts`](https://github.com/openrails/openrails/tree/master/Source/Orts.Formats.Msts) source tree: derived compatibility behavior.
 - TSRE5 vehicle and cab editor structures in the [TSRE5 repository](https://github.com/GokuMK/TSRE5): independent editor evidence.
 - `*.eng and .wag file reference guide`, recorded in the [[MSTS research source register|MSTS-Research-Sources]]: preserved parameter and unit reference with unverified publisher provenance.
-- [[consist files (`.con`)|MSTS-Consist-Files]] and [[service files (`.srv`)|MSTS-Service-Files]]: composition and operations contracts.
+- [[MSTS-Consist-Files|consist files (`.con`)]] and [[MSTS-Service-Files|service files (`.srv`)]]: composition and operations contracts.

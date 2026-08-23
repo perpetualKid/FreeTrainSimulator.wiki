@@ -24,6 +24,7 @@ The MSTS documentation currently consists of:
 - `MSTS-Traffic-Files.md`: initial `.trf` traffic schema, ordered AI-service definitions, activity/path relationships, validation, and open questions.
 - `MSTS-Consist-Files.md`: initial `.con` formation schema, ordered vehicle entries, folder/name references, orientation, load data, validation, and open questions.
 - `MSTS-Vehicles-Rolling-Stock.md`: initial `.eng`, `.wag`, and `.cvf` file-family boundaries, cross-file references, cab-view groups, preservation rules, and open questions.
+- `MSTS-Shape-Files.md`: initial `.s`/`.sd` asset schema, indexed geometry and LOD structure, descriptor metadata, shape-consuming references, preservation boundaries, and open questions.
 - `MSTS-World-Files.md`: tile filenames, object identity and placement, static and dynamic track objects, TDB consistency, Open Rails overlays, validation, and open questions.
 - `_Sidebar.md`: MSTS domain-knowledge navigation.
 
@@ -179,6 +180,8 @@ Exact-title searches did not locate public mirrors of the foundational 2001 Word
 - Open Rails `ORTS` activity records and richer event behavior are extensions; parser support does not establish original MSTS support.
 - Consists assemble ordered engine, wagon, and EOT definitions by folder/name and are distinct from reusable vehicle physics files. Engine/control definitions can reference cab-view files; wagon definitions can carry interior and freight-animation data.
 - The rolling-stock reference guide and current implementations support the file-family boundary, but detailed `.eng`, `.wag`, and `.cvf` parameter grammars, units, defaults, and original editor behavior remain open.
+- Shape files contain indexed geometry, material/state arrays, transformation hierarchies, LOD distance levels, subobjects, primitives, and optional animation data; `.sd` files are optional descriptor metadata. Preserve array order and indices during round trips.
+- Shape descriptors expose detail, alternative-texture, snapping, obstruction, bounding-box, and optional sound/animation records. Visual obstruction, descriptor bounds, shape volumes, and physical collision remain separate unresolved concepts.
 - Open Rails same-named files under `WORLD/OpenRails` modify base objects by matching UID and compatible type; this is not original MSTS behavior.
 - A TDB `SignalItem` contains common `TrItemId`, `TrItemSData`, and `TrItemRData` records plus `TrSignalType(flags, direction, rotation, subtype)` and optional counted `TrSignalDir` junction links.
 - TDB `TrSignalDir` has four integer fields: junction node and path selector are supported by independent and derived implementations; the second and fourth fields remain unresolved and must be retained.

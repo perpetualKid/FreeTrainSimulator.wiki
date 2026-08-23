@@ -71,4 +71,4 @@ The exact service signature, required timetable records, time units, distance un
 - Open Rails [`ServiceFile.cs`](https://github.com/openrails/openrails/blob/master/Source/Orts.Formats.Msts/ServiceFile.cs): derived service parser and timetable records.
 - FTS service format code in the [`Orts.Formats.Msts`](https://github.com/perpetualKid/FreeTrainSimulator/tree/development/Source/Orts.Formats/Msts) source tree: derived format implementation.
 - TSRE5 activity/service structures in [`Activity.h`](https://github.com/GokuMK/TSRE5/blob/master/Activity.h) and [`ActivityTimetable.h`](https://github.com/GokuMK/TSRE5/blob/master/ActivityTimetable.h): independent editor evidence.
-- [[Activity files (`.act`)|MSTS-Activity-Files]] and [[Path files (`.pat`)|MSTS-Path-Files]]: consuming activity and path contracts.
+- [[MSTS-Activity-Files|Activity files (`.act`)]] and [[MSTS-Path-Files|Path files (`.pat`)]]: consuming activity and path contracts.
