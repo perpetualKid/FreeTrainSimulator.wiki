@@ -117,19 +117,22 @@ When sources disagree, document the disagreement instead of selecting a value si
 
 This process is intentionally evidence-first. Reverse-engineered knowledge is welcome, but its provenance and confidence must remain visible to future readers.
 
-## Initial roadmap
+## Documentation roadmap
 
 | Topic | Priority | State |
 | --- | --- | --- |
-| [Kuju structured file format](MSTS-Kuju-Format) | Foundation | In progress |
-| [Track database (`.tdb`)](MSTS-Track-Database) | First schema | In progress |
-| [`tsection.dat` track sections and shapes](MSTS-Track-Sections) | Required by `.tdb` | In progress |
-| [World files (`.w`) and tile coordinates](MSTS-World-Files) | Required for `.tdb` cross-references | In progress |
-| Route definition (`.trk`) | Route entry point | Partial |
-| Path files (`.pat`) | Network consumer | Partial |
-| Activities, services, and traffic | Operations | Partial |
-| Rolling stock (`.eng`, `.wag`, `.con`) | Vehicles | Partial |
-| Shapes, descriptors, and textures | Assets | Partial |
+| [Kuju structured file format](MSTS-Kuju-Format) | Shared serialization foundation | Partial; text/binary structure is documented, with envelope details still open. |
+| [Track database (`.tdb`/`.rdb`)](MSTS-Track-Database), [`tsection.dat`](MSTS-Track-Sections), and [world files](MSTS-World-Files) | Route-network foundation | Partial; broad schemas and relationships are documented, with field-level unknowns retained. |
+| [Route definition (`.trk`)](MSTS-Route-Definition) and [path files (`.pat`)](MSTS-Path-Files) | Route entry and network consumers | Partial; deepen original-content records, flags, units, and variants. |
+| [Activities](MSTS-Activity-Files), [services](MSTS-Service-Files), [traffic](MSTS-Traffic-Files), and [consists](MSTS-Consist-Files) | Operations | Partial; deepen event, timetable, reference, and metadata grammars. |
+| [Vehicles and cab views](MSTS-Vehicles-Rolling-Stock) | Rolling stock | Partial; deepen propulsion, physics, controls, units, defaults, and producer variants. |
+| [Shapes](MSTS-Shape-Files), [textures](MSTS-Texture-Files), and [sound](MSTS-Sound-Files) | Assets | Partial; deepen animation, material, ACE, SMS, WAV, and lookup semantics. |
+| [Signals and signal scripts](MSTS-Signals-and-Scripting) | Route signaling subsystem | Partial; configuration, scripts, shapes, world objects, and TDB links are documented, with the complete language and flag vocabularies still open. |
+| Terrain and environment | Major missing route subsystem | Next; document tile metadata, elevation, patches, terrain textures, water, weather, and `.env` files. |
+| Route configuration and authoring support | Missing supporting formats | Planned; document `ttype.dat`, `speedpost.dat`, `carspawn.dat`, `.ref`, marker, hazard, and pickup configuration. |
+| Ancillary and producer-specific formats | Preservation completeness | Planned; catalog editor outputs, backups, package metadata, overlays, and extensions. |
+
+Corpus observations and controlled experiments support individual claims when useful, but they are not a separate prerequisite for progressing this roadmap. Publish known structure, variants, conflicts, and unknowns with evidence labels rather than waiting for runtime confirmation.
 
 ## Sources and provenance
 

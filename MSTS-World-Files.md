@@ -240,7 +240,7 @@ The inline geometry fields have the same meaning as the route dynamic-track gram
 
 ## Signal objects
 
-A world `Signal` places one signal shape and links its enabled heads to `SignalItem` records in the [[track database|MSTS-Track-Database]]:
+A world `Signal` places one signal shape and links its enabled heads to `SignalItem` records in the [[track database|MSTS-Track-Database]]. See [[MSTS-Signals-and-Scripting|signals and signal scripting]] for the `sigcfg.dat`, shape-subobject, aspect, and logic layers:
 
 ```text
 Signal (

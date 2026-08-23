@@ -28,6 +28,7 @@ The MSTS documentation currently consists of:
 - `MSTS-Shape-Files.md`: initial `.s`/`.sd` asset schema, indexed geometry and LOD structure, descriptor metadata, shape-consuming references, preservation boundaries, and open questions.
 - `MSTS-Texture-Files.md`: initial `.ace` texture schema, container/header structure, channels, alpha, mipmaps, DXT surfaces, texture consumers, preservation boundaries, and open questions.
 - `MSTS-Sound-Files.md`: initial `.sms`/`.wav`/`.ws` sound schema, streams and triggers, playback commands, RIFF/WAV payloads, world-sound placement, cross-file references, preservation boundaries, and open questions.
+- `MSTS-Signals-and-Scripting.md`: initial `sigcfg.dat` and signal-script schema, lights, types, aspects, shapes, subobjects, script language, world/TDB relationships, observed variants, preservation rules, and open questions.
 - `MSTS-Validation-Experiments.md`: reproducible static and controlled-runtime validation protocol, route/world and track-item experiment matrices, result template, and current absence of claimed MSTS execution results.
 - `MSTS-World-Files.md`: tile filenames, object identity and placement, static and dynamic track objects, TDB consistency, Open Rails overlays, validation, and open questions.
 - `_Sidebar.md`: MSTS domain-knowledge navigation.
@@ -283,14 +284,12 @@ After the signal-item/world-signal slice was integrated, focused wiki validation
 
 ## Recommended next work
 
-1. Execute the validation matrix for scenery collision controls, forest units and textureless variants, transfer dimensions/defaults, and route/world identity against original content or controlled MSTS/Route Editor experiments.
-2. Confirm car-spawner units, defaults, optional base-list records, and malformed endpoint behavior against original content or controlled MSTS/Route Editor experiments.
-3. Test malformed and producer-specific crossover pairs, shape disagreements, and crossover-point tolerances against original content or controlled MSTS/Route Editor experiments.
-4. Confirm pickup capacity units, pickup flags, and sound-region tuple semantics against primary notes, original content, or controlled MSTS experiments.
-5. Confirm level-crossing timing, flag, count, and crash-probability semantics against original content or controlled MSTS/Route Editor experiments.
-6. Test unknown vector-section fields, TDB/world tolerances, and Route Editor repair behavior against a route corpus.
-7. Test `tsection.dat` collection headers, duplicate IDs, uncertain shape fields, and dynamic-track conversion against original content and a controlled MSTS/Route Editor installation.
-8. Complete route (`.trk`) field coverage and test `RouteStart`, units, missing databases, and alternate `FileName` values; complete path (`.pat`) flag, matching-tolerance, and malformed-graph coverage; then test `.act`, `.srv`, and `.trf` time units, references, event semantics, and malformed-record behavior.
-9. In parallel, establish provenance and public preservation copies for the 2001 Word collection.
+1. Document terrain and environment formats, followed by route configuration and authoring-support files.
+2. Deepen the signaling page with the complete script API, flags, lookup precedence, page-level source map, and producer variants.
+3. Deepen partial route, operations, rolling-stock, cab, shape, texture, sound, and world schemas from primary-era documents and observed content.
+4. Catalog ancillary, editor-generated, backup, package, and producer-specific formats needed for preservation.
+5. Establish provenance and public preservation copies for the 2001 Word collection while extracting page-level evidence for active topics.
+
+Corpus checks and controlled runtime experiments are optional supporting evidence for unresolved claims. Do not make tooling or execution work the main roadmap, and do not delay qualified documentation when structure, variants, implementation behavior, conflicts, or unknowns can already be recorded accurately.
 
 For every new topic, update the roadmap and source register rather than leaving discoveries only in chat history.

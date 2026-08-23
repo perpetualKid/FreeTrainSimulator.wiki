@@ -8,7 +8,7 @@ disable-model-invocation: false
 
 # MSTS Domain Research
 
-Build preservation-oriented MSTS documentation from multiple independent kinds of evidence. Do not treat FTS or Open Rails parser code as the specification.
+Build comprehensive, preservation-oriented MSTS documentation from multiple independent kinds of evidence. The primary work is recovering sources, describing formats and relationships, cataloging observed variants, and recording uncertainty. Do not let tooling or runtime validation displace missing documentation coverage, and do not treat FTS or Open Rails parser code as the specification.
 
 ## Start Here
 
@@ -22,19 +22,19 @@ Build preservation-oriented MSTS documentation from multiple independent kinds o
 ## Research Procedure
 
 1. Define one narrow question, such as the positional fields in `TrVectorSection` or the precedence of global and route `tsection.dat`.
-2. Build a claim/evidence matrix before writing:
+2. Build a proportionate claim/evidence matrix before writing:
    - original Microsoft/Kuju documentation or supplied files;
    - observed original and community content;
-   - repeatable MSTS or editor experiments;
+   - repeatable MSTS or editor experiments, when existing evidence cannot resolve an important claim;
    - independent implementations such as TSRE5;
    - derived FTS/Open Rails implementations;
    - community research and tutorials;
    - explicitly marked inference.
-3. Seek at least two evidence classes for important field semantics. Shared FTS/Open Rails ancestry counts as one derived implementation lineage, not independent corroboration.
+3. Seek at least two evidence classes for important field semantics when available. Shared FTS/Open Rails ancestry counts as one derived implementation lineage, not independent corroboration. Lack of experimental confirmation must not block documenting structure, observed variants, implementation behavior, and open questions with accurate labels.
 4. Record source identity before using it: author, title, edition/date, page/section, stable URL, local filename, hash when relevant, and provenance uncertainty.
 5. Separate facts, observed variants, implementation behavior, conflicts, and unknowns. Never silently resolve disagreement.
 6. Update the source register when a document is identified, a public copy is found, or provenance changes.
-7. Add the smallest useful topic-page increment and retain unknown fields needed for round trips.
+7. Add the smallest useful topic-page increment and retain unknown fields needed for round trips. Prefer completing missing format families and deepening partial schemas over building research tooling.
 8. Run [the wiki validator](./scripts/validate-wiki.ps1) and editor diagnostics.
 9. Update the continuation checkpoint when the roadmap, verified findings, source inventory, commands, or known pitfalls change materially.
 
@@ -59,6 +59,8 @@ Build preservation-oriented MSTS documentation from multiple independent kinds o
 - Do not label the 2001 Word notes official Microsoft/Kuju documentation until publisher or distribution provenance is verified.
 
 ## Validation
+
+Validation in this repository normally means checking the documentation itself. Corpus inspection and MSTS/Route Editor experiments are optional evidence-gathering techniques, not the documentation roadmap or a prerequisite for publishing carefully qualified findings.
 
 From the wiki root:
 
