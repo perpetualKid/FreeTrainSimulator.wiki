@@ -1,6 +1,6 @@
 # MSTS research continuation checkpoint
 
-Last substantive research session: 23 August 2026.
+Last substantive research session: 30 August 2026.
 
 ## Objective
 
@@ -23,12 +23,13 @@ The MSTS documentation currently consists of:
 - `MSTS-Service-Files.md`: initial `.srv` service schema, consist/path references, timetable fields, validation, and open questions.
 - `MSTS-Traffic-Files.md`: initial `.trf` traffic schema, ordered AI-service definitions, activity/path relationships, validation, and open questions.
 - `MSTS-Consist-Files.md`: initial `.con` formation schema, ordered vehicle entries, folder/name references, orientation, load data, validation, and open questions.
-- `MSTS-Vehicles-Rolling-Stock.md`: initial `.eng`, `.wag`, and `.cvf` file-family boundaries, cross-file references, cab-view groups, preservation rules, and open questions.
 - `MSTS-Vehicles-Rolling-Stock.md`: expanded `.eng`/`.wag`/`.cvf` coverage with common physical records, brakes and couplers, engine-specific and wagon-specific groups, cab controls, and explicit Open Rails extension boundaries.
 - `MSTS-Shape-Files.md`: initial `.s`/`.sd` asset schema, indexed geometry and LOD structure, descriptor metadata, shape-consuming references, preservation boundaries, and open questions.
 - `MSTS-Texture-Files.md`: initial `.ace` texture schema, container/header structure, channels, alpha, mipmaps, DXT surfaces, texture consumers, preservation boundaries, and open questions.
 - `MSTS-Sound-Files.md`: initial `.sms`/`.wav`/`.ws` sound schema, streams and triggers, playback commands, RIFF/WAV payloads, world-sound placement, cross-file references, preservation boundaries, and open questions.
 - `MSTS-Signals-and-Scripting.md`: initial `sigcfg.dat` and signal-script schema, lights, types, aspects, shapes, subobjects, script language, world/TDB relationships, observed variants, preservation rules, and open questions.
+- `MSTS-Terrain-Files.md`: terrain bundles, encoded tile basenames, `.t` structured-binary metadata, sample buffers, shaders, patches, water heights, raw elevation/flags, variants, preservation rules, and open questions.
+- `MSTS-Environment-Files.md`: route/activity selection, Unicode `.env` structure, sky, satellites, lighting, water, fog, precipitation, wind, animated shaders, texture lookup, original-route variants, preservation rules, and open questions.
 - `MSTS-Validation-Experiments.md`: reproducible static and controlled-runtime validation protocol, route/world and track-item experiment matrices, result template, and current absence of claimed MSTS execution results.
 - `MSTS-World-Files.md`: tile filenames, object identity and placement, static and dynamic track objects, TDB consistency, Open Rails overlays, validation, and open questions.
 - `_Sidebar.md`: MSTS domain-knowledge navigation.
@@ -191,6 +192,12 @@ Exact-title searches did not locate public mirrors of the foundational 2001 Word
 - Shape descriptors expose detail, alternative-texture, snapping, obstruction, bounding-box, and optional sound/animation records. Visual obstruction, descriptor bounds, shape volumes, and physical collision remain separate unresolved concepts.
 - ACE textures combine a SIMISA envelope with binary image data. Implementations expose channel-based and raw surfaces, BGR/BGRA formats, DXT1/DXT3/DXT5 compression, and optional mipmaps; preserve header bytes, raw format codes, channel records, and serialized levels.
 - Texture lookup is context-dependent across shape `ImageNames`, world forest/transfer/speedpost records, route and environment directories, terrain textures, and cab views. Seasonal precedence and the complete alternative-texture flag map remain unresolved.
+- Terrain is stored as a bundle: a structured-binary `.t` descriptor names raw sample buffers and carries shaders, patches, flags, error data, and optional four-corner water heights. Terrain basenames use a compact quadrant/zoom encoding distinct from signed-decimal world filenames.
+- `_y.raw` is a little-endian unsigned 16-bit square grid interpreted as `floor + raw * scale`; `_f.raw` is a byte grid whose `0x04` bit suppresses terrain vertices in both examined implementation lineages. Preserve all other flag bits and raw values.
+- Original-route observations include `_e.raw` and `_n.raw`, but neither examined implementation establishes their semantics. Alternate-sample payloads and several patch fields are also unresolved and must remain opaque.
+- Original `.env` files use structured Unicode text with a `world` root. The examined 28-file original-route set covers clear/sun, rain, snow, and editor variants and consistently contains counted sky layers, satellites, water layers, and reusable animated-shader structures.
+- Route `.trk` environment keys select `.env` filenames and activities provide season/weather selectors. Terrain controls water extent and corner heights, while `.env` controls layered water appearance; keep these records separate.
+- Environment records vary in fog, precipitation, and wind presence. Repeated `world_wind` groups and both `world_wind_layers` and `_world_wind_layers` occur and must not be normalized away.
 - Sound assets separate `.sms` playback definitions from RIFF/WAV audio payloads; `.ws` is a separate world-sound schema. Preserve stream/trigger order, raw event numbers, commands, WAV chunks, cue points, and world/TDB sound-region links.
 - FTS/Open Rails provide derived sound-parser/runtime evidence while TSRE5 independently supports sound-region editing. Original trigger numbering, codec strictness, cue-point release behavior, and `.ws` semantics remain unresolved.
 - Experimental validation is now documented separately from schema claims. Static checks can establish counts, indices, reciprocal links, and unresolved references; MSTS/Route Editor behavior requires a controlled version, one-variable change, output hashes, and captured rewrites or runtime results.
@@ -280,15 +287,16 @@ Workspace file-search tools may not see `<MSTS_DOCS_ROOT>` when it is outside th
 
 Use `../scripts/validate-wiki.ps1` from this skill or invoke it from the wiki root as shown in `SKILL.md`.
 
-After the signal-item/world-signal slice was integrated, focused wiki validation passed for seven MSTS pages and 53 internal wiki links. Run the validator again after integration edits, followed by editor diagnostics and `git diff --check`.
+After the terrain/environment first editions and roadmap/navigation updates were integrated, focused wiki validation passed for 21 MSTS pages and 195 internal wiki links. Run the validator again after future integration edits, followed by editor diagnostics and `git diff --check`.
 
 ## Recommended next work
 
-1. Document terrain and environment formats, followed by route configuration and authoring-support files.
-2. Deepen the signaling page with the complete script API, flags, lookup precedence, page-level source map, and producer variants.
-3. Deepen partial route, operations, rolling-stock, cab, shape, texture, sound, and world schemas from primary-era documents and observed content.
-4. Catalog ancillary, editor-generated, backup, package, and producer-specific formats needed for preservation.
-5. Establish provenance and public preservation copies for the 2001 Word collection while extracting page-level evidence for active topics.
+1. Document route configuration and authoring-support files: `ttype.dat`, `speedpost.dat`, `carspawn.dat`, `.ref`, marker, hazard, and pickup formats.
+2. Deepen terrain/environment coverage with auxiliary-buffer formats, complete patch fields and flags, shader semantics, wind variants, units, and the water patch-map format.
+3. Deepen the signaling page with the complete script API, flags, lookup precedence, page-level source map, and producer variants.
+4. Deepen partial route, operations, rolling-stock, cab, shape, texture, sound, and world schemas from primary-era documents and observed content.
+5. Catalog ancillary, editor-generated, backup, package, and producer-specific formats needed for preservation.
+6. Establish provenance and public preservation copies for the 2001 Word collection while extracting page-level evidence for active topics.
 
 Corpus checks and controlled runtime experiments are optional supporting evidence for unresolved claims. Do not make tooling or execution work the main roadmap, and do not delay qualified documentation when structure, variants, implementation behavior, conflicts, or unknowns can already be recorded accurately.
 

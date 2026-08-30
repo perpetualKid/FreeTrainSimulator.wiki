@@ -59,7 +59,7 @@ The tree is a conceptual map, not a claim that every directory or file is mandat
 | --- | --- | --- |
 | Installation-wide data | `GLOBAL/tsection.dat`, global shapes and textures | Shared track geometry and assets. |
 | Route definition | `.trk`, `.tdb`, `.rdb`, route `tsection.dat` | Route metadata, rail and road networks, and route-specific track sections. |
-| Route world | `.w`, `.t`, `.raw`, `.y`, `.e` | Placed objects, terrain tiles, elevation, and environment data. |
+| Route world | `.w`, `.t`, `_*.raw`, `.env` | Placed objects, terrain metadata and samples, and visual environment data. |
 | Operations | `.act`, `.pat`, `.srv`, `.trf` | Activities, paths, services, and traffic definitions. |
 | Rolling stock | `.eng`, `.wag`, `.con`, `.cvf` | Vehicle physics and appearance, consists, and cab views. |
 | Assets | `.s`, `.sd`, `.ace`, `.sms`, `.wav` | Shapes, shape descriptors, textures, sound scripts, and audio. |
@@ -70,6 +70,8 @@ The tree is a conceptual map, not a claim that every directory or file is mandat
 - A route's `.trk` file supplies route metadata and the base filename used to locate files such as its `.tdb`.
 - The track database describes the rail network as nodes and track items. Its vector sections refer to section and shape indices defined by global and route-specific `tsection.dat` files.
 - [[World files|MSTS-World-Files]] place visible track shapes and other objects by tile. Track database records retain cross-references to world tiles and tile-local object identifiers.
+- [[Terrain files|MSTS-Terrain-Files]] store each tile's sample metadata, raw elevation and flags, patch materials, and water heights under `TILES/` or `LO_TILES/`.
+- [[Environment files|MSTS-Environment-Files]] define sky, lighting, weather, and layered water appearance selected through the route definition and activity season/weather values.
 - Paths locate their points in the same tile-based coordinate system and are resolved against the track database.
 - Activities refer to services, traffic, paths, consists, and rolling stock, so a single runnable activity crosses both the route and `TRAINS` trees.
 
@@ -128,8 +130,8 @@ This process is intentionally evidence-first. Reverse-engineered knowledge is we
 | [Vehicles and cab views](MSTS-Vehicles-Rolling-Stock) | Rolling stock | Partial; deepen propulsion, physics, controls, units, defaults, and producer variants. |
 | [Shapes](MSTS-Shape-Files), [textures](MSTS-Texture-Files), and [sound](MSTS-Sound-Files) | Assets | Partial; deepen animation, material, ACE, SMS, WAV, and lookup semantics. |
 | [Signals and signal scripts](MSTS-Signals-and-Scripting) | Route signaling subsystem | Partial; configuration, scripts, shapes, world objects, and TDB links are documented, with the complete language and flag vocabularies still open. |
-| Terrain and environment | Major missing route subsystem | Next; document tile metadata, elevation, patches, terrain textures, water, weather, and `.env` files. |
-| Route configuration and authoring support | Missing supporting formats | Planned; document `ttype.dat`, `speedpost.dat`, `carspawn.dat`, `.ref`, marker, hazard, and pickup configuration. |
+| [Terrain files](MSTS-Terrain-Files) and [environment files](MSTS-Environment-Files) | Route terrain and visual environment | Partial; first editions cover tile bundles, metadata, samples, patches, textures, water, sky, weather, wind, and selection relationships. Auxiliary buffers, flags, shader semantics, and several units remain open. |
+| Route configuration and authoring support | Missing supporting formats | Next; document `ttype.dat`, `speedpost.dat`, `carspawn.dat`, `.ref`, marker, hazard, and pickup configuration. |
 | Ancillary and producer-specific formats | Preservation completeness | Planned; catalog editor outputs, backups, package metadata, overlays, and extensions. |
 
 Corpus observations and controlled experiments support individual claims when useful, but they are not a separate prerequisite for progressing this roadmap. Publish known structure, variants, conflicts, and unknowns with evidence labels rather than waiting for runtime confirmation.
