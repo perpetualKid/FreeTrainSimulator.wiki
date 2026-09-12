@@ -33,10 +33,7 @@ This page is the source of truth for wiki coverage. Use it to track which topics
 | MSTS knowledge | Shape files (`.s`, `.sd`) | Partial | [Shape Files](MSTS-Shape-Files) | Shape geometry, LOD structure, optional descriptors, asset lookup, and preservation boundaries are documented; complete geometry, animation, texture-flag, and collision semantics remain incomplete. |
 | MSTS knowledge | Texture files (`.ace`) | Partial | [Texture Files](MSTS-Texture-Files) | ACE container structure, surface formats, channels, mipmaps, compression, texture references, and preservation boundaries are documented; complete header, seasonal lookup, and original encoder semantics remain incomplete. |
 | MSTS knowledge | Sound assets (`.sms`, `.wav`, `.ws`) | Partial | [Sound Assets](MSTS-Sound-Files) | Sound-management structure, WAV payloads, world-sound records, references, and preservation boundaries are documented; original trigger, codec, loop, and world-sound semantics remain incomplete. |
-| MSTS knowledge | Signals and signal scripts | Partial | [Signals and Signal Scripting](MSTS-Signals-and-Scripting) | `sigcfg.dat`, script structure, lights, aspects, shapes, subobjects, world/TDB relationships, and preservation boundaries are documented; the complete script API, flags, lookup precedence, and original semantics remain incomplete. |
-| MSTS knowledge | Terrain files (`.t`, `.raw`) | Partial | [Terrain Files](MSTS-Terrain-Files) | Tile bundles, encoded basenames, structured-binary metadata, sample grids, shaders, patches, water heights, elevation and flag buffers, observed variants, and preservation rules are documented; auxiliary buffers, patch fields, and most flags remain unresolved. |
-| MSTS knowledge | Environment files (`.env`) | Partial | [Environment Files](MSTS-Environment-Files) | Route/activity selection, sky, satellites, lighting, water, fog, precipitation, wind, animated shaders, texture lookup, and original-route variants are documented; complete units, shader semantics, wind variants, and patch-map format remain unresolved. |
-| MSTS knowledge | Experimental validation | Partial | [Validation Experiments](MSTS-Validation-Experiments) | Reproducible protocols and matrices are documented; the SCE corpus has an initial static characterization, while graph/cross-reference checks and controlled MSTS/Route Editor results remain open. |
+| MSTS knowledge | Experimental validation | Partial | [Validation Experiments](MSTS-Validation-Experiments) | Reproducible protocols and matrices for static corpus checks and MSTS/Route Editor tests are documented; controlled execution results are not yet recorded. |
 | MSTS knowledge | World files (`.w`) | Partial | [World Files](MSTS-World-Files) | Tile/object identity, shape-backed scenery, forests, transfer regions, track-bearing records, and major interactive schemas documented; uncertain fields, original behavior, and `.ws` coverage remain. |
 | Tooling | Toolbox | Partial | [[Toolbox]] | Page exists, but needs usage and workflow coverage. |
 | Localization | Translations | Partial | [[Translations]] | Page exists, but needs contributor workflow and conventions. |
@@ -46,14 +43,12 @@ This page is the source of truth for wiki coverage. Use it to track which topics
 
 ## Next documentation priorities
 
-1. Add route-configuration and authoring-support documentation for `ttype.dat`, `speedpost.dat`, `carspawn.dat`, `.ref`, marker, hazard, and pickup files.
-2. Deepen [terrain files](MSTS-Terrain-Files) and [environment files](MSTS-Environment-Files) with auxiliary-buffer formats, complete patch fields and flags, shader semantics, wind variants, units, and the water patch-map format.
-3. Deepen [signals and signal scripting](MSTS-Signals-and-Scripting) with the complete script API, flags, lookup precedence, primary-era source map, and producer variants.
-4. Complete route-definition `.trk` coverage from primary-era documentation and observed route variants, including field presence, units, ordering, and `RouteStart`.
-5. Deepen activity, service, traffic, path, and consist pages with complete record inventories, event/timetable structures, units, defaults, and producer variants.
-6. Deepen rolling-stock and cab-view coverage into a parameter reference organized by common records, propulsion type, brakes, couplers, lights, freight, sound, and controls.
-7. Complete remaining shape, texture, sound, world-object, and asset-lookup schemas, preserving unresolved fields and implementation boundaries.
-8. Catalog ancillary, editor-generated, backup, package, and producer-specific formats needed for preservation and lossless handling.
-9. Expand [[Toolbox]] and [[Translations]] into canonical contributor workflow pages, then add dedicated GameSave, Multiplayer Server, and Dispatcher View articles.
-
-Use corpus inspection or controlled runtime experiments only where they materially strengthen a documented claim. They are supporting evidence, not gates for documenting known structures, observed variants, conflicts, and open questions.
+1. Execute the [validation experiments](MSTS-Validation-Experiments) for `tsection.dat` collection bounds, duplicate IDs, and dynamic-track conversion against original content and the MSTS Route Editor.
+2. Confirm world-file scenery, forest, transfer, and existing rail/road `TrItemId` semantics against original content or controlled MSTS/Route Editor experiments.
+3. Confirm level-crossing timing, flags, count semantics, and `CrashProbability` numeric type against original content or controlled MSTS/Route Editor experiments.
+4. Test malformed and producer-specific crossover pairs, shape mismatches, and `XoverPts` placement tolerances against original content or controlled MSTS Route Editor experiments.
+5. Confirm pickup capacity units, pickup flags, and sound-region tuple semantics against primary notes, original content, or controlled MSTS experiments.
+6. Confirm car-spawner frequency/speed units, defaults, `carspawn.dat` optional records, and endpoint repair behavior against primary notes, original content, or controlled MSTS experiments.
+7. Expand [[Toolbox]] and [[Translations]] into their canonical workflow pages.
+8. Complete route-definition `.trk` coverage, including original-content field presence, units, and `RouteStart` behavior.
+9. Add dedicated articles for GameSave format, Multiplayer Server, and Dispatcher View so news posts stop carrying long-term reference material.

@@ -139,26 +139,19 @@ Use `Result` for the narrow observation, for example: “Route Editor rewrote th
 
 ## Corpus observations
 
-### SCE mixed-content corpus: initial characterization
+### SCE route anchor
 
-| File or collection | Verified observation |
-| --- | --- |
-| `SCE.trk` | 2,828 bytes; Unicode SIMISA structured text; `Tr_RouteFile` root; `RouteID ( SCE )`, `FileName ( SCE )`, and display name `Scottish Capital Express`. |
-| `SCE.tdb` | 2,532,218 bytes; Unicode SIMISA structured text; `TrackDB` root; declares `TrackNodes ( 1101 )` and `TrItemTable ( 2687 )`; a `TrackNode ( 1101 )` record is present. |
-| `SCE.rdb` | 2,264,250 bytes; Unicode SIMISA structured text; `TrackDB` root; declares `TrackNodes ( 2643 )` and `TrItemTable ( 692 )`; a `TrackNode ( 2643 )` record is present. |
-| Route `TSECTION.DAT` | 82,892 bytes; Unicode SIMISA structured text; route dynamic-track grammar beginning with `TrackSections ( 882 )`; contains `SectionCurve` records and `SectionIdx ( 241 )`. No global `TrackShapes` collection was found. |
-| World layer | 114 `.w` files and 26 `.ws` files. |
-| Operations | 100 `.pat`, one active `.act`, nine `.srv`, and one `.trf` file. One `.was_act` backup-like file was excluded from the active `.act` count. |
+User-supplied directory inventory identifies the route-definition companion set:
 
-The companion basenames agree between `SCE.trk`, `SCE.tdb`, and `SCE.rdb`, and the route's `RouteID` and `FileName` agree with that basename. The endpoint node records matching each declared `TrackNodes` value show that those IDs occur; they do not by themselves prove that every intermediate ID occurs exactly once.
+- `SCE.trk`
+- `SCE.tdb`
+- `SCE.rdb`
 
-The value `882` in route `TrackSections` must not be validated as a simple direct-record count. This file uses the MSTS route dynamic-track grammar documented on the track-sections page, where collection-header semantics remain unresolved.
-
-This initial check does **not** yet establish balanced STF structure, hashes, duplicate-free node or item IDs, exact child-record counts, reciprocal pins, section-reference bounds, world/TDB UID consistency, path reachability, asset resolution, or simulator loadability. Terminal-isolated parsing could not access the workspace-mounted corpus during this run, so those checks remain pending rather than inferred from search results.
+Evidence label: `Observed content`. This establishes filename presence only. No claim is made here about SIMISA encoding, record validity, graph consistency, world-file coverage, asset completeness, or MSTS/Route Editor load behavior. The machine-specific source path is intentionally omitted.
 
 ## Current status
 
-No controlled MSTS or Route Editor execution result is recorded on this page yet. The SCE mixed-content corpus has completed the initial static characterization above; deeper structural and cross-reference checks still require a parser that can read the workspace-mounted corpus. The following work remains ready for execution:
+No controlled MSTS or Route Editor execution result is recorded on this page yet. The following work is ready for execution when a legally usable MSTS installation and corpus are available:
 
 - static `tsection.dat` bounds, duplicate IDs, and dynamic-track reference checks;
 - world/TDB UID and selector consistency checks;
@@ -173,9 +166,9 @@ Until those results are captured, the related schema pages should continue to la
 
 ## Sources
 
-- [[MSTS content|MSTS-Content]]: evidence taxonomy and research workflow.
-- [[Kuju structured file format|MSTS-Kuju-Format]]: envelope, encoding, and preservation boundaries.
-- [[Track database (`.tdb`)|MSTS-Track-Database]], [[Track sections (`tsection.dat`)|MSTS-Track-Sections]], and [[World files (`.w` and `.ws`)|MSTS-World-Files]]: route-level schemas and existing validation checklists.
-- [[Path files (`.pat`)|MSTS-Path-Files]], [[Activity files (`.act`)|MSTS-Activity-Files]], [[Service files (`.srv`)|MSTS-Service-Files]], and [[Traffic files (`.trf`)|MSTS-Traffic-Files]]: operations schemas.
-- [[Shape files (`.s` and `.sd`)|MSTS-Shape-Files]], [[Texture files (`.ace`)|MSTS-Texture-Files]], [[Sound assets (`.sms`, `.wav`, and `.ws`)|MSTS-Sound-Files]], and [[Vehicles and cab views|MSTS-Vehicles-Rolling-Stock]]: asset schemas and cross-file references.
-- Stephen Dearne (SDTrains), [*A TDB Primer*, v1.2](https://archive.org/download/ukts-archive-files-22001-23000/UKTS_22427_UKTS_22427_TDBPrimer_V1.2.zip/TDB%20Primer%20v1.2.pdf): community examples and Route Editor repair observations; see the [[source register|MSTS-Research-Sources]].
+- [[MSTS-Content|MSTS content]]: evidence taxonomy and research workflow.
+- [[MSTS-Kuju-Format|Kuju structured file format]]: envelope, encoding, and preservation boundaries.
+- [[MSTS-Track-Database|Track database (`.tdb`)]], [[MSTS-Track-Sections|Track sections (`tsection.dat`)]], and [[MSTS-World-Files|World files (`.w` and `.ws`)]]: route-level schemas and existing validation checklists.
+- [[MSTS-Path-Files|Path files (`.pat`)]], [[MSTS-Activity-Files|Activity files (`.act`)]], [[MSTS-Service-Files|Service files (`.srv`)]], and [[MSTS-Traffic-Files|Traffic files (`.trf`)]]: operations schemas.
+- [[MSTS-Shape-Files|Shape files (`.s` and `.sd`)]], [[MSTS-Texture-Files|Texture files (`.ace`)]], [[MSTS-Sound-Files|Sound assets (`.sms`, `.wav`, and `.ws`)]], and [[MSTS-Vehicles-Rolling-Stock|Vehicles and cab views]]: asset schemas and cross-file references.
+- Stephen Dearne (SDTrains), [*A TDB Primer*, v1.2](https://archive.org/download/ukts-archive-files-22001-23000/UKTS_22427_UKTS_22427_TDBPrimer_V1.2.zip/TDB%20Primer%20v1.2.pdf): community examples and Route Editor repair observations; see the [[MSTS-Research-Sources|source register]].
