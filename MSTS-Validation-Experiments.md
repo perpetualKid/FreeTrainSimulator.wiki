@@ -166,9 +166,9 @@ Until those results are captured, the related schema pages should continue to la
 
 ## Sources
 
-- [[MSTS-Content|MSTS content]]: evidence taxonomy and research workflow.
-- [[MSTS-Kuju-Format|Kuju structured file format]]: envelope, encoding, and preservation boundaries.
-- [[MSTS-Track-Database|Track database (`.tdb`)]], [[MSTS-Track-Sections|Track sections (`tsection.dat`)]], and [[MSTS-World-Files|World files (`.w` and `.ws`)]]: route-level schemas and existing validation checklists.
-- [[MSTS-Path-Files|Path files (`.pat`)]], [[MSTS-Activity-Files|Activity files (`.act`)]], [[MSTS-Service-Files|Service files (`.srv`)]], and [[MSTS-Traffic-Files|Traffic files (`.trf`)]]: operations schemas.
-- [[MSTS-Shape-Files|Shape files (`.s` and `.sd`)]], [[MSTS-Texture-Files|Texture files (`.ace`)]], [[MSTS-Sound-Files|Sound assets (`.sms`, `.wav`, and `.ws`)]], and [[MSTS-Vehicles-Rolling-Stock|Vehicles and cab views]]: asset schemas and cross-file references.
-- Stephen Dearne (SDTrains), [*A TDB Primer*, v1.2](https://archive.org/download/ukts-archive-files-22001-23000/UKTS_22427_UKTS_22427_TDBPrimer_V1.2.zip/TDB%20Primer%20v1.2.pdf): community examples and Route Editor repair observations; see the [[MSTS-Research-Sources|source register]].
+- [[MSTS content|MSTS-Content]]: evidence taxonomy and research workflow.
+- [[Kuju structured file format|MSTS-Kuju-Format]]: envelope, encoding, and preservation boundaries.
+- [[Track database (`.tdb`)|MSTS-Track-Database]], [[track sections (`tsection.dat`)|MSTS-Track-Sections]], and [[world files (`.w` and `.ws`)|MSTS-World-Files]]: route-level schemas and existing validation checklists.
+- [[Path files (`.pat`)|MSTS-Path-Files]], [[activity files (`.act`)|MSTS-Activity-Files]], [[service files (`.srv`)|MSTS-Service-Files]], and [[traffic files (`.trf`)|MSTS-Traffic-Files]]: operations schemas.
+- [[Shape files (`.s` and `.sd`)|MSTS-Shape-Files]], [[texture files (`.ace`)|MSTS-Texture-Files]], [[sound assets (`.sms`, `.wav`, and `.ws`)|MSTS-Sound-Files]], and [[vehicles and cab views|MSTS-Vehicles-Rolling-Stock]]: asset schemas and cross-file references.
+- Stephen Dearne (SDTrains), [*A TDB Primer*, v1.2](https://archive.org/download/ukts-archive-files-22001-23000/UKTS_22427_UKTS_22427_TDBPrimer_V1.2.zip/TDB%20Primer%20v1.2.pdf): community examples and Route Editor repair observations; see the [[source register|MSTS-Research-Sources]].

@@ -28,8 +28,9 @@ $markdownLinkPattern = '(?<!\!)\[[^\]]+\]\((?<target>[^)\s]+)\)'
 
 foreach ($file in $files) {
     $text = Get-Content -LiteralPath $file.FullName -Raw
+    $textForLinks = [regex]::Replace($text, '`[^`\r\n]*`', '')
     $lineNumber = 0
-    foreach ($line in $text -split "`r?`n") {
+    foreach ($line in $textForLinks -split "`r?`n") {
         $lineNumber++
         if ($line -match '^\s*\|.*\[\[[^\]]+\|[^\]]+\]\].*\|') {
             $unsafeTableLinks.Add([pscustomobject]@{
@@ -58,7 +59,7 @@ foreach ($file in $files) {
         }
     }
 
-    foreach ($match in [regex]::Matches($text, $wikiLinkPattern)) {
+    foreach ($match in [regex]::Matches($textForLinks, $wikiLinkPattern)) {
         $parts = $match.Groups['body'].Value -split '\|', 2
         $target = if ($parts.Count -eq 2) { $parts[1] } else { $parts[0] }
         $target = ($target -split '#', 2)[0].Trim()
