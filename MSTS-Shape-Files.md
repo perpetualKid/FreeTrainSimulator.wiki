@@ -64,6 +64,8 @@ Shape (
 
 The arrays are referenced by indices from vertex, primitive, material, and transformation records. A preservation model must retain array order and the original index references; rebuilding arrays by value can change geometry or animation behavior.
 
+See [[MSTS references, collections, and graphs|MSTS-References-Collections-and-Graphs]] for the shared rules governing index domains, declared counts, source order, duplicates, hierarchy links, and unresolved references.
+
 ### Geometry groups
 
 | Group | Working role | Evidence status |

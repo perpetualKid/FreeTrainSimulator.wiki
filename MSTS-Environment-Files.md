@@ -29,7 +29,7 @@ A route commonly contains a structure like:
 
 The `.trk` file's `Environment` block maps named season/weather combinations to `.env` filenames. The examined derived model expects twelve entries: four seasons multiplied by clear, rain, and snow weather. Original-route observations contain shared filenames across multiple keys, so twelve selectors do not require twelve distinct files.
 
-Activity `Season` and `Weather` records select the initial combination. Keep these numeric or named selectors separate from the route mapping and from the selected `.env` contents. An environment filename can also serve Route Editor use, commonly through an `editor.env` file, without being one of the ordinary activity combinations.
+Activity `Season` and `Weather` records select the initial combination. Keep these numeric or named selectors separate from the route mapping and from the selected `.env` contents. An environment filename can also serve Route Editor use, commonly through an `editor.env` file, without being one of the ordinary activity combinations. See [[MSTS units and numeric values|MSTS-Units-and-Numeric-Values]] for the shared treatment of selectors, colours, times, physical quantities, and unresolved scales.
 
 ## Serialization
 

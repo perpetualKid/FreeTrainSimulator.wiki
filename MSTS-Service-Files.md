@@ -2,7 +2,7 @@
 
 An MSTS service file defines a train service: the consist to run, the path it follows, its start time, and timetable data. Service files normally reside in `ROUTES/<route>/SERVICES/` and are referenced by activities or traffic definitions. A service is reusable content; it is not the same thing as an activity and does not contain the complete scenario event set.
 
-This page describes the common structure exposed by Open Rails and FTS. Those parsers share ancestry; TSRE5 activity and service tooling provides independent editor evidence. Original MSTS documentation has not yet established a complete `.srv` grammar or all units.
+This page describes the common structure exposed by Open Rails and FTS. Those parsers share ancestry; TSRE5 activity and service tooling provides independent editor evidence. Original MSTS documentation has not yet established a complete `.srv` grammar or all units. Unresolved time, acceleration, efficiency, and default semantics follow [[MSTS units and numeric values|MSTS-Units-and-Numeric-Values]].
 
 **On this page**
 

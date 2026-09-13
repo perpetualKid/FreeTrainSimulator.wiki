@@ -1,6 +1,6 @@
 # MSTS research continuation checkpoint
 
-Last substantive research session: 23 August 2026.
+Last substantive research session: 13 September 2026.
 
 ## Objective
 
@@ -15,6 +15,8 @@ The MSTS documentation currently consists of:
 - `MSTS-Content.md`: hub, content tree, evidence taxonomy, conventions, and roadmap.
 - `MSTS-Research-Sources.md`: source register, local archive inventory, hashes, provenance, and research backlog.
 - `MSTS-Kuju-Format.md`: SIMISA envelope, structured text, structured binary, parser layering, and contemporary conversion workflow.
+- `MSTS-Coordinates-and-Identity.md`: shared tile/local spatial model, location tuple catalog, identity and index domains, orientation boundaries, normalization, and preservation rules.
+- `MSTS-References-Collections-and-Graphs.md`: typed reference domains, selectors, index bases, sentinels, declared counts versus cardinality, ordering, ownership, reciprocal links, graph concepts, resolution states, and preservation rules.
 - `MSTS-Track-Database.md`: TDB graph, nodes, pins, vector sections, track items, coordinates, cross-file relationships, validation, implementation map, and open questions.
 - `MSTS-Track-Sections.md`: global section/shape grammar, MSTS route dynamic-track grammar, Open Rails route overlays, index compatibility, validation, and open questions.
 - `MSTS-Route-Definition.md`: initial `.trk` route-definition schema, route/database relationships, implementation differences, preservation rules, and open questions.
@@ -39,7 +41,7 @@ Inspect current status before editing and do not revert changes not made for the
 Use three layers:
 
 1. Content layout and relationships.
-2. Shared serialization and encoding, beginning with Kuju/SIMISA/STF.
+2. Shared foundations, including Kuju/SIMISA/STF serialization, coordinates, identity, units, and reusable reference concepts.
 3. File-specific schemas, beginning with `.tdb`.
 
 For schema pages include purpose/location, encodings, root grammar, record inventory, field order/types/units/defaults, index spaces, cross-file references, invariants, variants, implementation differences, open questions, and provenance.
@@ -166,6 +168,9 @@ Exact-title searches did not locate public mirrors of the foundational 2001 Word
 - MSTS route-root `tsection.dat` uses a distinct dynamic-track grammar: inline `SectionCurve` records plus `SectionIdx/TrackPath` compositions.
 - Open Rails route-local section/shape overlays are an extension and must be distinguished from the MSTS route-root dynamic-track file.
 - A route `.trk` file uses a `Tr_RouteFile` root to carry route identity, display metadata, start-position data, environment selections, and route defaults; its `FileName` supplies the base name for related databases in the examined implementations.
+- FTS/Open Rails and TSRE5 independently parse `RouteStart` as `(tile-x tile-z local-x local-z)` with no serialized elevation or orientation value. Their use of that location at startup remains implementation or experimental behavior.
+- The `.trk` `Environment` block maps four seasons and three weather states through 12 named entries. FTS/Open Rails expects 12 key/block pairs, while TSRE5 reads a name-keyed map and writes the fixed set; preservation tooling must retain unknown, duplicate, missing, and reordered entries.
+- TSRE5 corroborates the serialized presence of `Mountains`, rule-set selectors, `SignalSet`, `GantrySet`, `Era`, `TerrainErrorScale`, `TempRestrictedSpeed`, `GravityScale`, `DerailScale`, and historically spelled `TimetableTollerance`, but does not settle their original MSTS semantics. Its current writer appears to emit the electrification value for `Mountains`, so writer output is not authoritative for that field.
 - FTS/Open Rails and TSRE5 independently expose the broad `.trk` structure, but differ in numeric storage, unit conversion, and `Electrified` handling. These differences do not establish original MSTS semantics.
 - `_OpenRails` and other route-definition extensions must be preserved separately from the original MSTS field set.
 - Section and shape IDs are installation/content contracts. Changing their assignments requires coordinated world/TDB updates and may require database rebuilds.

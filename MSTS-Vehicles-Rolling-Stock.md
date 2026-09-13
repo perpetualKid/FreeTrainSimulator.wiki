@@ -31,7 +31,7 @@ Tr_CabViewFile (
 )
 ```
 
-The outlines are illustrative. Detect the actual envelope and encoding from bytes, and preserve unknown records, repeated records, order, and raw numeric values. Engine and wagon files can be distributed in text or structured-binary forms; the extension does not identify the encoding by itself.
+The outlines are illustrative. Detect the actual envelope and encoding from bytes, and preserve unknown records, repeated records, order, and raw numeric values. Engine and wagon files can be distributed in text or structured-binary forms; the extension does not identify the encoding by itself. Use [[MSTS units and numeric values|MSTS-Units-and-Numeric-Values]] to keep source suffixes, field-specific implied units, conversions, and defaults distinct.
 
 ## Vehicle definitions
 

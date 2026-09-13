@@ -51,11 +51,13 @@ The outline is illustrative, not a complete valid file. Text and structured-bina
 | `junction-flag` | Commonly `0` for an intermediate point, `1` for an end/return point, and `2` for a junction point | Repeated implementation interpretation; original semantics remain unverified. |
 | `validity-flag` | Opaque validity or editing state | Values such as `0`, `8`, `9`, `12`, and `13` occur in implementation comments and route content; the meaning is unresolved. |
 
-The tile and local values use the same general coordinate model as world files, but a path point is not itself a placed world object. Do not require a matching world-file UID. The path point instead supplies a location from which the path can be resolved against the route's track database.
+The tile and local values use the [[shared MSTS coordinate model|MSTS-Coordinates-and-Identity]], but a path point is not itself a placed world object. Do not require a matching world-file UID. The path point instead supplies a location from which the path can be resolved against the route's track database.
 
 ## Path nodes
 
 Each `TrPathNode` links a path data point to the path graph and records node flags. The examined implementations use zero-based indices within their respective arrays.
+
+The common rules for collection-local domains, zero-based indices, sentinels, graph links, and unresolved targets are defined in [[MSTS references, collections, and graphs|MSTS-References-Collections-and-Graphs]].
 
 | Serialized value | Working interpretation |
 | --- | --- |

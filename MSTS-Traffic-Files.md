@@ -63,7 +63,7 @@ flowchart LR
     AI -->|vehicle selection through service/consist data| CON[consist.con]
 ```
 
-An activity can select traffic separately from its player service. Do not merge AI entries into the player service model: their timing, UID, path, and timetable data can use different structures and defaults. Detailed service and consist relationships are documented in [[service files (`.srv`)|MSTS-Service-Files]] .
+An activity can select traffic separately from its player service. Do not merge AI entries into the player service model: their timing, UID, path, and timetable data can use different structures and defaults. Detailed service and consist relationships are documented in [[service files (`.srv`)|MSTS-Service-Files]]. Preserve unresolved timing, distance, scale, and default states according to [[MSTS units and numeric values|MSTS-Units-and-Numeric-Values]].
 .
 ## Implementation differences and open questions
 

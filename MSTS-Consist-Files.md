@@ -88,6 +88,8 @@ flowchart LR
 
 Services and activities refer to a consist by name, while the consist resolves each vehicle into the shared `TRAINS/TRAINSET/<folder>/` tree. Case handling, extension inference, alternate vehicle locations, and missing-vehicle behavior must be tested per producer. Preserve the serialized folder and basename independently from the resolved path.
 
+A consist-local vehicle UID, formation position, and vehicle filename are separate identities. See [[MSTS references, collections, and graphs|MSTS-References-Collections-and-Graphs]] for the shared rules on ordered collections, filename lookup, local identity domains, ambiguity, and unresolved targets.
+
 ## Load data
 
 Freight and other loadable vehicles can carry optional load-state or load-animation records in the consist. The examined implementations expose load data associated with vehicle entries, but the exact matching algorithm, whether matching is by UID or vehicle name, and the relationship to `FreightAnimations` in the `.wag` file remain unresolved.

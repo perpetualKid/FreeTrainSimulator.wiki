@@ -74,7 +74,7 @@ The exact meaning and expected type of each value comes from the file schema, no
 - `(` and `)` open and close blocks.
 - Quoted strings preserve whitespace; parser implementations also handle escape sequences such as `\n`, `\t`, `\"`, and `\\`.
 - Token matching in FTS and Open Rails parsers is generally case-insensitive.
-- Numeric values may carry unit suffixes. The accepted suffix and default unit depend on the field being read.
+- Numeric values may carry unit suffixes. The accepted suffix and default unit depend on the field being read; see [[MSTS units and numeric values|MSTS-Units-and-Numeric-Values]] for the shared interpretation and preservation model.
 - A token may be followed by an optional label before its opening parenthesis. This is common in some asset schemas.
 
 ### Preprocessor-like constructs
@@ -100,6 +100,8 @@ TrackNodes ( 3
 ```
 
 Real content can contain stale counts, extra records, unknown tokens, and malformed parentheses. FTS and Open Rails frequently parse known child tokens and skip unknown blocks so that recoverable content remains usable. Editors and validators should report these discrepancies rather than silently normalize them without the user's knowledge.
+
+See [[MSTS references, collections, and graphs|MSTS-References-Collections-and-Graphs]] for the shared distinction between declared values and actual cardinality, along with ordering, duplicate, index, sentinel, and repair rules.
 
 ## Structured binary
 

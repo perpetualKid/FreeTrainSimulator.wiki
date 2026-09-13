@@ -4,7 +4,7 @@ MSTS sound content separates sound-management definitions (`.sms`) from audio pa
 
 Sound-management files commonly occur in `SOUND/`, `ROUTES/<route>/SOUND/`, and vehicle `TRAINSET/<vehicle-folder>/SOUND/` directories. World-sound files are associated with route world content. WAV filenames are normally resolved relative to the sound definition and its owning content roots. Route definitions can select default signal, crossing, and facility SMS files; track types can select track-sound definitions.
 
-The schema below combines FTS/Open Rails parser and runtime evidence with TSRE5 sound-region editor evidence. FTS and Open Rails share parser ancestry and count as one derived lineage. TSRE5 is independent for the sound-region portion, but its sound-management coverage is not equivalent to a complete original MSTS implementation. Trigger numbering, WAV strictness, loop guarantees, and default behavior therefore remain partly unresolved.
+The schema below combines FTS/Open Rails parser and runtime evidence with TSRE5 sound-region editor evidence. FTS and Open Rails share parser ancestry and count as one derived lineage. TSRE5 is independent for the sound-region portion, but its sound-management coverage is not equivalent to a complete original MSTS implementation. Trigger numbering, WAV strictness, loop guarantees, and default behavior therefore remain partly unresolved. Numeric trigger, timing, distance, volume, and default states follow [[MSTS units and numeric values|MSTS-Units-and-Numeric-Values]].
 
 **On this page**
 

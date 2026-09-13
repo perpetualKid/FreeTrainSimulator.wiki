@@ -4,7 +4,7 @@ An MSTS track database describes the connected rail network of a route and the o
 
 The file normally resides in the route root. Its base name is supplied by the route's `.trk` definition and is conventionally the same as the route key. A road database (`.rdb`) is a separate file using the same `TrackDB` graph and table structure; road-backed level crossings and car spawners are covered where their cross-file ownership matters.
 
-Stephen Dearne's community-researched [*A TDB Primer*, v1.2](https://archive.org/download/ukts-archive-files-22001-23000/UKTS_22427_UKTS_22427_TDBPrimer_V1.2.zip/TDB%20Primer%20v1.2.pdf#page=2) states that the TDB syntax rules were not published in the MSTS documentation. The primer therefore supplies worked observations of Route Editor output, not an official schema. The descriptions below combine those observations with content samples and implementation evidence.
+Stephen Dearne's community-researched [*A TDB Primer*, v1.2](https://archive.org/download/ukts-archive-files-22001-23000/UKTS_22427_UKTS_22427_TDBPrimer_V1.2.zip/TDB%20Primer%20v1.2.pdf#page=2) states that the TDB syntax rules were not published in the MSTS documentation. The primer therefore supplies worked observations of Route Editor output, not an official schema. The descriptions below combine those observations with content samples and implementation evidence. Numeric fields follow the shared raw-value, unit, conversion, and uncertainty model in [[MSTS units and numeric values|MSTS-Units-and-Numeric-Values]].
 
 **On this page**
 
@@ -36,6 +36,8 @@ This is an outline, not a complete valid route database. Record contents and ord
 ## Index spaces
 
 Several index spaces coexist and must not be confused:
+
+The shared terminology for typed reference domains, selector-qualified links, sentinels, ownership, reciprocal pairs, and resolution states is defined in [[MSTS references, collections, and graphs|MSTS-References-Collections-and-Graphs]].
 
 | Index | Base | Refers to |
 | --- | ---: | --- |
@@ -470,6 +472,8 @@ MSTS divides the world into integer-addressed tiles. Positions combine:
 - orientation values where required.
 
 The same physical entity may have related coordinates in the `.tdb` and a world file. Do not assume duplicate coordinate fields are interchangeable: some identify the world object, while others place the network node or track item.
+
+The common terminology and contrasting tuple orders for `TrItemRData`, `TrItemPData`, `TrackPDP`, `JNodePosn`, `RouteStart`, and world `Position` are cataloged in [[MSTS coordinates and identity|MSTS-Coordinates-and-Identity]].
 
 ## Cross-file relationships
 

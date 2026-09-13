@@ -13,7 +13,7 @@ This section preserves technical knowledge about Microsoft Train Simulator (MSTS
 The documentation is organized in three layers:
 
 1. **Content layout and relationships** describe where files are found and how routes, rolling stock, activities, and shared assets refer to one another.
-2. **Common serialization formats** describe syntax and encoding shared by multiple file types, starting with the [[Kuju structured file format|MSTS-Kuju-Format]].
+2. **Shared foundations** describe serialization, coordinates, identity, references, collections, graphs, units, and other concepts reused by multiple schemas, starting with the [[Kuju structured file format|MSTS-Kuju-Format]], [[MSTS coordinates and identity|MSTS-Coordinates-and-Identity]], [[MSTS references, collections, and graphs|MSTS-References-Collections-and-Graphs]], and [[MSTS units and numeric values|MSTS-Units-and-Numeric-Values]].
 3. **File schemas** describe the purpose, records, references, and observed variants of a particular file type, starting with the [[track database (`.tdb`)|MSTS-Track-Database]].
 
 This distinction matters because a filename extension does not identify an encoding by itself. Many MSTS content types use the same token-and-block structure, while each file type defines its own vocabulary and relationships.
@@ -124,6 +124,9 @@ This process is intentionally evidence-first. Reverse-engineered knowledge is we
 | Topic | Priority | State |
 | --- | --- | --- |
 | [Kuju structured file format](MSTS-Kuju-Format) | Shared serialization foundation | Partial; text/binary structure is documented, with envelope details still open. |
+| [Coordinates and identity](MSTS-Coordinates-and-Identity) | Shared spatial and reference foundation | Initial canonical terminology, tuple catalog, identity domains, normalization, and preservation rules documented; boundary behavior and matching tolerances remain open. |
+| [References, collections, and graphs](MSTS-References-Collections-and-Graphs) | Shared relationship foundation | Initial canonical terminology for reference domains, selectors, index bases, sentinels, count metadata, ordering, ownership, graph links, resolution states, and preservation rules. |
+| [Units and numeric values](MSTS-Units-and-Numeric-Values) | Shared numeric foundation | Initial canonical terminology for lexical forms, quantities, explicit and implied units, conversion provenance, precision, numeric states, validation, and lossless preservation. |
 | [Track database (`.tdb`/`.rdb`)](MSTS-Track-Database), [`tsection.dat`](MSTS-Track-Sections), and [world files](MSTS-World-Files) | Route-network foundation | Partial; broad schemas and relationships are documented, with field-level unknowns retained. |
 | [Route definition (`.trk`)](MSTS-Route-Definition) and [path files (`.pat`)](MSTS-Path-Files) | Route entry and network consumers | Partial; deepen original-content records, flags, units, and variants. |
 | [Activities](MSTS-Activity-Files), [services](MSTS-Service-Files), [traffic](MSTS-Traffic-Files), and [consists](MSTS-Consist-Files) | Operations | Partial; deepen event, timetable, reference, and metadata grammars. |

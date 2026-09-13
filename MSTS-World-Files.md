@@ -21,9 +21,11 @@ ROUTES/<route>/WORLD/w<signed-X><signed-Z>.w
 
 Each coordinate is a sign followed by six decimal digits. For example, `w-011283+014482.w` identifies tile X = -11283 and tile Z = 14482. The basename without `.w` is therefore 15 characters and the complete filename is 17 characters.
 
-An ordinary MSTS world tile is 2048 metres square. `Position` coordinates are local to the tile and are measured from its centre. A normalized local X or Z coordinate is consequently in the half-open range from -1024 m to 1024 m, subject to boundary conventions and floating-point tolerance. The same absolute point can be represented relative to an adjacent tile, so validators should normalize before comparing positions.
+An ordinary MSTS world tile is 2048 metres square. `Position` coordinates are local to the tile and are measured from its centre. A normalized local X or Z coordinate is consequently in the half-open range from -1024 m to 1024 m, subject to boundary conventions and floating-point tolerance. The same absolute point can be represented relative to an adjacent tile, so validators should normalize before comparing positions. Preserve the source token separately from such comparisons as described in [[MSTS units and numeric values|MSTS-Units-and-Numeric-Values]].
 
 Do not confuse world filenames with the encoded terrain-tile basenames used for `.t` and related files. They address the same route grid through different naming schemes.
+
+See [[MSTS coordinates and identity|MSTS-Coordinates-and-Identity]] for the shared tile/local terminology, location-record catalog, identity domains, and preservation rules used across route, path, world, terrain, and track-database files.
 
 ## Serialization
 
@@ -82,6 +84,8 @@ Most world object blocks can contain these common records:
 `UiD` is not globally unique. The durable identity of a world object is at least `(tile X, tile Z, UiD)`. Other files that store only a world filename and UID rely on that pair.
 
 This scalar world-object `UiD` must not be confused with a TDB node's compound `UiD (...)` record. The TDB record includes the world tile and world-object ID, an unresolved integer, a second tile/local position, and direction values. Its world-object component is what resolves to `UiD` in the target `.w` file.
+
+World `TrItemId` records add another identity form: a database selector plus an item ID in that selected database. See [[MSTS references, collections, and graphs|MSTS-References-Collections-and-Graphs]] for the shared reference-domain, selector, ownership, cardinality, and resolution terminology.
 
 ### Coordinate conversion
 

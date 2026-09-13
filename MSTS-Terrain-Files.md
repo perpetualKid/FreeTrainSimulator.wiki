@@ -25,13 +25,15 @@ A terrain bundle can contain:
 | `<tile>_e.raw` | Buffer named by `terrain_sample_ebuffer` | Common in shipped-route observations; semantics unresolved. |
 | `<tile>_n.raw` | Buffer named by `terrain_sample_nbuffer` | Common in shipped-route observations; semantics unresolved. |
 
-The `.t` descriptor is the authority for sample count, spacing, elevation conversion, and named companion buffers. Do not infer a raw file's dimensions or meaning from its suffix alone.
+The `.t` descriptor is the authority for sample count, spacing, elevation conversion, and named companion buffers. Do not infer a raw file's dimensions or meaning from its suffix alone. Keep raw samples, descriptor scales, and derived elevations separate according to [[MSTS units and numeric values|MSTS-Units-and-Numeric-Values]].
 
 ## Encoded tile names
 
 Terrain basenames are compact spatial keys such as `-11cc0604`; they are not signed decimal coordinates like `w-011283+014482.w`. The examined implementations generate the key by recursively subdividing an initial route-grid square into quadrants and emitting two bits per level. The leading character and number of hexadecimal digits indicate the zoom level.
 
 Ordinary high-resolution terrain commonly uses a leading hyphen followed by eight hexadecimal digits. Other zoom levels can use different lengths or a leading underscore. A preservation tool should retain the original basename and separately store any decoded `(tile X, tile Z, zoom)` values. It should not rename a bundle merely because it can generate an equivalent key.
+
+Terrain basenames and world filenames address the same route grid through different encodings. See [[MSTS coordinates and identity|MSTS-Coordinates-and-Identity]] for the shared tile terminology and the distinction between filename-derived and explicitly serialized locations.
 
 ## Serialization
 

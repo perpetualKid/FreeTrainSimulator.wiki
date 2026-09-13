@@ -6,7 +6,7 @@ The `.trk` schema is reconstructed from observed content and implementations. FT
 
 **On this page**
 
-- **Structure:** [Serialization](#serialization) · [Root fields](#root-fields)
+- **Structure:** [Serialization](#serialization) · [Root fields](#root-fields) · [Nested records](#nested-records)
 - **Relationships:** [Cross-file references](#cross-file-references) · [Implementation differences](#implementation-differences)
 - **Preservation:** [Validation](#validation-checklist) · [Open questions](#open-questions) · [Sources](#sources)
 
@@ -34,7 +34,7 @@ The outline is illustrative, not a complete valid file. Text and structured-bina
 
 ## Root fields
 
-The following records occur in the `Tr_RouteFile` root. Field names and defaults below describe implementation evidence; they do not establish that every field is required by original MSTS.
+The following records occur in the `Tr_RouteFile` root. Field names and defaults below describe implementation evidence; they do not establish that every field is required by original MSTS. Apply the raw-value, implied-unit, and default-state distinctions from [[MSTS units and numeric values|MSTS-Units-and-Numeric-Values]].
 
 | Record | Serialized value or child structure | Working interpretation and evidence status |
 | --- | --- | --- |
@@ -42,11 +42,11 @@ The following records occur in the `Tr_RouteFile` root. Field names and defaults
 | `Name` | string | Display name. Supported by both implementation lineages. |
 | `FileName` | string | Base name for related route databases. It conventionally agrees with the route key, but the exact MSTS resolution rules need experiments. |
 | `Description` | string | Route description. Preserve line breaks and the original string representation. |
-| `RouteStart` | four numeric values | Starting tile and local horizontal coordinates in the route coordinate system. The exact ordering and treatment of vertical or orientation data require original-content confirmation. |
-| `Environment` | named environment entries | Seasonal/weather environment file selections. Implementations read a fixed set of environment names and values; preserve unknown names and entries. |
+| `RouteStart` | `tile-x tile-z local-x local-z` | Starting horizontal world location. FTS/Open Rails and TSRE5 independently read this order. The record contains no elevation or orientation value in either implementation. Original MSTS start-placement behavior still requires experimental confirmation. |
+| `Environment` | named environment entries | Seasonal/weather environment file selections. Both lineages expose the 12 season/weather combinations listed below. Preserve unknown names, duplicate entries, and original order. |
 | `MaxLineVoltage` | numeric value | Electrical line voltage. FTS/Open Rails and TSRE5 read it with different numeric types; unit and zero/default behavior remain implementation-derived. |
 | `TrackGauge` | numeric value | Track gauge, normally interpreted as metres by implementations. Preserve the raw value and precision. |
-| `MilepostUnitsMiles` / `MilepostUnitsKilometers` | selector token | Selects the displayed milepost unit in observed implementations. Absence and conflicting selectors need producer-specific testing. |
+| `MilepostUnitsMiles` / `MilepostUnitsKilometers` | empty selector block | Selects the displayed milepost unit in the examined implementations. TSRE5 resets to miles before reading and switches to kilometres when that token occurs; this parser behavior does not establish the original default or conflict precedence. |
 | `Electrified` | numeric or flag value | Indicates electrification in route editors/runtimes. TSRE5 accepts hexadecimal flags while FTS/Open Rails expose boolean-like behavior; bit meanings are unresolved. |
 | `OverheadWireHeight` | numeric value | Overhead-wire height, interpreted as a distance by implementations. Defaults differ and should not be normalized without producer context. |
 | `SpeedLimit` | numeric value | Route default speed value. Implementations interpret it as a speed, but accepted units, scale, and default vary. |
@@ -58,7 +58,58 @@ The following records occur in the `Tr_RouteFile` root. Field names and defaults
 | `Graphic` | string | Route-selection graphic reference, normally an ACE texture path. |
 | `LoadingScreen` | string | Loading-screen graphic reference, normally an ACE texture path. |
 
-Additional records occur in route files and implementation extensions. Examples include `Mountains`, `PassengerRuleSet`, `FreightRuleSet`, `SignalSet`, `GantrySet`, `TerrainErrorScale`, `TimetableTolerance`, and `ForestClearDistance`. Their presence in a parser or route corpus is not enough to establish original MSTS semantics; retain them as typed or raw extension records until their producers and units are identified.
+TSRE5 also reads and writes the following root records. Their names and serialized shapes are independently established, but their original MSTS meanings, units, defaults, and requiredness are not fully corroborated:
+
+| Record | Serialized shape in TSRE5 | Evidence boundary |
+| --- | --- | --- |
+| `Mountains` | hexadecimal value | Separate field in the reader. The current TSRE5 writer appears to emit the `Electrified` value here, so its written value must not be used as semantic evidence. |
+| `PassengerRuleSet` | numeric value | Stored as an integer-like selector. The selected external resource and valid range remain unresolved. |
+| `FreightRuleSet` | numeric value | Stored as an integer-like selector. The selected external resource and valid range remain unresolved. |
+| `SignalSet` | numeric value | Stored as an integer-like selector; relationship to route signal configuration remains unresolved. |
+| `GantrySet` | numeric value | Stored as an integer-like selector; relationship to `gantry.dat` remains unresolved. |
+| `Era` | numeric value | Route-era selector or category by name; exact values and consumers remain unresolved. |
+| `TerrainErrorScale` | numeric value | Terrain-related scale retained by TSRE5; exact runtime effect and unit remain unresolved. |
+| `TempRestrictedSpeed` | numeric value | FTS/Open Rails parses this with its speed-unit conversion, while TSRE5 stores a raw floating-point value. This supports a speed interpretation, not the serialized unit or default. |
+| `GravityScale` | numeric value | Retained and conditionally written by TSRE5. Original MSTS behavior is unresolved. |
+| `DerailScale` | numeric value | Retained and conditionally written by TSRE5. Original MSTS behavior is unresolved. |
+| `TimetableTollerance` | numeric value | TSRE5 preserves this historical spelling. Token tables in the FTS/Open Rails lineage use `TimetableTolerance`; producer spelling and compatibility need observed-content confirmation. |
+
+Do not silently "correct" token spelling or synthesize omitted records from implementation defaults.
+
+## Nested records
+
+### Route start
+
+Both implementation lineages parse four values in this order:
+
+```text
+RouteStart ( tile-x tile-z local-x local-z )
+```
+
+The first two values are tile indices and the last two are local horizontal coordinates. FTS/Open Rails constructs a world location with elevation fixed internally to zero; that zero is not a fifth serialized value. Preserve the four raw numeric tokens even when also storing a normalized world position.
+
+### Environment mapping
+
+The examined readers map four seasons and three weather states to 12 environment filenames:
+
+```text
+Environment (
+    SpringClear ( environment-file )
+    SpringRain ( environment-file )
+    SpringSnow ( environment-file )
+    SummerClear ( environment-file )
+    SummerRain ( environment-file )
+    SummerSnow ( environment-file )
+    AutumnClear ( environment-file )
+    AutumnRain ( environment-file )
+    AutumnSnow ( environment-file )
+    WinterClear ( environment-file )
+    WinterRain ( environment-file )
+    WinterSnow ( environment-file )
+)
+```
+
+FTS/Open Rails reads 12 key/block pairs, while TSRE5 reads arbitrary child names into a map but writes this fixed set. A preservation reader should therefore retain source order, duplicate keys, unknown keys, and missing entries instead of replacing the block with one implementation's completed map.
 
 ## Cross-file references
 
@@ -75,7 +126,7 @@ flowchart LR
 
 The exact filename lookup rules, including case handling, alternate base names, and missing-file behavior, remain to be tested against MSTS and Route Editor. A preservation tool should retain the serialized `FileName` independently from any derived path it resolves to.
 
-`RouteStart` uses the same tile-oriented coordinate model documented for world objects, but its four-value ordering and start-placement behavior should not be inferred solely from a runtime coordinate transform. Keep raw values and any converted editor coordinates separately.
+`RouteStart` uses the [[shared MSTS tile/local coordinate model|MSTS-Coordinates-and-Identity]], but its four-value ordering and start-placement behavior should not be inferred solely from a runtime coordinate transform. Keep raw values and any converted editor coordinates separately.
 
 ## Implementation differences
 
@@ -83,8 +134,11 @@ FTS and Open Rails parse the same `Tr_RouteFile` family and therefore represent 
 
 - TSRE5 reads `Electrified` as hexadecimal flags, while FTS/Open Rails expose a boolean-like value. No consulted source establishes the original bit assignments.
 - Numeric fields use different storage types and unit wrappers. A parser's conversion to metres, metres per second, volts, or an editor default describes that implementation, not necessarily MSTS serialization.
-- Environment entries are handled as a fixed set in TSRE5 and as token-processed values in FTS/Open Rails. Unknown or additional entries should not be discarded.
+- Environment entries are handled as a fixed 12-entry sequence in FTS/Open Rails and as a name-keyed map in TSRE5. Unknown, duplicate, additional, or missing entries should not be discarded or synthesized during preservation.
+- FTS currently requires `RouteID`, `Name`, `Description`, and `RouteStart` after parsing. That is a current derived-implementation contract, not proof that every original MSTS producer requires exactly those four records.
+- TSRE5 supplies editor defaults and writes a normalized field order. Those defaults and ordering describe TSRE5 output, not necessarily absent-field behavior or ordering requirements in MSTS.
 - `_OpenRails` blocks and route-specific extensions are Open Rails behavior. They must be preserved as extensions and must not be presented as original MSTS route-definition records.
+- `ORTS...` root records and `Tsre...` records are producer extensions even when another implementation tolerates them. Keep them distinct from the legacy-looking record inventory.
 
 ## Validation checklist
 
@@ -100,7 +154,7 @@ FTS and Open Rails parse the same `Tr_RouteFile` family and therefore represent 
 ## Open questions
 
 - Identify an original MSTS `.trk` corpus and confirm required, optional, repeated, and ordering-sensitive records.
-- Establish the exact four-value `RouteStart` grammar and its relationship to world tile coordinates and player placement.
+- Confirm how original MSTS and Route Editor use the established four-value `RouteStart` location for initial camera or player placement.
 - Determine whether `Electrified` is a Boolean or a bit field in original MSTS and document each supported bit.
 - Confirm units, defaults, and accepted ranges for `MaxLineVoltage`, `TrackGauge`, `OverheadWireHeight`, and `SpeedLimit`.
 - Identify the valid external resources and ranges for the rule-set, signal-set, and gantry-set fields.

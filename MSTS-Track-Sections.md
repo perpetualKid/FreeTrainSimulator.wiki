@@ -17,7 +17,7 @@ Open Rails adds a third use: an `OpenRails/tsection.dat` file can include the gl
 
 ## Serialization and file roles
 
-Both files use the [[Kuju structured file format|MSTS-Kuju-Format]]. FTS expects the route-root dynamic-track file to have the text signature `SIMISA@@@@@@@@@@JINX0T0t______`. Global files are normally structured text as well; community-maintained editions also make extensive use of `_INFO` and `_Skip` blocks for build and authorship notes.
+Both files use the [[Kuju structured file format|MSTS-Kuju-Format]]. FTS expects the route-root dynamic-track file to have the text signature `SIMISA@@@@@@@@@@JINX0T0t______`. Global files are normally structured text as well; community-maintained editions also make extensive use of `_INFO` and `_Skip` blocks for build and authorship notes. See [[MSTS units and numeric values|MSTS-Units-and-Numeric-Values]] for the shared distinction between source values, field-specific angle units, and normalized geometry.
 
 A simplified global outline is:
 
@@ -113,6 +113,8 @@ The leading integer in each route collection should be preserved rather than nor
 ## Index resolution and compatibility
 
 Three distinct references meet in `tsection.dat`:
+
+These section and shape values are explicit external keys rather than positions inferred from record order. See [[MSTS references, collections, and graphs|MSTS-References-Collections-and-Graphs]] for the shared distinction among indices, IDs, bounds, actual cardinality, and reference domains.
 
 ```mermaid
 flowchart LR

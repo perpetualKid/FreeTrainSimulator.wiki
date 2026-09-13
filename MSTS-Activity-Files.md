@@ -24,7 +24,7 @@ Tr_Activity (
 )
 ```
 
-The exact signature, text encoding, and binary representation must be detected from the file rather than inferred from the `.act` extension. The root is conventionally one `Tr_Activity` block. Preserve unknown records, repeated records, field order, absent versus explicit values, and raw numeric tokens.
+The exact signature, text encoding, and binary representation must be detected from the file rather than inferred from the `.act` extension. The root is conventionally one `Tr_Activity` block. Preserve unknown records, repeated records, field order, absent versus explicit values, and raw numeric tokens. See [[MSTS units and numeric values|MSTS-Units-and-Numeric-Values]] for the shared treatment of times, speeds, scales, and default states.
 
 ## Activity header
 
@@ -83,6 +83,8 @@ flowchart LR
 ```
 
 A player activity normally selects one player service. That service connects a consist with a path and timetable. AI traffic can select a traffic definition containing multiple AI service entries, each with its own timing and path/service data. The exact filename lookup and whether a particular producer embeds or externalizes a definition must be validated against the activity itself; preserve both the serialized reference and any embedded block.
+
+These links cross several file-local identity domains. Apply the common resolution states and filename-reference preservation rules in [[MSTS references, collections, and graphs|MSTS-References-Collections-and-Graphs]] rather than reducing them to resolved paths alone.
 
 Detailed `.srv` and `.trf` schemas belong on separate pages because those files can be reused by more than one activity and are not merely nested activity records. See [[service files (`.srv`)|MSTS-Service-Files]] and [[traffic files (`.trf`)|MSTS-Traffic-Files]] when those pages are available.
 
