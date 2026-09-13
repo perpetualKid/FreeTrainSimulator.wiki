@@ -30,6 +30,9 @@ The MSTS documentation currently consists of:
 - `MSTS-Shape-Files.md`: initial `.s`/`.sd` asset schema, indexed geometry and LOD structure, descriptor metadata, shape-consuming references, preservation boundaries, and open questions.
 - `MSTS-Texture-Files.md`: initial `.ace` texture schema, container/header structure, channels, alpha, mipmaps, DXT surfaces, texture consumers, preservation boundaries, and open questions.
 - `MSTS-Sound-Files.md`: initial `.sms`/`.wav`/`.ws` sound schema, streams and triggers, playback commands, RIFF/WAV payloads, world-sound placement, cross-file references, preservation boundaries, and open questions.
+- `MSTS-Track-Types.md`: count-led `ttype.dat` catalog, ordered label/inside-SMS/outside-SMS tuples, numeric sound-region selection, Open Rails selectors, validation, and preservation rules.
+- `MSTS-Speedpost-Configuration.md`: `speedpost.dat` set catalog, shape-face tuples, text records, temporary-restriction shapes, world/TDB copy boundaries, validation, and preservation rules.
+- `MSTS-Car-Spawner-Configuration.md`: base and Open Rails `carspawn.dat` grammars, shape/length tuples, `IgnoreXRotation`, named lists, world/RDB boundaries, validation, and preservation rules.
 - `MSTS-Validation-Experiments.md`: reproducible static and controlled-runtime validation protocol, route/world and track-item experiment matrices, result template, and current absence of claimed MSTS execution results.
 - `MSTS-World-Files.md`: tile filenames, object identity and placement, static and dynamic track objects, TDB consistency, Open Rails overlays, validation, and open questions.
 - `_Sidebar.md`: MSTS domain-knowledge navigation.
@@ -136,6 +139,10 @@ No stable public copy was found. Publisher provenance remains unverified, so cit
 - `Laying Track and Terrain.doc`: `9AFF19AD615D0A34A447D8ADB0A5C0C726047BC4E9662A22C5FEB018FE347ADA`.
 - `Eng_and_wag_file_reference_guidev2.doc`: `A5A575A0CD213CF0F2C5CB50E8F0AA7C032858120AAA5E5D809336F6ECA4FB2B`.
 - `How to write shape data files.doc`: `417EE5ED7D5D21A9E9E152552D7266D8D6284ED17E4D85A2EA1A9F831B61566D`.
+- `How to Make a Car Spawner .doc`: 23,040 bytes, `F25B46A061BFD23B260D330BB7F3136F0B3E740F12496D18DA1BE031BB43DDF9`.
+- `How to write a speedpost_dat file.doc`: 26,624 bytes, `4F0BA0D9A532CBAECCE75EEB6F117E1F42EE261ADDF2E8212384A1857906A880`.
+
+The two route-support notes were identified and hashed, but their text was not successfully extracted in the latest batch. No technical claim currently depends on their unread content.
 
 See the source register for their extracted scope and preservation status.
 
@@ -222,6 +229,12 @@ Exact-title searches did not locate public mirrors of the foundational 2001 Word
 - FTS/Open Rails and TSRE5 interpret `LevelCrData` bit 0 as invisible and bits 1 plus 2 together as a silent convention. Individual meanings of bits 1 and 2 and all remaining bits are unresolved.
 - The implementations name `LevelCrTiming` values initial warning, serious warning, and animation time. Their exact units and state-machine semantics remain unverified.
 - FTS/Open Rails parse `CrashProbability` as an integer while TSRE5 stores and writes a float. Preserve the original numeric token until original-content or experimental evidence resolves the accepted type and scale.
+- Route `ttype.dat` is a count-led ordered catalog of `TrackType ( label inside-sms outside-sms )` tuples in the examined FTS/Open Rails parser. TSRE5 independently corroborates the tuple and assigns zero-based IDs by encounter order; original lookup precedence and mismatch behavior remain unresolved.
+- World `SoundregionTrackType` and TDB `TrItemSRData` select the track-type catalog numerically in the examined implementations. Reordering entries can therefore change existing selector meanings; labels are not established as unique runtime keys.
+- Route `speedpost.dat` uses a `Speedpost_Set_Count` container with repeated `Speedpost_Set` definitions plus temporary-restriction shape references. Each shape family carries a filename, face count, and four values per face; TSRE5 treats the fourth source value as degrees and converts it to radians for copied world state.
+- A selected speedpost definition is copied into the world object's filename, face tuples, digit texture, and text-size triple. Per-location speed, displayed number, packed options, and angle remain in linked TDB `SpeedPostItem` records.
+- Base route `carspawn.dat` is count-led and contains ordered `CarSpawnerItem ( shape-file vehicle-length )` records. The FTS/Open Rails parser warns on count mismatch and omits missing shapes from its runtime list; preservation tooling must retain both mismatched counts and unresolved entries.
+- `OpenRails/carspawn.dat` adds counted `CarSpawnerList` blocks with `ListName`, an item count, optional `IgnoreXRotation`, and repeated items. World `ORTSListName` selects a named list; the named-list file, selector, and list-zero fallback are Open Rails behavior.
 - The private archive scan did not locate a dedicated level-crossing source during this slice. Do not infer primary-era corroboration from the collection overview alone.
 - `CrossoverItem` contains the common location records plus `CrossoverTrItemData ( linked-item-id shape-id )`. Open Rails also accepts common `TrItemPData`; preserve it when present even though the current FTS model omits it.
 - A crossover is represented by two TDB items. Each item is owned by one vector node through `TrItemRef`, and each first `CrossoverTrItemData` value identifies the other zero-based track-item ID. TSRE5 creates and validates the reciprocal backlink and offsets this value by the track-item offset during database merges.

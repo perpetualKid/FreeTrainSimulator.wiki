@@ -63,7 +63,7 @@ The tree is a conceptual map, not a claim that every directory or file is mandat
 | Operations | `.act`, `.pat`, `.srv`, `.trf` | Activities, paths, services, and traffic definitions. |
 | Rolling stock | `.eng`, `.wag`, `.con`, `.cvf` | Vehicle physics and appearance, consists, and cab views. |
 | Assets | `.s`, `.sd`, `.ace`, `.sms`, `.wav` | Shapes, shape descriptors, textures, sound scripts, and audio. |
-| Route configuration | `sigcfg.dat`, `sigscr.dat`, `speedpost.dat`, `ttype.dat` | Signals, scripts, signs, track types, and other route-level definitions. |
+| Route configuration | `sigcfg.dat`, `sigscr.dat`, `speedpost.dat`, `ttype.dat`, `carspawn.dat` | Signals, scripts, signs, track sounds, road-traffic catalogs, and other route-level definitions. |
 
 ## Key relationships
 
@@ -136,7 +136,7 @@ This process is intentionally evidence-first. Reverse-engineered knowledge is we
 | [Shapes](MSTS-Shape-Files), [textures](MSTS-Texture-Files), and [sound](MSTS-Sound-Files) | Assets | Partial; deepen animation, material, ACE, SMS, WAV, and lookup semantics. |
 | [Signals and signal scripts](MSTS-Signals-and-Scripting) | Route signaling subsystem | Partial; configuration, scripts, shapes, world objects, and TDB links are documented, with the complete language and flag vocabularies still open. |
 | [Terrain files](MSTS-Terrain-Files) and [environment files](MSTS-Environment-Files) | Route terrain and visual environment | Partial; first editions cover tile bundles, metadata, samples, patches, textures, water, sky, weather, wind, and selection relationships. Auxiliary buffers, flags, shader semantics, and several units remain open. |
-| Route configuration and authoring support | Missing supporting formats | Next; document `ttype.dat`, `speedpost.dat`, `carspawn.dat`, `.ref`, marker, hazard, and pickup configuration. |
+| [Track types](MSTS-Track-Types), [speedpost configuration](MSTS-Speedpost-Configuration), and [car-spawner configuration](MSTS-Car-Spawner-Configuration) | Route configuration and authoring support | Partial; catalog grammars, consumer relationships, and Open Rails boundaries are documented. Next: `.ref`, marker, hazard, pickup, and other route-support formats. |
 | Ancillary and producer-specific formats | Preservation completeness | Planned; catalog editor outputs, backups, package metadata, overlays, and extensions. |
 
 Corpus observations and controlled experiments support individual claims when useful, but they are not a separate prerequisite for progressing this roadmap. Publish known structure, variants, conflicts, and unknowns with evidence labels rather than waiting for runtime confirmation.

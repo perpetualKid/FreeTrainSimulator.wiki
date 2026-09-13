@@ -332,9 +332,9 @@ For one world speedpost, validate:
 
 ### Relationship to `speedpost.dat`
 
-Route `speedpost.dat` is an authoring catalogue, not the per-location operational state. A `Speedpost_Set` can provide separate shape families for speed-limit, warning, resume, and milepost objects, together with speed and milepost digit textures and text sizes. TSRE5 selects one family when creating an object and copies the chosen shape name, face tuples, texture, and text-size values into the world `Speedpost` record.
+Route [[`speedpost.dat`|MSTS-Speedpost-Configuration]] is an authoring catalogue, not the per-location operational state. A `Speedpost_Set` can provide separate shape families for speed-limit, warning, resume, and milepost objects, together with speed and milepost digit textures and text sizes. TSRE5 selects one family when creating an object and copies the chosen shape name, face tuples, texture, and text-size values into the world `Speedpost` record.
 
-Consequently, the world record remains self-describing for placement and digit rendering even if the catalogue later changes. Tools should not replace the embedded values merely because the current `speedpost.dat` entry differs. A complete `speedpost.dat` schema is separate follow-up work.
+Consequently, the world record remains self-describing for placement and digit rendering even if the catalogue later changes. Tools should not replace the embedded values merely because the current `speedpost.dat` entry differs.
 
 ## Level-crossing objects
 
@@ -529,16 +529,7 @@ FTS/Open Rails and TSRE5 initialize missing `CarFrequency` and `CarAvSpeed` valu
 
 ### Relationship to `carspawn.dat`
 
-The route-root `carspawn.dat` supplies the default traffic list. Its examined grammar is a declared item count followed by repeated vehicle records:
-
-```text
-declared-count (
-    CarSpawnerItem ( shape-file.s vehicle-length )
-    ...
-)
-```
-
-FTS/Open Rails parse the second value with distance units and use it as the vehicle length when placing front and rear positions and spacing cars. TSRE5 also reads the pair as shape name plus numeric value. The source token, numeric form, declared count, record order, and any unrecognized children should be retained. Missing shape files and count mismatches are validation issues, not reasons to renumber or collapse the list.
+The route-root [[`carspawn.dat`|MSTS-Car-Spawner-Configuration]] supplies the default ordered traffic list. Its examined grammar is a leading declared item count followed by repeated `CarSpawnerItem ( shape-file.s vehicle-length )` records. FTS/Open Rails parse the second value with distance units and use it as the vehicle length when placing front and rear positions and spacing cars. TSRE5 also reads the pair as shape name plus numeric value. The source token, numeric form, declared count, record order, and any unrecognized children should be retained. Missing shape files and count mismatches are validation issues, not reasons to renumber or collapse the list.
 
 Both lineages also recognize `IgnoreXRotation` in a traffic list and use it to keep selected models level on road gradients. Its status in original MSTS content is not yet established, so preserve it without claiming it as a required base field.
 

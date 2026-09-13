@@ -226,7 +226,7 @@ Missing world links, wrong track-item types, absent vector-node references, and 
 
 ### Speedpost items
 
-`SpeedPostItem` covers four related trackside functions: mileposts, advance warnings, speed-limit signs, and resume signs. A placed [[world `Speedpost` object|MSTS-World-Files]] can reference one or more of these TDB items when the same sign applies to several tracks.
+`SpeedPostItem` covers four related trackside functions: mileposts, advance warnings, speed-limit signs, and resume signs. A placed [[world `Speedpost` object|MSTS-World-Files]] can reference one or more of these TDB items when the same sign applies to several tracks; route [[`speedpost.dat`|MSTS-Speedpost-Configuration]] supplies the separate authoring catalog.
 
 The type-specific record is variable-length:
 
@@ -413,7 +413,7 @@ SoundRegionItem (
 )
 ```
 
-FTS/Open Rails parse `TrItemSRData` as two integers followed by one float. Independent TSRE5 stores all three as numeric values and supplies the strongest current semantic evidence:
+FTS/Open Rails parse `TrItemSRData` as two integers followed by one float. Independent TSRE5 stores all three as numeric values and supplies the strongest current semantic evidence. The numeric track type selects the separate [[`ttype.dat` catalog|MSTS-Track-Types]]:
 
 - `value-1` is initialized to zero and remains unresolved;
 - `track-type` is compared with and edited from the world object's `SoundregionTrackType`;
@@ -441,7 +441,7 @@ Validation for this group should check:
 
 ### Road car-spawner items
 
-`CarSpawnerItem` occurs in the road database rather than the rail TDB. A normal road-traffic interval is represented by two RDB items, each owned by a road vector node through `TrItemRef`, and one [[world `CarSpawner` object|MSTS-World-Files]] that references both item IDs.
+`CarSpawnerItem` occurs in the road database rather than the rail TDB. A normal road-traffic interval is represented by two RDB items, each owned by a road vector node through `TrItemRef`, and one [[world `CarSpawner` object|MSTS-World-Files]] that references both item IDs. Route [[`carspawn.dat`|MSTS-Car-Spawner-Configuration]] supplies the separate traffic-shape catalog.
 
 ```text
 CarSpawnerItem (

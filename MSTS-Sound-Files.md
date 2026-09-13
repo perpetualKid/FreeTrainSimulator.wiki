@@ -159,7 +159,7 @@ Common consumers and references include:
 | `.eng` / `.wag` | Vehicle sound-management references | Vehicle folder and shared sound roots. |
 | `.cvf` and cab context | Cab/internal sound references | Cab-view or vehicle sound directories. |
 | Route `.trk` | `DefaultSignalSMS`, `DefaultCrossingSMS`, and facility defaults | Route and shared sound roots. |
-| `ttype.dat` | Track-type inside/outside sound definitions | Global or route track-type configuration. |
+| [[`ttype.dat`|MSTS-Track-Types]] | Ordered track-type labels and inside/outside SMS definitions | Route track-sound configuration; original lookup precedence remains unresolved. |
 | World `.w` / `.ws` | Sound source filenames and sound regions | Route world and sound directories. |
 | `.sms` | File commands selecting `.wav` payloads | Relative to the sound definition and content resolver. |
 
@@ -171,7 +171,7 @@ FTS and Open Rails share parser ancestry for the sound-management and audio runt
 
 Open Rails extensions include additional discrete triggers, variable triggers, route sound-selection fields, and runtime-specific sound behavior. Keep `ORTS*` records and trigger values in an extension layer. Do not present sound-quality selection, missing-file handling, WAV codec strictness, or cue-point release behavior as original MSTS requirements without controlled evidence.
 
-The existing TDB and world pages document sound-region fields and cross-file ownership. This page intentionally keeps those track-item and placed-object schemas separate from the audio and sound-management payloads.
+The [[track-type catalog|MSTS-Track-Types]], TDB, and world pages document track-sound selection, sound-region fields, and cross-file ownership. This page intentionally keeps those catalog, track-item, and placed-object schemas separate from the audio and sound-management payloads.
 
 ## Validation checklist
 
@@ -195,7 +195,7 @@ The existing TDB and world pages document sound-region fields and cross-file own
 - Establish cue-point loop and release behavior, including `ReleaseLoopReleaseWithJump`.
 - Confirm `.ws` location, root spelling, counts, coordinate units, and relationship to `.w` sound-region objects.
 - Resolve the first `TrItemSRData` value, sound-region link cardinality, and track-type/rotation invariants against original content or controlled experiments.
-- Document `ttype.dat` track-sound grammar and route sound overlays as a separate configuration schema.
+- Confirm original `ttype.dat` lookup precedence, count tolerance, label significance, and inside/outside listener behavior.
 
 ## Sources
 
