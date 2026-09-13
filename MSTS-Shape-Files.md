@@ -23,6 +23,8 @@ Shape and descriptor files use the Kuju/SIMISA serialization family, but their u
 
 The extension does not identify the envelope or encoding. Detect the SIMISA header and character encoding from bytes. Keep editable text and distribution binaries distinct when both are available, and preserve unknown tokens and records during conversion.
 
+Interpret shape and descriptor option words through [[MSTS flags, selectors, and enumerations|MSTS-Flags-Selectors-and-Enumerations]].
+
 ## Shape geometry
 
 A shape has a `Shape` root and a collection of indexed arrays and nested rendering structures. A simplified structural outline is:
@@ -114,6 +116,8 @@ Shape ( shape-name
 An absent `.sd` file should not be treated as a malformed `.s` file. Runtimes and editors may synthesize default descriptor state, but that derived default must remain distinct from an explicitly serialized descriptor.
 
 ## References and lookup
+
+Shape, descriptor, texture, sound, and owner-dependent asset references follow [[MSTS names and resource lookup|MSTS-Names-and-Resource-Lookup]].
 
 ```mermaid
 flowchart LR

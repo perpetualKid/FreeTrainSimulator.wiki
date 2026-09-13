@@ -105,6 +105,8 @@ The exact spatial tolerance, junction selection algorithm, and behavior when no 
 
 ## Flags and variants
 
+Interpret the complete source word, provisional labels, packed values, and unknown bits through [[MSTS flags, selectors, and enumerations|MSTS-Flags-Selectors-and-Enumerations]].
+
 FTS exposes symbolic names for several low-order `path-flags` bits, and Open Rails runtime code interprets some of the same values. The following labels are useful hypotheses, not an original MSTS field specification:
 
 | Mask | Common implementation or community label | Status |

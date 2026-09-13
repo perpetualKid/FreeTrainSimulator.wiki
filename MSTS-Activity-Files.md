@@ -46,6 +46,8 @@ The exact signature, text encoding, and binary representation must be detected f
 | `Difficulty` | Activity difficulty value | Parsed by implementations; scale and runtime effect remain uncertain. |
 | `Animals` / `Workers` | World population or activity-scene counts | Implementation fields; original use and units are unresolved. |
 | `FuelWater`, `FuelCoal`, `FuelDiesel`, `FuelWood`, `FuelSand` | Initial fuel or resource percentages/values | Implementation evidence; presence and semantics vary by vehicle and producer. |
+
+Activity logical IDs, operation filenames, implied extensions, and resolution states follow [[MSTS names and resource lookup|MSTS-Names-and-Resource-Lookup]].
 | `Voltage` | Two-value electrical state/reference | The second value remains unresolved. |
 
 Open Rails adds header and activity options that are not evidence of original MSTS, including population-file references and AI level-crossing horn settings. Preserve such records under an explicit extension layer.

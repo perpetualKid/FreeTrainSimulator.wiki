@@ -142,6 +142,8 @@ A vehicle's cab reference commonly resolves from the engine/control definition i
 
 ## Cross-file relationships
 
+Vehicle-folder, shape, cab, sound, texture, and variant references follow [[MSTS names and resource lookup|MSTS-Names-and-Resource-Lookup]].
+
 ```mermaid
 flowchart LR
     ACT[activity.act] --> SRV[service.srv]

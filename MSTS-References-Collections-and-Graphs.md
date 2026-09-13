@@ -96,6 +96,8 @@ These IDs are installation/content contracts. Renumbering them requires coordina
 
 ### Filename and basename references
 
+String and filesystem references specialize this model through [[MSTS names and resource lookup|MSTS-Names-and-Resource-Lookup]].
+
 Route, activity, service, traffic, consist, vehicle, shape, texture, and sound files connect through strings. Resolution can depend on:
 
 - the referring file's content family and directory;

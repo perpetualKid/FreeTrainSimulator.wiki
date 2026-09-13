@@ -15,6 +15,8 @@ This first edition is based on 28 environment files from seven original MSTS rou
 
 ## Location and selection
 
+Season/weather mapping keys, environment filenames, textures, and variant contexts follow [[MSTS names and resource lookup|MSTS-Names-and-Resource-Lookup]].
+
 A route commonly contains a structure like:
 
 ```text

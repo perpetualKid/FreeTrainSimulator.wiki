@@ -75,6 +75,8 @@ A vehicle entry may contain additional records such as load-state data. The refe
 
 ## Cross-file references
 
+Composite vehicle names, implied extensions, owning folders, and resolution states follow [[MSTS names and resource lookup|MSTS-Names-and-Resource-Lookup]].
+
 ```mermaid
 flowchart LR
     ACT[activity.act] -->|Train_Config| CON[consist.con]

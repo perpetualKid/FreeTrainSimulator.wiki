@@ -113,6 +113,8 @@ FTS/Open Rails reads 12 key/block pairs, while TSRE5 reads arbitrary child names
 
 ## Cross-file references
 
+Route selectors and boolean-like fields follow [[MSTS flags, selectors, and enumerations|MSTS-Flags-Selectors-and-Enumerations]]. Basenames, environment mappings, and configuration filenames follow [[MSTS names and resource lookup|MSTS-Names-and-Resource-Lookup]].
+
 `FileName` is the bridge from route configuration to the route's databases. A typical route relationship is:
 
 ```mermaid

@@ -71,6 +71,8 @@ A `TrackShape` associates a numeric shape index with a 3D shape file and one or 
 | `CrossoverShape`, `XoverPts`, `XoverPt` | Describe crossover-specific geometry; detailed field semantics remain to be documented. |
 | `ManualJunctionShape` | Marks a manually operated junction shape; exact MSTS behavior remains to be verified. |
 
+Track-shape filenames and global/route ownership contexts follow [[MSTS names and resource lookup|MSTS-Names-and-Resource-Lookup]].
+
 The positional grammar of a global path is:
 
 ```text

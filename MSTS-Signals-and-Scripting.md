@@ -10,6 +10,8 @@ Microsoft Train Simulator signaling is a route subsystem spread across configura
 
 This page documents original MSTS structures, observed content, and later implementation evidence separately. Signal rules are route- and railway-specific; names and examples are not universal aspect standards.
 
+Signal functions, aspects, states, draw states, and option flags use the shared [[MSTS flags, selectors, and enumerations|MSTS-Flags-Selectors-and-Enumerations]] model. Resolve script, shape, texture, and sound names using their owning contexts as described in [[MSTS names and resource lookup|MSTS-Names-and-Resource-Lookup]].
+
 **On this page**
 
 - **Architecture:** [Files and relationships](#files-and-relationships) · [`sigcfg.dat`](#signal-configuration-sigcfgdat) · [Signal shapes](#signal-shapes)

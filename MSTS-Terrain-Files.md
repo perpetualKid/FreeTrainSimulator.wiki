@@ -6,6 +6,8 @@ Terrain is separate from the placed objects in [[world files|MSTS-World-Files]].
 
 This first edition combines observed original-route content, primary-era authoring notes, the independent TSRE5 implementation, and the derived FTS/Open Rails lineage. The meanings of `_e.raw`, `_n.raw`, alternate-sample buffers, several patch fields, and most flag bits remain unresolved.
 
+Terrain flag grids and descriptor option words follow the preservation and interpretation rules in [[MSTS flags, selectors, and enumerations|MSTS-Flags-Selectors-and-Enumerations]].
+
 **On this page**
 
 - **Bundle:** [Files and location](#files-and-location) · [Encoded tile names](#encoded-tile-names) · [Serialization](#serialization)

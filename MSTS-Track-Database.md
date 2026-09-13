@@ -174,6 +174,8 @@ Crossover validation should check:
 
 One `SignalItem` represents one signal head on the track network. A physical multi-head signal can therefore have several `SignalItem` records, all linked from `SignalUnit` records in one placed [[world `Signal` object|MSTS-World-Files]]. See [[signals and signal scripting|MSTS-Signals-and-Scripting]] for the route configuration, shape-subobject, aspect, and script layers.
 
+Track-item and signal flag words, packed fields, selectors, and unknown bits follow [[MSTS flags, selectors, and enumerations|MSTS-Flags-Selectors-and-Enumerations]].
+
 A representative TDB record is:
 
 ```text

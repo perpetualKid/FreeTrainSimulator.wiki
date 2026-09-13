@@ -68,6 +68,8 @@ The similarly named `.ws` file is a separate world-sound file rooted at `Tr_Worl
 
 ## Shared object fields
 
+Interpret object flag words and selector values through [[MSTS flags, selectors, and enumerations|MSTS-Flags-Selectors-and-Enumerations]], and resolve `FileName` values through [[MSTS names and resource lookup|MSTS-Names-and-Resource-Lookup]].
+
 Most world object blocks can contain these common records:
 
 | Record | Serialized value | Meaning |

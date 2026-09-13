@@ -46,6 +46,8 @@ A timetable commonly carries station arrival and departure times, distance along
 
 ## Cross-file relationships
 
+Service, path, and consist logical names and filename candidates follow [[MSTS names and resource lookup|MSTS-Names-and-Resource-Lookup]].
+
 ```mermaid
 flowchart LR
     ACT[activity.act] -->|player or AI service reference| SRV[service.srv]

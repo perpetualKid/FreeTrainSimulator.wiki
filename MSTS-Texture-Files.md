@@ -20,6 +20,8 @@ The exact compressed-stream framing and all producer variants should be preserve
 
 The examined implementations expose a header containing a format marker, format-option flags, dimensions, a surface-format code, channel information, and additional header data. A simplified logical outline is:
 
+Treat format options and surface-format codes as field-specific symbolic values under [[MSTS flags, selectors, and enumerations|MSTS-Flags-Selectors-and-Enumerations]].
+
 ```text
 ACE header (
     format-marker
@@ -70,6 +72,8 @@ Raw-data ACE surfaces can store uncompressed pixel data or block-compressed DXT 
 DXT data uses 4 by 4 pixel blocks. The exact handling of partial blocks, small mipmap levels, alpha interpolation, and byte ordering belongs to the decoder contract and should be tested against a corpus rather than normalized during conversion.
 
 ## Texture references
+
+Texture names, owning asset contexts, case handling, and fallback candidates follow [[MSTS names and resource lookup|MSTS-Names-and-Resource-Lookup]].
 
 Shapes refer to texture images through their `ImageNames` array and texture/material state records. Other consumers include:
 

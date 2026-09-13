@@ -139,6 +139,8 @@ World `.w` files can also contain `Soundregion` objects. Do not merge `.ws` sour
 
 ## References and lookup
 
+SMS and WAV references, owner-relative candidates, and fallback results follow [[MSTS names and resource lookup|MSTS-Names-and-Resource-Lookup]].
+
 ```mermaid
 flowchart LR
     VEHICLE[eng or wag] -->|sound reference| SMS[sound.sms]
