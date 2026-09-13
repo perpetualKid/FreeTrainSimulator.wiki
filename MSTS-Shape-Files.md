@@ -122,6 +122,7 @@ Shape, descriptor, texture, sound, and owner-dependent asset references follow [
 ```mermaid
 flowchart LR
     WORLD[world Static or scenery object] -->|FileName| SHAPE[shape.s]
+    REF[route .ref catalog] -->|Static, CollideObject, Pickup, or LevelCr FileName| SHAPE
     VEHICLE[engine or wagon definition] -->|shape reference| SHAPE
     TSECTION[tsection.dat TrackShape] -->|FileName| SHAPE
     SIGNAL[signal configuration] -->|shape reference| SHAPE
@@ -130,7 +131,7 @@ flowchart LR
     SHAPE -->|sound extension or vehicle sound refs| SMS[sound-management files]
 ```
 
-The usual lookup is relative to the owning content family: global track and scenery shapes use `GLOBAL/SHAPES`, route assets use the route's `SHAPES`, and rolling stock uses its trainset folder. A loader must retain the raw filename and owning context because the same basename can occur in different content roots.
+The usual lookup is relative to the owning content family: global track and scenery shapes use `GLOBAL/SHAPES`, route assets use the route's `SHAPES`, and rolling stock uses its trainset folder. A route [[`.ref` catalog|MSTS-Reference-Files]] may instead use `FileName` for a hazard definition or ACE texture according to its top-level type, so the field name alone does not prove a shape reference. A loader must retain the raw filename and owning context because the same basename can occur in different content roots.
 
 A missing `.sd`, `.ace`, or referenced shape should be diagnosed while retaining the referring record. Do not infer that a descriptor's bounding box is the same thing as the `.s` volume or a vehicle's physical collision shape.
 

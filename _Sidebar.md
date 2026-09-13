@@ -72,6 +72,8 @@
 - [[Track Types (ttype.dat)|MSTS-Track-Types]]
 - [[Speedpost Configuration (speedpost.dat)|MSTS-Speedpost-Configuration]]
 - [[Car-Spawner Configuration (carspawn.dat)|MSTS-Car-Spawner-Configuration]]
+- [[Route Editor Reference Files (.ref)|MSTS-Reference-Files]]
+- [[Route Editor Marker Files (.mkr)|MSTS-Marker-Files]]
 - [[Validation Experiments|MSTS-Validation-Experiments]]
 - [[World Files (.w)|MSTS-World-Files]]
 	- [[Shape-backed scenery|MSTS-World-Files#shape-backed-scenery-objects]]

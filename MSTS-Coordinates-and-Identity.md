@@ -24,6 +24,7 @@ Use these terms consistently:
 | **World-object identity** | At minimum `(world tile X, world tile Z, UiD)` for an object in a `.w` file. |
 | **Graph identity** | An index in a particular TDB, RDB, path, section, shape, or item collection. Its owning collection is part of the identity. |
 | **Serialized coordinates** | The raw numbers and ordering stored in a source record. |
+| **Geographic coordinates** | Longitude and latitude on the earth, distinct from MSTS tile/local coordinates and projection intermediates. |
 | **Runtime coordinates** | Coordinates converted to an implementation's internal origin, axes, handedness, or numeric types. |
 
 Terms such as `WorldLocation` in implementation source code describe an implementation model. They should not be presented as names of MSTS grammar records unless that token is actually serialized.
@@ -56,6 +57,7 @@ The recurring records use these serialized orders:
 | --- | --- | --- | --- |
 | World `Position` | `x y z` | Containing `.w` filename | Local placement only. Commonly paired with `QDirection` or `Matrix3x3`. |
 | `.trk` `RouteStart` | `tile-x tile-z local-x local-z` | Record | Horizontal start location; no serialized elevation or orientation. |
+| `.mkr` `Marker` | `longitude latitude label category` | Record | Longitude and latitude are decimal degrees; projected tile/local position is derived editor state. |
 | `.pat` `TrackPDP` | `tile-x tile-z local-x local-y local-z flag-1 flag-2` | Record | Spatial path anchor plus two path/editor state values. It is not a world object. |
 | World `JNodePosn` | `tile-x tile-z local-x local-y local-z` | Record | Junction-related position inside a placed track object; repeated records can occur. |
 | TDB/RDB `TrItemRData` | `local-x local-y local-z tile-x tile-z` | Record | Redundant world location for a track item. Note that local values come first. |
@@ -141,5 +143,6 @@ Geometric coincidence does not establish identity. Two objects can occupy the sa
 - [[Track database|MSTS-Track-Database]]: compound node identity, vector-section placement, track-item location records, and index spaces.
 - [[Path files|MSTS-Path-Files]]: `TrackPDP` locations and path-local indices.
 - [[Route definition|MSTS-Route-Definition]]: four-value `RouteStart` structure.
+- [[Marker files|MSTS-Marker-Files]]: longitude-first geographic guide markers and projection boundary.
 - [[Terrain files|MSTS-Terrain-Files]]: encoded terrain tile names, sample dimensions, and the shared route grid.
 - [[Kuju structured file format|MSTS-Kuju-Format]]: serialization and preservation boundaries common to these records.

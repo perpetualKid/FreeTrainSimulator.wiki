@@ -33,6 +33,8 @@ The MSTS documentation currently consists of:
 - `MSTS-Track-Types.md`: count-led `ttype.dat` catalog, ordered label/inside-SMS/outside-SMS tuples, numeric sound-region selection, Open Rails selectors, validation, and preservation rules.
 - `MSTS-Speedpost-Configuration.md`: `speedpost.dat` set catalog, shape-face tuples, text records, temporary-restriction shapes, world/TDB copy boundaries, validation, and preservation rules.
 - `MSTS-Car-Spawner-Configuration.md`: base and Open Rails `carspawn.dat` grammars, shape/length tuples, `IgnoreXRotation`, named lists, world/RDB boundaries, validation, and preservation rules.
+- `MSTS-Reference-Files.md`: route-root `.ref` placement catalog, original object types and fields, selector grouping, resource-kind boundaries, TSRE5 extensions, validation, and preservation rules.
+- `MSTS-Marker-Files.md`: route-root `.mkr` guide-marker grammar, exact envelope, decimal-degree coordinates, category flags, geographic conversion boundary, validation, and preservation rules.
 - `MSTS-Validation-Experiments.md`: reproducible static and controlled-runtime validation protocol, route/world and track-item experiment matrices, result template, and current absence of claimed MSTS execution results.
 - `MSTS-World-Files.md`: tile filenames, object identity and placement, static and dynamic track objects, TDB consistency, Open Rails overlays, validation, and open questions.
 - `_Sidebar.md`: MSTS domain-knowledge navigation.
@@ -141,8 +143,10 @@ No stable public copy was found. Publisher provenance remains unverified, so cit
 - `How to write shape data files.doc`: `417EE5ED7D5D21A9E9E152552D7266D8D6284ED17E4D85A2EA1A9F831B61566D`.
 - `How to Make a Car Spawner .doc`: 23,040 bytes, `F25B46A061BFD23B260D330BB7F3136F0B3E740F12496D18DA1BE031BB43DDF9`.
 - `How to write a speedpost_dat file.doc`: 26,624 bytes, `4F0BA0D9A532CBAECCE75EEB6F117E1F42EE261ADDF2E8212384A1857906A880`.
+- `How to write a ref file.doc`: 36,864 bytes, `F6CDA967CAB49DB53DDA318CF83986A964F303504AB777EA8A6C3B478F4AF116`.
+- `How to Create Marker Files.doc`: 20,992 bytes, `C4C5B950EB412659F19BC69275AAF39EF25FA2F6D10C000F802938C0682D789F`.
 
-The two route-support notes were identified and hashed, but their text was not successfully extracted in the latest batch. No technical claim currently depends on their unread content.
+The `.ref` and `.mkr` notes were extracted read-only through Word COM. Their title, content, byte size, and hash are now registered; author, date, publisher, distribution provenance, and stable public copies remain unresolved. The car-spawner and speedpost note text was not successfully extracted in its latest batch.
 
 See the source register for their extracted scope and preservation status.
 
@@ -254,6 +258,11 @@ Exact-title searches did not locate public mirrors of the foundational 2001 Word
 - World `CarFrequency` and `CarAvSpeed` default to 5 and 20 in FTS/Open Rails and TSRE5. The derived runtime treats them as a mean interval in seconds and average speed in metres per second, with randomized actual values. These units and defaults remain implementation-derived.
 - Route-root `carspawn.dat` is one counted default list of `CarSpawnerItem ( shape-file vehicle-length )` records. FTS parses the second value as distance and uses it as vehicle length; preserve the count, order, numeric token, optional `IgnoreXRotation`, unknown children, and missing-shape references.
 - `OpenRails/carspawn.dat`, `CarSpawnerList`, `ListName`, and world `ORTSListName` are Open Rails named-list behavior. Unknown names fall back to list zero in the examined runtime; that fallback is not an MSTS serialization default.
+- A route-root `.ref` file is a count-free Route Editor placement catalog conventionally named from `.trk` `FileName`. The primary note documents `Class`, `Description`, and `FileName`, case-insensitive selector grouping, and `Static`, `CollideObject`, `Pickup`, `LevelCr`, `Hazard`, and `Transfer`; its prose inconsistently calls this five class types.
+- `.ref` `FileName` changes target kind by top-level type: normally a shape, but a hazard definition for `Hazard` and an ACE texture for `Transfer`. Catalog entries remain separate from placed world objects.
+- TSRE5 independently accepts arbitrary `.ref` top-level types, multiple filenames, `Align`, `SelectionMethod`, random rotation/translation ranges, and include/comment/skip records. Its writer drops primary-note fields it does not parse, including `Anim`, `Shadow`, and `PickupType`; do not use it as a lossless round-trip model.
+- Route-root `.mkr` uses exact envelope `SIMISA@@@@@@@@@@JINX0I0t______` and count-free `Marker ( longitude latitude label category )` records. Coordinates are longitude-first decimal degrees; categories are numeric `0`, `1`, or `2` without fixed feature semantics in the primary note.
+- TSRE5 converts marker latitude/longitude through the MSTS Interrupted Goode Homolosine projection to tile/local editor coordinates. The degree-to-radian conversion is internal; do not document source values as radians or replace their lexical forms with projected values.
 - The primary-era car-spawner note could not be recovered during this slice, so no primary claim was inferred from the archive inventory.
 - `Static`, `CollideObject`, and `Gantry` share the common placed-shape payload in FTS/Open Rails and TSRE5, but their distinct top-level tokens must be preserved. Shared implementation classes do not prove identical MSTS semantics.
 - TSRE5 independently parses and writes `CollideFlags` plus optional `CollideFunction` for `CollideObject`; it treats `CollideFlags` bit 1 (`0x2`) as disabling collision and distinguishes function 1 from other enabled values. FTS/Open Rails currently skips both fields through its static-object parser, so their omission there is a coverage gap.
@@ -297,7 +306,7 @@ Workspace file-search tools may not see `<MSTS_DOCS_ROOT>` when it is outside th
 
 Use `../scripts/validate-wiki.ps1` from this skill or invoke it from the wiki root as shown in `SKILL.md`.
 
-After the signal-item/world-signal slice was integrated, focused wiki validation passed for seven MSTS pages and 53 internal wiki links. Run the validator again after integration edits, followed by editor diagnostics and `git diff --check`.
+After the initial `.ref`/`.mkr` pages were added, focused wiki validation passed for 31 files and 348 internal wiki links using a process-scoped PowerShell execution-policy bypass. Run the validator again after integration edits, followed by editor diagnostics and `git diff --check`.
 
 ## Recommended next work
 

@@ -121,12 +121,14 @@ Route selectors and boolean-like fields follow [[MSTS flags, selectors, and enum
 flowchart LR
     TRK[route.trk] -->|FileName base| TDB[route.tdb]
     TRK -->|FileName base| RDB[route.rdb]
+    TRK -->|FileName base| REF[route.ref]
+    TRK -->|FileName base| MKR[route.mkr]
     TDB -->|section and shape IDs| GLOBAL[GLOBAL/tsection.dat]
     TDB -->|route dynamic IDs| ROUTE_TSECTION[route/tsection.dat]
     TRK -->|route metadata| WORLD[route WORLD and TILES]
 ```
 
-The exact filename lookup rules, including case handling, alternate base names, and missing-file behavior, remain to be tested against MSTS and Route Editor. A preservation tool should retain the serialized `FileName` independently from any derived path it resolves to.
+The primary-era [[Route Editor reference-file|MSTS-Reference-Files]] and [[marker-file|MSTS-Marker-Files]] notes also derive their route-root basenames from `FileName`. The exact filename lookup rules, including case handling, alternate base names, and missing-file behavior, remain to be tested against MSTS and Route Editor. A preservation tool should retain the serialized `FileName` independently from any derived path it resolves to.
 
 `RouteStart` uses the [[shared MSTS tile/local coordinate model|MSTS-Coordinates-and-Identity]], but its four-value ordering and start-placement behavior should not be inferred solely from a runtime coordinate transform. Keep raw values and any converted editor coordinates separately.
 

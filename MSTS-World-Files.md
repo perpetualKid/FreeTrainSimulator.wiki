@@ -4,6 +4,8 @@ An MSTS world file records the objects placed on one route tile. It supplies vis
 
 The documented schema covers file and object identity, placement, shape-backed scenery, forests, transfer regions, `TrackObj`, `Dyntrack`, signals, speedposts, level crossings, platforms, sidings, pickups, hazards, sound regions, and road car spawners, together with their relationships to the [[track database|MSTS-Track-Database]] and [[track section database|MSTS-Track-Sections]].
 
+Route [[`.ref` files|MSTS-Reference-Files]] are authoring catalogs that tell the Route Editor which object type and resource to offer. Selecting a catalog entry creates a separate world-file placement; the catalog record is not the placed object and is not a live reference from it. Geographic [[`.mkr` files|MSTS-Marker-Files]] are guide overlays and create neither world objects nor track items.
+
 **On this page**
 
 - **Foundations:** [Location and tile filename](#location-and-tile-filename) · [Serialization](#serialization) · [Top-level records](#top-level-records) · [Shared object fields](#shared-object-fields)

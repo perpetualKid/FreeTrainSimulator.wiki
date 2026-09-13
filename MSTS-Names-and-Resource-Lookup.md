@@ -115,6 +115,7 @@ The following families demonstrate why no universal search path is safe:
 | Referring context | Named resource | Commonly observed or implemented context | Evidence boundary |
 | --- | --- | --- | --- |
 | Route `.trk` | TDB/RDB basename | Route root plus `.tdb` or `.rdb` | Exact missing-file and extension behavior remains implementation-dependent. |
+| Route `.ref` entry | Shape, hazard definition, or ACE texture selected by top-level type | Commonly route-local asset roots | The same `FileName` field changes resource type with `Static`, `Hazard`, or `Transfer`; exact original precedence remains unresolved. |
 | World scenery object | Shape filename | Route `SHAPES/`; some `StaticFlags` behavior selects shared resources | Full original fallback precedence is unresolved. |
 | World track object / global `TrackShape` | Shape filename | `GLOBAL/SHAPES/` | Route-specific extensions and replacements need producer-specific handling. |
 | Shape | Texture names | Texture context supplied by route, global, terrain, vehicle, or cab owner | Same shape basename can occur under different owners. |
