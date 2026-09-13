@@ -71,7 +71,7 @@
 - [[Sound Assets (.sms, .wav, .ws)|MSTS-Sound-Files]]
 - [[Validation Experiments|MSTS-Validation-Experiments]]
 - [[World Files (.w)|MSTS-World-Files]]
-	- [[Shape-backed scenery|MSTS-World-Files#shape-backed-scenery]]
+	- [[Shape-backed scenery|MSTS-World-Files#shape-backed-scenery-objects]]
 	- [[Static track objects|MSTS-World-Files#static-track-objects]]
 	- [[Dynamic track objects|MSTS-World-Files#dynamic-track-objects]]
 	- [[Signals|MSTS-World-Files#signal-objects]]

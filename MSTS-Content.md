@@ -6,7 +6,7 @@ This section preserves technical knowledge about Microsoft Train Simulator (MSTS
 
 - **Scope:** [Scope](#scope) · [Content tree](#content-tree) · [Content families](#content-families)
 - **Relationships and method:** [Key relationships](#key-relationships) · [Documentation conventions](#documentation-conventions) · [Evidence and confidence](#evidence-and-confidence)
-- **Roadmap:** [Initial roadmap](#initial-roadmap) · [Sources and provenance](#sources-and-provenance)
+- **Roadmap:** [Documentation roadmap](#documentation-roadmap) · [Sources and provenance](#sources-and-provenance)
 
 ## Scope
 
