@@ -59,6 +59,12 @@ In future releases, not only the menu application, but also the game itself will
 The new data storage format is balancing between performance and flexiblity. While new fields could be added to existing entities, in code these must be added after existing fields/properties, otherwise it will break reading existing content.  
 For more details, please read about [MemoryPack](https://github.com/Cysharp/MemoryPack).
 
+### Native route infrastructure cache identity
+
+Native track, track-section, and signal-configuration models are children of a route. Their in-memory task caches use the complete child hierarchy, `route.Hierarchy(route.Id)`, rather than the route ID alone. Native readers and import-side task publishers use this same key, with the existing ordinal case-insensitive comparison, so routes with the same ID in different owning content folders do not share infrastructure data.
+
+Cache identity is separate from persistence: file resolution still receives the original route ID and its parent route. The existing `.tmodel`, `.tsection`, and `.sigcfg` filenames, save-file extension, serialized layout, and one-way import boundary are unchanged; no content migration is required.
+
 ### MemoryPack (Cysharp)
 
 [MemoryPack at GitHub](https://github.com/Cysharp/MemoryPack)
