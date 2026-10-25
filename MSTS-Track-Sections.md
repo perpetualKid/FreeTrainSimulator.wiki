@@ -120,6 +120,22 @@ One independent editor implementation illustrates a possible producer convention
 
 Two small local test-route copies contain `TrackSections`/`SectionIdx` blocks with declared values but no following records. They establish an observed empty-block shape only; they do not establish that MSTS accepts such files or that an empty block has the same meaning as an absent block. Byte identities and provenance limits are in [[the research source register|MSTS-Research-Sources#car-spawner-and-track-section-corpus-evidence]].
 
+### Local route-corpus comparison
+
+A read-only inventory of 90 route-root `tsection.dat` files in the local collection found 84 distinct byte sequences after exact-hash deduplication. Across those unique files, the scan parsed 120,228 route `TrackSection` records and 51,705 `TrackPath` records. It found no repeated explicit section ID or dynamic path ID within a file. Six unique files had neither record type. The leading values equalled the observed child counts in 1 of 84 `TrackSections` collections and 31 of 84 `SectionIdx` collections; in every other collection they were larger. These are corpus counts, not a claim about the fields' formal meaning or MSTS acceptance.
+
+One local `PRR_EAST_REG-2` route copy is a useful unresolved case. Its route file has 3,428 unique `TrackSection` records and 1,172 unique `TrackPath` records. Nine section references in three paths do not match an explicit section ID in that same route file:
+
+| `TrackPath` ID | Referenced section IDs not found in route `TrackSections` |
+| ---: | --- |
+| 41175 | 44686 |
+| 41254 | 44952, 44954, 44956 |
+| 41255 | 44958, 44960, 44962, 44964, 44966 |
+
+The adjacent local global `tsection.dat` (Build 00041) also contains none of these IDs; its identity and the route sample's hash are recorded in the [[research source register|MSTS-Research-Sources#car-spawner-and-track-section-corpus-evidence]]. The route's Open Rails overlay contains a track-shape addition but no route `TrackSection` definitions for these values. Preserve these as unresolved references in this sample, not as proof of a format violation or simulator failure; local route provenance is unauthenticated and original MSTS acceptance has not been tested.
+
+A separate TDB cross-reference check parsed each sampled `TrVectorSections` group as fixed 16-value records and compared the second value (shape/path index) with the route's explicit `TrackPath` IDs. In SCE, 417 vector-section records used 229 of the 232 route path IDs; in FCP2022, 452 records used 403 of 534; and in `PRR_EAST_REG-2`, 2,222 records used 1,034 of 1,172. The remaining route path IDs were not seen in these TDB vector-section fields; that does not establish they are unused, because the corresponding packed world files were not decoded in this check. Exact TDB byte identities and the FCP2022/FCP2021 basename difference are recorded in the source register.
+
 ## Index resolution and compatibility
 
 Three distinct references meet in `tsection.dat`:
