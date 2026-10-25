@@ -66,7 +66,7 @@ Known MSTS object families include:
 
 `VDbIdCount` and `ViewDbSphere` also occur at file level. Their complete role in MSTS view-database culling is not documented in this slice. Unknown top-level records must be retained for round trips rather than discarded merely because a simulator does not use them.
 
-The similarly named `.ws` file is a separate world-sound file rooted at `Tr_Worldsoundfile`; it is not a binary or alternate form of `.w`.
+The similarly named `.ws` file is a separate world-sound file rooted at `Tr_Worldsoundfile`; it can contain `Soundsource` and `Soundregion` records but is not a binary or alternate form of `.w`. A `.ws` sound region's shared placement fields and TDB links are described separately in [[sound assets|MSTS-Sound-Files#world-sound-files]].
 
 ## Shared object fields
 
@@ -253,6 +253,10 @@ The inline geometry fields have the same meaning as the route dynamic-track gram
 `SectionIdx` selects the route `TrackPath` that orders the non-empty inline section IDs. It is therefore a dynamic shape/path index, while each inline `section-id` identifies one route-specific geometry definition. All five slots should be preserved, including empty or sentinel forms whose exact editor rules are not yet documented.
 
 These are separate index domains from global `TrackObj.SectionIdx` shape references. When changing a route's track-section index space, audit each `Dyntrack` path index and inline geometry ID against the route-root `tsection.dat`, and audit the corresponding TDB vector-section references as well. TSRE5's pinned ID-repair path remaps world dynamic-track path IDs and non-sentinel section IDs separately; see [[cross-file migration evidence|MSTS-Track-Sections#cross-file-migration-evidence]]. This describes an editor implementation, not an original MSTS migration rule.
+
+#### Local packed-world comparison
+
+A read-only scan of all 1,651 compressed `.w` files in one local `PRR_EAST_REG-2` route copy parsed 484,004 top-level records and identified 1,038 binary `Dyntrack` records. Each contained one direct `SectionIdx` field; the records referenced 1,036 distinct paths. None referenced paths 41175, 41254, or 41255, the three paths whose route `tsection.dat` records contain nine section IDs absent from that file. These paths were also absent from the sampled TDB vector-section shape values. The result concerns these serialized fields in this route copy only; it does not establish that the paths are invalid, unused by all tools, or rejected by MSTS. The source register records the tile identity, token-mapping basis, scan scope, and provenance limits.
 
 ## Signal objects
 

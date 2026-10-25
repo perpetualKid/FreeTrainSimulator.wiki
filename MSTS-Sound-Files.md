@@ -4,7 +4,7 @@ MSTS sound content separates sound-management definitions (`.sms`) from audio pa
 
 Sound-management files commonly occur in `SOUND/`, `ROUTES/<route>/SOUND/`, and vehicle `TRAINSET/<vehicle-folder>/SOUND/` directories. World-sound files are associated with route world content. WAV filenames are normally resolved relative to the sound definition and its owning content roots. Route definitions can select default signal, crossing, and facility SMS files; track types can select track-sound definitions.
 
-The schema below combines FTS/Open Rails parser and runtime evidence with TSRE5 sound-region editor evidence. FTS and Open Rails share parser ancestry and count as one derived lineage. TSRE5 is independent for the sound-region portion, but its sound-management coverage is not equivalent to a complete original MSTS implementation. Trigger numbering, WAV strictness, loop guarantees, and default behavior therefore remain partly unresolved. Numeric trigger, timing, distance, volume, and default states follow [[MSTS units and numeric values|MSTS-Units-and-Numeric-Values]].
+The schema below combines observed route content, FTS/Open Rails parser and runtime evidence, and TSRE5 editor evidence. FTS and Open Rails share parser ancestry and count as one derived lineage. TSRE5 independently corroborates `.ws` object serialization and sound-region editing, but neither editor lineage establishes original MSTS runtime behavior. Trigger numbering, WAV strictness, loop guarantees, and default behavior therefore remain partly unresolved. Numeric trigger, timing, distance, volume, and default states follow [[MSTS units and numeric values|MSTS-Units-and-Numeric-Values]].
 
 **On this page**
 
@@ -114,26 +114,35 @@ A mono WAV marked with an SMS `Stereo()` instruction is treated as a special pla
 
 The `.ws` file is a separate world-sound schema, not a binary or alternate form of a `.w` world tile. Its root is commonly represented as `Tr_WorldSoundFile` or `Tr_Worldsoundfile`, depending on source spelling and implementation token naming.
 
-A simplified structure is:
+A common observed structure is:
 
 ```text
-Tr_WorldSoundFile (
-    TrackItemSound (
-        WorldSoundSource (
-            FileName ( sound.sms )
-            Position ( x y z )
-        )
-        WorldSoundRegion (
-            SoundregionTrackType ( track-type )
-            SoundregionRoty ( rotation )
-            TrItemId ( database-selector item-id )
-            ...
-        )
+Tr_Worldsoundfile (
+    Soundsource (
+        FileName ( sound.sms )
+        Position ( x y z )
+        UiD ( id )
+    )
+    Soundregion (
+        SoundregionTrackType ( track-type )
+        SoundregionRoty ( rotation )
+        TrItemId ( database-selector item-id )
+        TrItemId ( database-selector item-id )
+        UiD ( id )
+        FileName ( region-shape.s )
+        StaticFlags ( flags )
+        Position ( x y z )
+        QDirection ( x y z w )
+        VDbId ( id )
     )
 )
 ```
 
-`WorldSoundSource` associates a position with an SMS file. `WorldSoundRegion` carries track-sound category and orientation data and can link to one or more TDB sound-region items. The complete record counts, coordinate frame, link cardinality, and placement rules remain implementation-dependent.
+The labels `TrackItemSound`, `WorldSoundSource`, and `WorldSoundRegion` describe implementation model classes; the observed serialized child tokens are `Soundsource` and `Soundregion`. A `Soundsource` associates a position and a `UiD` with an SMS filename. A `Soundregion` carries a track-sound type, rotation, and one or more repeated `TrItemId` pairs. Observed route files also serialize ordinary world-object fields on `Soundregion`, including `UiD`, shape `FileName`, `StaticFlags`, `Position`, `QDirection`, and `VDbId`. Preserve original field order; the grammar above is illustrative, not canonical.
+
+FTS/Open Rails' `WorldSoundFile` model reads a `.ws` root into sound-source and sound-region models. Its `WorldSoundSource` model retains `FileName` and `Position`, but not `UiD`; its `WorldSoundRegion` model retains track type, rotation, and track item indices, but not the shared world-object fields. TSRE5's independent editor treats these records as world objects and writes their UID and placement fields. These differences describe implementation coverage; retain the complete source blocks for lossless conversion.
+
+One local community-route corpus provides an observed-content cross-check, not an MSTS conformance test. All 1,219 inspected `.ws` files used a UTF-16LE BOM, the `JINX0W0t` text signature, and a `Tr_Worldsoundfile` root. The set contained 17,559 `Soundsource` and 5,651 `Soundregion` records. Each sampled source had `Position`, `FileName`, and `UiD`; each sampled region had the sound-specific fields plus `UiD`, `FileName`, `StaticFlags`, `Position`, `QDirection`, and `VDbId`. Its 5,651 regions contained 15,408 `TrItemId` records: 1,004 regions had one link, and the others had two to seventeen. Every observed first selector value was `0`; this describes the corpus and does not establish every producer's legal selector or link cardinality.
 
 World `.w` files can also contain `Soundregion` objects. Do not merge `.ws` source records with `.w` sound regions without retaining their original file and object identity. The TDB `SoundRegionItem` payload has its own schema and must remain distinct from both world representations.
 
@@ -195,15 +204,15 @@ The [[track-type catalog|MSTS-Track-Types]], TDB, and world pages document track
 - Test missing SMS/WAV behavior, malformed blocks, unsupported codecs, and duplicate file references in MSTS and the Route Editor.
 - Confirm original MSTS WAV codec, channel, bit-depth, sample-rate, and WAVEFORMATEXTENSIBLE support.
 - Establish cue-point loop and release behavior, including `ReleaseLoopReleaseWithJump`.
-- Confirm `.ws` location, root spelling, counts, coordinate units, and relationship to `.w` sound-region objects.
+- Confirm `.ws` coordinate units, UID scope, selector domain, and original relationship to `.w` sound-region objects.
 - Resolve the first `TrItemSRData` value, sound-region link cardinality, and track-type/rotation invariants against original content or controlled experiments.
 - Confirm original `ttype.dat` lookup precedence, count tolerance, label significance, and inside/outside listener behavior.
 
 ## Sources
 
-- FTS [`SoundManagmentFile.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Files/SoundManagmentFile.cs), [`Sound.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/Sound.cs), and [`WorldSoundFile.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Files/WorldSoundFile.cs): derived SMS and world-sound parsing evidence.
+- FTS [`SoundManagmentFile.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Files/SoundManagmentFile.cs), [`Sound.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/37131168a712a126d202cb0c5d30b8d4f9a6a497/Source/Orts.Formats/Msts/Models/Sound.cs), and [`WorldSoundFile.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/37131168a712a126d202cb0c5d30b8d4f9a6a497/Source/Orts.Formats/Msts/Files/WorldSoundFile.cs): derived SMS and world-sound parsing evidence.
 - FTS [`SoundSource.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/ActivityRunner/Viewer3D/Sound/SoundSource.cs) and [`OpenAL.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/ActivityRunner/Viewer3D/OpenAL.cs): derived runtime playback and WAV decoding evidence.
 - Open Rails [`Sound.cs`](https://github.com/openrails/openrails/blob/master/Source/RunActivity/Viewer3D/Sound.cs): shared derived sound-runtime lineage.
-- TSRE5 [`SoundRegionObj.cpp`](https://github.com/GokuMK/TSRE5/blob/master/SoundRegionObj.cpp), [`TRitem.cpp`](https://github.com/GokuMK/TSRE5/blob/master/TRitem.cpp), and [`TDB.cpp`](https://github.com/GokuMK/TSRE5/blob/master/TDB.cpp): independent sound-region and TDB-link evidence.
+- TSRE5 at commit [`af99c14`](https://github.com/GokuMK/TSRE5/tree/af99c14a9f42b6e0f02b7e1a4fd5c1e9f46dbecf): [`SoundSourceObj.cpp`](https://github.com/GokuMK/TSRE5/blob/af99c14a9f42b6e0f02b7e1a4fd5c1e9f46dbecf/SoundSourceObj.cpp), [`SoundRegionObj.cpp`](https://github.com/GokuMK/TSRE5/blob/af99c14a9f42b6e0f02b7e1a4fd5c1e9f46dbecf/SoundRegionObj.cpp), [`Tile.cpp`](https://github.com/GokuMK/TSRE5/blob/af99c14a9f42b6e0f02b7e1a4fd5c1e9f46dbecf/Tile.cpp), [`TRitem.cpp`](https://github.com/GokuMK/TSRE5/blob/af99c14a9f42b6e0f02b7e1a4fd5c1e9f46dbecf/TRitem.cpp), and [`TDB.cpp`](https://github.com/GokuMK/TSRE5/blob/af99c14a9f42b6e0f02b7e1a4fd5c1e9f46dbecf/TDB.cpp): independent world-sound editor and TDB-link evidence.
 - [[World files (`.w`)|MSTS-World-Files]], [[Track database (`.tdb`)|MSTS-Track-Database]], [[Route definition (`.trk`)|MSTS-Route-Definition]], and [[Vehicles and cab views|MSTS-Vehicles-Rolling-Stock]]: sound-consuming schemas.
 - [[Texture files (`.ace`)|MSTS-Texture-Files]] and [[Kuju structured file format|MSTS-Kuju-Format]]: related asset and serialization foundations.
