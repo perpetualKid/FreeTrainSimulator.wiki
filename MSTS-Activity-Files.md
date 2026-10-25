@@ -9,6 +9,7 @@ The schema below is reconstructed from Open Rails and FTS format code, with TSRE
 - **Structure:** [Serialization](#serialization) · [Header](#activity-header) · [Activity file block](#activity-file-block)
 - **Integration:** [Player and AI services](#player-and-ai-services) · [Events and objects](#events-and-objects)
 - **Events:** [Trigger records](#trigger-records) · [Action conditions and wagon references](#action-conditions-and-wagon-references) · [Outcomes and activation](#outcomes-and-activation) · [Extension boundaries](#event-extension-boundaries)
+- **Placed content:** [Loose consists](#activity-objects-and-loose-consists) · [Speed zones](#restricted-speed-zones) · [Failed signals](#failed-signals) · [Platform passengers](#platform-passenger-overrides)
 - **Preservation:** [Validation](#validation-checklist) · [Open questions](#open-questions) · [Sources](#sources)
 
 ## Serialization
@@ -60,9 +61,9 @@ Open Rails adds header and activity options that are not evidence of original MS
 | Record or group | Role |
 | --- | --- |
 | `Player_Service_Definition` | Identifies the player service and its embedded player timetable/path information. |
-| `Traffic_Definition` | Selects or contains AI traffic definitions; detailed traffic is normally supplied by a `.trf` file. |
+| `Traffic_Definition` | Positional traffic stem plus AI service instances with UID/performance/path data; the companion `.trf` supplies timed stop schedules. |
 | `Events` | Timed, location-based, or action-based scenario events and their outcomes. |
-| `ActivityObjects` | Activity-specific placed consists, loose wagons, speed restrictions, and related objects. |
+| `ActivityObjects` | Placed loose consists with embedded vehicle definitions; restrictions and failures have separate sibling containers. |
 | `ActivityFailedSignals` | Signals configured to fail during the activity. |
 | `ActivityRestrictedSpeedZones` | Activity-specific restricted-speed areas or intervals. |
 | `PlatformNumPassengersWaiting` | Platform passenger-loading state where present. |
@@ -91,6 +92,10 @@ These links cross several file-local identity domains. Apply the common resoluti
 
 Detailed `.srv` and `.trf` schemas belong on separate pages because those files can be reused by more than one activity and are not merely nested activity records. See [[service files (`.srv`)|MSTS-Service-Files]] and [[traffic files (`.trf`)|MSTS-Traffic-Files]].
 
+The repeated `Service_Definition` token is owner-dependent: the `.srv` root defines the consist/path and nested stop template; the activity AI record begins with service stem and clock start, then UID and per-stop performance; the external `.trf` record begins with service stem and clock start, then arrival/departure stop fields. FTS pairs AI activity and external schedule records by service stem **and start time**, not UID or display name. See [[activity versus traffic records|MSTS-Traffic-Files#activity-versus-traffic-records]] for the distinct grammars.
+
+The player wrapper instead contains `Player_Traffic_Definition ( start ... )`. TSRE5 and observed content also retain player UID/performance metadata outside that nested schedule, although the examined FTS player reader does not model it. Preserve it rather than treating reader omissions as invalid source records. Schedule start/arrival/departure values use a clock-time domain, unlike the elapsed time-event threshold below; see [[schedule fields and time domains|MSTS-Traffic-Files#schedule-fields-and-time-domains]].
+
 ## Events and objects
 
 The examined activity implementations group events into three broad categories:
@@ -103,7 +108,7 @@ An action **condition** is not the same as an outcome **effect**. Do not classif
 
 Events commonly carry an identifier, activation level, and outcome links or messages. FTS/Open Rails and TSRE5 corroborate the structural records below. Their runtime interpretations remain implementation evidence, not newly reproduced MSTS experiments.
 
-Activity objects can refer to consists, signals, platforms, hazards, speed zones, and world coordinates. Their IDs and coordinates should be retained even if the referenced route item or world object cannot currently be resolved.
+Placed consists, failed signals, platform passenger overrides, and restricted-speed zones are separate activity record families, described below. TSRE5 may represent several of them with one editor object class; that does not make them all children of serialized `ActivityObjects`.
 
 ### Trigger records
 
@@ -216,6 +221,104 @@ The manual also documents `ORTSContinue` for message-window behavior and activit
 
 For validation, check event-ID uniqueness and links, category/type agreement, wagon-group ordering, siding item types, coordinate arity, numeric domains, and service-instance resolution independently. Preserve unknown conditions, outcomes, raw values, spelling variants, and repeated records. No original MSTS execution or Activity Editor round-trip result is claimed for this increment.
 
+## Activity objects and loose consists
+
+`ActivityObjects` contains repeated `ActivityObject` blocks without a leading count in FTS and TSRE5. The examined object kind is `ObjectType ( WagonsList )`; the FTS reader explicitly expects that spelling. Other object kinds are not established by these readers.
+
+```text
+ActivityObjects (
+    ActivityObject (
+        ObjectType ( WagonsList )
+        Train_Config (
+            TrainCfg ( ""
+                Name ( "Example loose consist" )
+                Serial ( serial-value )
+                MaxVelocity ( value-a value-b )
+                NextWagonUID ( next-local-uid )
+                Durability ( value )
+                Wagon (
+                    WagonData ( vehicle-basename trainset-folder )
+                    UiD ( local-vehicle-uid )
+                    Flip ( )
+                )
+                ... further Wagon or Engine entries ...
+            )
+        )
+        Direction ( raw-direction )
+        ID ( activity-object-id )
+        Tile ( tile-x tile-z local-x local-z )
+    )
+)
+```
+
+This is an illustrative grammar, not a required-field template. The empty positional string in `TrainCfg` is observed in the SCE sample; preserve it independently of the nested display `Name`. `Flip ( )` is an optional presence marker: omit it for the unflipped source state rather than writing a Boolean payload.
+
+The activity's `Train_Config` contains an **embedded formation**, unlike `.srv` `Train_Config ( consist-stem )`, which references an external `.con`. The shared `TrainCfg` and vehicle grammar is described in [[consist files|MSTS-Consist-Files]]. `WagonData` / `EngineData` carry **vehicle basename first, trainset folder second**; vehicles still resolve under the shared `TRAINS/TRAINSET` tree.
+
+| Record/domain | Preservation and interpretation |
+| --- | --- |
+| `ID` | Activity object identity, separate from event `ID`, world `UiD`, or track-item ID. The sample includes `32769`; that is not evidence that all legal IDs start there. |
+| Vehicle `UiD` | Local to the embedded formation; not its ordinal or the parent object's ID. |
+| `NextActivityObjectUID` / `NextWagonUID` | Editor allocation metadata at different ownership levels; do not renumber existing identities from these values. FTS discards `NextWagonUID` after reading it. |
+| `Tile` | Four values: two integer tile coordinates followed by horizontal local X/Z. No elevation or heading is serialized in this tuple. FTS constructs a location with Y=0 before track placement. |
+| `Direction` | Separate numeric placement/orientation selector. Preserve the whole value, not merely a Boolean projection. |
+
+**Direction disagreement:** the FTS model comment says zero means forward and nonzero reverse, but its actual static-consist runtime chooses reverse track travel for zero and ahead for other values, explicitly mentioning `18` and `131`. TSRE5 normalizes positive values to `1` for placement and edits direction with `abs(direction - 1)`. The SCE sample contains `131`. These are implementation/observed behaviors, not a resolved original enumeration or proof of a bit mask; do not rewrite `131` to `1` during a lossless save.
+
+FTS `InitializeStaticConsists` builds runtime static trains from these records, traverses vehicles in reverse source order, and inverts source `Flip` for its runtime car model. It then adjusts the placement traveller by half a car length; its comment interprets the source point as a car centre rather than a coupler. TSRE5 independently snaps the horizontal point to track. Preserve source vehicle order and source `Flip` separately from runtime normalization; original anchoring tolerances, direction mapping, and car-centre convention remain untested.
+
+The derived runtime forms car identity from parent object ID plus local vehicle UID. Event wagon references use a packed high/low 16-bit identity in the examined event runtime, linking the two domains. This does not justify truncating arbitrary IDs or assuming every producer allocates them identically. See [action conditions and wagon references](#action-conditions-and-wagon-references).
+
+## Restricted-speed zones
+
+Speed zones are siblings of `ActivityObjects` within `Tr_Activity_File`, not a loose-consist object type:
+
+```text
+ActivityRestrictedSpeedZones (
+    ActivityRestrictedSpeedZone (
+        StartPosition ( tile-x tile-z local-x local-z )
+        EndPosition ( tile-x tile-z local-x local-z )
+    )
+    ... further zones ...
+)
+```
+
+FTS and TSRE5 corroborate the repeated count-free grammar and four-value endpoints. FTS reads two integers followed by two floats, supplies Y=0, and resolves endpoints onto track. The older grammar comment in FTS `ActivityFile.cs` says four integers; it is less precise than the actual reader and independent writer. Preserve fractional local coordinates rather than applying that comment as a numeric restriction. The SCE sample contains two zones with this structure.
+
+There is **no per-zone speed, direction, radius, or ID field in the examined grammar**. Do not invent one or confuse these endpoints with the five-value event `Location`. In FTS, route import maps `.trk` `TempRestrictedSpeed` into the route model's temporary restriction, and `Activity.AddRestrictZones` uses it to create runtime start/end/warning speedposts. These generated posts and their placement are derived state, not serialized TDB speedpost records to append to the route.
+
+The Open Rails manual's **Restricted speed zones defined in activities** section describes compatibility behavior and Track Monitor start/end presentation. It does not specify the endpoint serialization or prove original geometric matching tolerances. Keep endpoint order, route context, and absent/empty container state; do not sort endpoints by tile or assume the zone is an axis-aligned rectangle. Path resolution across junctions, reversed endpoints, malformed zones, and missing/invalid route restriction values remain open.
+
+## Failed signals
+
+```text
+ActivityFailedSignals (
+    ActivityFailedSignal ( signal-track-item-id )
+    ... further references ...
+)
+```
+
+FTS stores repeated integer references; TSRE5 independently reads/writes the same blocks and uses the referenced rail TDB track item to find a node and drawing position. This supports a **TDB track-item reference**, not a signal-type number, shape subobject index, world signal UID, script name, or runtime signal-array index. Validate that the target is a signal item in the owning route, preserving unresolved references and duplicates.
+
+TSRE5 gives its editor wrapper a separate list-index ID; that editor ID is not an additional serialized field. Although FTS parses `FailedSignals`, no consumer applying these failures was located in the examined FTS source search. Parsing is therefore **not** evidence of implemented failure effects, original MSTS support details, forced aspect, failure duration, or script interaction. No failed-signal record was found in the inspected local activity corpus; the grammar/reference interpretation here rests on implementation evidence, not an observed sample or original-runtime experiment.
+
+## Platform passenger overrides
+
+```text
+PlatformNumPassengersWaiting (
+    PlatformData ( platform-track-item-id passenger-count )
+    ... further overrides ...
+)
+```
+
+FTS and TSRE5 corroborate a count-free list of two-value records; FTS reads both as integers. The first value is the **platform TDB track-item reference**, not a station-name index; the second is a passenger count, not dwell time or percentage. The SCE sample includes counts `54`, `100`, and `200`.
+
+In FTS `SignalEnvironment.ProcessPlatforms`, an activity record overrides the platform's TDB-derived passenger count by matching **either endpoint** of the paired platform. Unresolved references generate a warning. Repeated overrides are processed in order, so later entries matching the same platform overwrite earlier ones in that runtime; this is not an original MSTS duplicate policy.
+
+The Open Rails manual's **Stop Time at Stations** explicitly says it reads passenger numbers defined by the MSTS Activity Editor and describes boarding-time calculations. Those calculations depend on vehicle/passenger/platform state; the serialized count is not a guaranteed fixed stop duration. Do not copy derived dwell calculations back into `PlatformData`. Original accepted ranges, negative/sentinel handling, duplicate policy, and either-endpoint acceptance still need independent original evidence.
+
+All four families must retain their owning container, serialized order, unknown records, identity domain, and unresolved state. The read-only SCE observations are community content with unverified producer/modification history, not authenticated original MSTS distribution files; their byte identity is recorded in the [[source register|MSTS-Research-Sources#activity-placement-and-override-evidence]].
+
 ## Implementation differences
 
 Open Rails and FTS share the MSTS parser lineage and should be treated as one derived implementation source. TSRE5 independently parses and edits activity headers, services, traffic, events, objects, and timetables, corroborating the broad file organization. Agreement does not prove that every event or field was supported by original MSTS.
@@ -224,7 +327,7 @@ Notable boundaries include:
 
 - Open Rails-specific `ORTS` records and AI behavior options are extensions.
 - Parser defaults can differ for activity mode, fuel, voltage, duration, and optional groups.
-- Event outcomes and activity restricted-speed structures have richer support in later tools than the original MSTS behavior currently documented here.
+- Later tools differ in activation behavior, static-consist orientation, placement normalization, and consumption of parsed override records.
 - Filename references must be resolved relative to the route and shared `TRAINS` trees without replacing the raw serialized names.
 
 ## Validation checklist
@@ -237,6 +340,9 @@ Notable boundaries include:
 - Keep player service data distinct from AI traffic service data.
 - Preserve unknown records and Open Rails extension blocks separately from the original field model.
 - Retain raw time, speed, fuel, voltage, and difficulty values until units and defaults are confirmed.
+- Validate embedded formation vehicle UIDs separately from parent object/event IDs; retain source order, `Flip` markers, and non-Boolean `Direction` values.
+- Check horizontal endpoint arity and track resolution; keep runtime-generated temporary speedposts out of serialized route data.
+- Resolve failed-signal and platform passenger references by track-item type; report duplicates, unknown ranges, and unsupported runtime effects rather than deleting them.
 
 ## Open questions
 
@@ -245,9 +351,10 @@ Notable boundaries include:
 - Determine `CompleteActivity`, `Type`, `Mode`, `Duration`, `Difficulty`, and the two `Voltage` values.
 - Confirm the units and defaults for starting speed and fuel/resource fields.
 - Separate original MSTS events and outcome behavior from Open Rails extensions.
-- Document the exact relationship between embedded player timetable data and external `.srv` files.
+- Confirm original editor schedule regeneration and conflict handling between the documented embedded player schedules and `.srv` stop templates.
 - Measure how missing paths, services, traffic, consists, signals, and activity objects are handled by MSTS and the Route Editor.
 - Confirm original MSTS activation-level evaluation order, location tolerances, packed wagon identity allocation, duplicate-ID behavior, and repeated/conflicting outcome handling; derived behavior is documented above.
+- Resolve loose-consist direction values/anchor conventions, failed-signal effects, speed-zone path matching, and passenger override ranges/duplicates against original documentation or controlled experiments.
 
 ## Sources
 
@@ -258,6 +365,10 @@ Notable boundaries include:
 - FTS [`ActivityEvent.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/ActivityEvent.cs), [`TrainCar.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/TrainCar.cs), [event runtime](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Simulation/Activities/EventWrapper.cs), and [activity scheduling](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Simulation/Activities/Activity.cs): derived implementation contracts, not original-runtime confirmation.
 - TSRE5 [`ActivityEvent.cpp`](https://github.com/GokuMK/TSRE5/blob/master/ActivityEvent.cpp): independent parser/writer evidence for conditions, outcomes, flat wagon groups, spelling variants, and implementation-only differences.
 - Open Rails [Train Operation manual](https://open-rails.readthedocs.io/en/latest/operation.html), sections **Activity location events for other trains**, **No Halt by Activity Message Box**, and the activity-extension-file discussion, accessed 25 October 2026. These describe Open Rails features, not original MSTS extensions.
+- FTS [`Activity.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/Activity.cs), object/zone/failure/passenger models; [`TrainCar.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/TrainCar.cs), `TrainSet` / `Wagon`; runtime [`Simulator.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Simulation/Simulator.cs), `InitializeStaticConsists`; [`Activity.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Simulation/Activities/Activity.cs), `AddRestrictZones`; [`SignalEnvironment.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Simulation/Signalling/SignalEnvironment.cs), `ProcessPlatforms`; and [`RouteModelImportHandler.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/FreeTrainSimulator.Models.Imported/ImportHandler/TrainSimulator/RouteModelImportHandler.cs), temporary-speed import: derived grammar and consumption boundaries.
+- TSRE5 [`ActivityObject.cpp`](https://github.com/GokuMK/TSRE5/blob/master/ActivityObject.cpp), `load`, `save`, and `FailedSignalData::render`; [`Activity.cpp`](https://github.com/GokuMK/TSRE5/blob/master/Activity.cpp), family dispatch and passenger pairs; [`Consist.cpp`](https://github.com/GokuMK/TSRE5/blob/master/Consist.cpp), `save` and `initOnTrack`: independent grammar, reference, orientation, and placement evidence, inspected 25 October 2026.
+- Open Rails [Train Operation manual](https://open-rails.readthedocs.io/en/latest/operation.html), **Restricted speed zones defined in activities** and **Stop Time at Stations**, accessed 25 October 2026: published compatibility/boarding behavior, not a complete serialization specification.
+- Read-only SCE activity sample: provenance and byte identity under [[Activity placement and override evidence|MSTS-Research-Sources#activity-placement-and-override-evidence]].
 - [[Path files (`.pat`)|MSTS-Path-Files]], [[route definition (`.trk`)|MSTS-Route-Definition]], and [[MSTS content|MSTS-Content]]: related path, route, and content-tree contracts.
 
 See [[MSTS research source register|MSTS-Research-Sources]] for provenance and evidence classification.

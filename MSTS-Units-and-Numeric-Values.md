@@ -133,6 +133,8 @@ Do not normalize all of these into one `Time` type without preserving their gram
 
 FTS/Open Rails have distinct unsuffixed defaults for seconds, minutes, and hours. That behavior must be tied to the consuming field. Timetable pages should also distinguish serialized values from values derived by an editor, simulator, or schedule calculation.
 
+In the examined activity/traffic schedules, service starts and stop arrival/departure values are clock seconds from midnight, while activity time events use elapsed seconds in the derived runtime. The header's `StartTime` is a three-component clock tuple. The `.srv` nested stop template is not itself an arrival/departure schedule. See [[traffic schedule time domains|MSTS-Traffic-Files#schedule-fields-and-time-domains]] for evidence, reader differences, and unresolved midnight/sentinel behavior; do not normalize all these records to elapsed time.
+
 ## Dimensionless values
 
 Not every number is a physical measurement.

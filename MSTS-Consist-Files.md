@@ -18,24 +18,26 @@ A consist uses Kuju/SIMISA structured serialization. A simplified outline is:
 SIMISA...consist-signature...
 
 Train (
-    TrainCfg (
+    TrainCfg ( "configuration-id"
         Name ( consist-name )
-        Serial ( version )
+        Serial ( serial-value )
         MaxVelocity ( maximum-speed acceleration-factor )
         NextWagonUID ( next-uid )
         Durability ( value )
-        TcsParameters ( ... )
-        Wagon ( uid
-            Flip ( orientation )
-            WagonData ( folder vehicle-name )
+        ... optional metadata and extension records ...
+        Wagon (
+            Flip ( )
+            WagonData ( vehicle-name folder )
+            UiD ( local-vehicle-uid )
             ...
         )
-        Engine ( uid
-            Flip ( orientation )
-            EngineData ( folder vehicle-name )
+        Engine (
+            Flip ( )
+            EngineData ( vehicle-name folder )
+            UiD ( local-vehicle-uid )
             ...
         )
-        EOT ( uid ... )
+        ... producer-specific extension entries ...
     )
 )
 ```
@@ -49,12 +51,12 @@ The outline is illustrative, not a complete valid file. Detect the actual envelo
 | Record | Working interpretation | Evidence status |
 | --- | --- | --- |
 | `Name` | Consist display or reference name | FTS/Open Rails and TSRE5 evidence. |
-| `Serial` | Consist format/version value | Implementation field; accepted versions require corpus testing. |
+| `Serial` | Serialized revision/serial value | Do not assume a format-version selector; exact original semantics remain open. |
 | `MaxVelocity` | Two numeric values, commonly maximum speed and an acceleration-related factor | Corroborated by implementations; units, defaults, and calculation remain implementation-derived. |
 | `NextWagonUID` | Next UID allocated by an editor when adding a vehicle | Editor/serialization evidence; exact uniqueness scope remains open. |
 | `Durability` | Consist durability or wear value | Parsed by implementations; original semantics and scale are unresolved. |
-| `TcsParameters` | Train control-system configuration | Optional/producer-dependent structure; field meanings require vehicle and simulator experiments. |
-| `Wagon`, `Engine`, `EOT` | Ordered vehicle entries | The collection order represents the formation order; preserve it rather than sorting by UID. |
+| `ORTSTrainControlSystemParameters` | Train control-system parameter filename | Extension token recognized by the examined FTS reader; not evidence of original MSTS support. |
+| `Wagon`, `Engine`, extension entries such as `ORTSEOT` | Ordered vehicle entries | Preserve source order rather than sorting by UID. End-of-train extensions are not established as original MSTS grammar. |
 
 The exact root token spelling and whether all metadata records are required vary across producers. A preservation reader should retain an unknown root or child record rather than silently dropping it.
 
@@ -66,10 +68,10 @@ Each entry identifies a reusable vehicle definition through a folder and vehicle
 | --- | --- |
 | `Wagon` | Wagon vehicle entry. |
 | `Engine` | Engine vehicle entry, including powered vehicles and control vehicles where supported. |
-| `EOT` | End-of-train device or end vehicle entry; exact original behavior is producer-dependent. |
-| `uid` | Consist-local vehicle identifier. Do not assume it equals the position in the file. |
-| `Flip` | Vehicle orientation/reversal state. Preserve the raw value and do not infer the physical front solely from it. |
-| `WagonData` / `EngineData` | Folder and vehicle basename used to resolve the `.wag` or `.eng` file. |
+| `ORTSEOT` | Open Rails/FTS extension entry for an end-of-train device, using `EOTData`; not established as original MSTS support. |
+| `UiD ( integer )` | Child record carrying the consist-local vehicle identifier, not a positional header value. Do not assume it equals the position in the file. |
+| `Flip ( )` | Optional empty presence marker for source reversal. FTS and TSRE5 corroborate the empty body; absent is the other source state. Do not write an invented Boolean payload. |
+| `WagonData` / `EngineData` | Two strings: vehicle basename first, trainset folder second, selecting `.wag` / `.eng`. |
 
 A vehicle entry may contain additional records such as load-state data. The referenced vehicle file remains authoritative for physical properties, shape references, sounds, and cab configuration.
 
@@ -79,16 +81,19 @@ Composite vehicle names, implied extensions, owning folders, and resolution stat
 
 ```mermaid
 flowchart LR
-    ACT[activity.act] -->|Train_Config| CON[consist.con]
-    SRV[service.srv] -->|Train_Config| CON
-    TRF[traffic.trf] -->|service/consist data| CON
+    SRV[service.srv] -->|Train_Config| CON[consist.con]
+    ACT[activity.act] -->|service reference| SRV
+    ACT -->|embedded Train_Config| CFG[embedded TrainCfg]
+    TRF[traffic.trf] -->|service reference| SRV
     CON -->|Engine entry| ENG[vehicle.eng]
     CON -->|Wagon entry| WAG[vehicle.wag]
-    CON -->|EOT entry| EOT[end-of-train vehicle]
+    CON -->|ORTSEOT extension| EOT[end-of-train vehicle]
+    CFG -->|vehicle entries| ENG
+    CFG -->|vehicle entries| WAG
     ENG -->|CabViewFile| CVF[cabview.cvf]
 ```
 
-Services and activities refer to a consist by name, while the consist resolves each vehicle into the shared `TRAINS/TRAINSET/<folder>/` tree. Case handling, extension inference, alternate vehicle locations, and missing-vehicle behavior must be tested per producer. Preserve the serialized folder and basename independently from the resolved path.
+Services reference external consists by filename stem. Activity loose consists instead embed `Train_Config ( TrainCfg ( ... ) )`; that block is not an external `.con` reference. Both forms resolve vehicles into the shared `TRAINS/TRAINSET/<folder>/` tree. See [[activity objects and loose consists|MSTS-Activity-Files#activity-objects-and-loose-consists]] for parent IDs, placement, and source-versus-runtime orientation. Case handling, extension inference, alternate vehicle locations, and missing-vehicle behavior must be tested per producer. Preserve the serialized folder and basename independently from the resolved path.
 
 A consist-local vehicle UID, formation position, and vehicle filename are separate identities. See [[MSTS references, collections, and graphs|MSTS-References-Collections-and-Graphs]] for the shared rules on ordered collections, filename lookup, local identity domains, ambiguity, and unresolved targets.
 
@@ -119,7 +124,7 @@ The preserved `.eng`/`.wag` reference guide is useful for vehicle terminology an
 - Confirm the complete original `Train`/`TrainCfg` grammar, required records, and record ordering.
 - Establish the exact `MaxVelocity` values, units, defaults, and acceleration calculation.
 - Determine UID scope, zero/one-based conventions, and editor reuse behavior.
-- Document `Durability`, `TcsParameters`, EOT records, and optional load data from original content.
+- Document original `Durability` and load metadata; keep train-control-system and end-of-train extensions separate from original-content claims.
 - Confirm extension inference and behavior for missing or duplicate vehicle definitions.
 - Test whether flipped vehicles affect coupling, cab selection, sounds, and physics in MSTS or the Route Editor.
 
@@ -128,5 +133,6 @@ The preserved `.eng`/`.wag` reference guide is useful for vehicle terminology an
 - FTS [`ConsistFile.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Files/ConsistFile.cs) and [`TrainCar.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/TrainCar.cs): derived consist and vehicle-entry parsing.
 - Open Rails consist and vehicle format code in the [`Orts.Formats.Msts`](https://github.com/openrails/openrails/tree/master/Source/Orts.Formats.Msts) source tree: derived compatibility behavior.
 - TSRE5 consist and vehicle editor structures in the [TSRE5 repository](https://github.com/GokuMK/TSRE5): independent editor evidence.
+- TSRE5 [`Consist.cpp`](https://github.com/GokuMK/TSRE5/blob/master/Consist.cpp), `save(QString, QTextStream*)`, compared with FTS `TrainSet` / `Wagon` and the read-only SCE activity sample, inspected 25 October 2026: positional `TrainCfg` identifier, child `UiD`, empty `Flip`, basename/folder order, and embedded formations. Sample identity and provenance limits are in the [[activity placement source register|MSTS-Research-Sources#activity-placement-and-override-evidence]].
 - `*.eng and .wag file reference guide`, recorded in the [[MSTS research source register|MSTS-Research-Sources]]: community/primary-era vehicle documentation with unverified publisher provenance.
 - [[Activity files (`.act`)|MSTS-Activity-Files]], [[service files (`.srv`)|MSTS-Service-Files]], and [[traffic files (`.trf`)|MSTS-Traffic-Files]]: consuming operations contracts.

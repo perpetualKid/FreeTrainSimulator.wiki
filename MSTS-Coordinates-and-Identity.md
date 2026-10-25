@@ -58,6 +58,8 @@ The recurring records use these serialized orders:
 | World `Position` | `x y z` | Containing `.w` filename | Local placement only. Commonly paired with `QDirection` or `Matrix3x3`. |
 | `.trk` `RouteStart` | `tile-x tile-z local-x local-z` | Record | Horizontal start location; no serialized elevation or orientation. |
 | `.act` location-event `Location` | `tile-x tile-z local-x local-z radius` | Record | Horizontal trigger location plus radius; the fifth value is not elevation. See [activity trigger records](MSTS-Activity-Files#trigger-records). |
+| `.act` loose-consist `Tile` | `tile-x tile-z local-x local-z` | Record | Horizontal track-placement anchor; orientation is a separate `Direction` value. See [activity objects](MSTS-Activity-Files#activity-objects-and-loose-consists). |
+| `.act` speed-zone `StartPosition` / `EndPosition` | `tile-x tile-z local-x local-z` | Record | Two horizontal endpoints; no serialized elevation, radius, or per-zone speed. See [restricted-speed zones](MSTS-Activity-Files#restricted-speed-zones). |
 | `.mkr` `Marker` | `longitude latitude label category` | Record | Longitude and latitude are decimal degrees; projected tile/local position is derived editor state. |
 | `.pat` `TrackPDP` | `tile-x tile-z local-x local-y local-z flag-1 flag-2` | Record | Spatial path anchor plus two path/editor state values. It is not a world object. |
 | World `JNodePosn` | `tile-x tile-z local-x local-y local-z` | Record | Junction-related position inside a placed track object; repeated records can occur. |
