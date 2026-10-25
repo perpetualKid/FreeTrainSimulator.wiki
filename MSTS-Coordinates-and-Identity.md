@@ -77,7 +77,7 @@ MSTS uses several independent identity and index spaces:
 
 | Identity | Scope and base |
 | --- | --- |
-| World object `UiD` | Scalar ID local to one world tile. Use `(tile X, tile Z, UiD)` as the cross-file key. |
+| World object `UiD` | Scalar ID stored in a world object. `(tile X, tile Z, UiD)` is a common cross-file lookup tuple, but an observed route copy reuses that tuple across `TrackObj` and `Static`; retain the object type and diagnose collisions. |
 | TDB/RDB track-node index | One-based within the containing database; element zero is reserved by examined implementations. |
 | TDB/RDB track-item ID | Zero-based within the containing `TrItemTable`. |
 | Path point index | Zero-based within one file's `TrackPDPs` collection. |
@@ -128,7 +128,7 @@ Geometric coincidence does not establish identity. Two objects can occupy the sa
 - Keep serialized and runtime coordinate systems separate.
 - Preserve repeated locations such as `JNodePosn` in source order.
 - Retain redundant locations such as `TrItemRData`, `TrItemPData`, and section distance independently, even when they disagree.
-- Preserve scalar world UIDs, compound TDB `UiD` records, graph indices, and external section IDs as distinct types.
+- Preserve scalar world UIDs, compound TDB `UiD` records, graph indices, and external section IDs as distinct types; retain the world-object token when a tile/UID pair is ambiguous.
 - Diagnose out-of-range coordinates, dangling references, and conflicting redundant locations without destructive repair.
 
 ## Open questions

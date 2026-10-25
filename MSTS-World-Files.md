@@ -85,7 +85,7 @@ Most world object blocks can contain these common records:
 | `VDbId` | unsigned integer | Reference into view-database metadata; exact lifecycle remains incomplete. |
 | `StaticDetailLevel` | integer | Explicit object detail level where present. |
 
-`UiD` is not globally unique. The durable identity of a world object is at least `(tile X, tile Z, UiD)`. Other files that store only a world filename and UID rely on that pair.
+`UiD` is not globally unique across a route. `(tile X, tile Z, UiD)` is the usual cross-file lookup tuple, but a local SCE world-file sample contains the same tuple on a `TrackObj` and a separate `Static`. Retain the top-level object type and report ambiguous matches rather than collapsing every object into a dictionary keyed only by tile and UID. This one community-content observation does not establish whether the duplicate is accepted by MSTS or is an authoring error.
 
 This scalar world-object `UiD` must not be confused with a TDB node's compound `UiD (...)` record. The TDB record includes the world tile and world-object ID, an unresolved integer, a second tile/local position, and direction values. Its world-object component is what resolves to `UiD` in the target `.w` file.
 
@@ -136,6 +136,8 @@ The order and presence of common records can vary, and `Matrix3x3` can supply or
 
 TSRE5 independently parses and writes `CollideFlags` and optional `CollideFunction` for `CollideObject`. It uses bit 1 (`0x2`) of `CollideFlags` as a collision-disable switch and distinguishes function value 1 from other enabled values in its editor collision model. The complete MSTS bit layout, function enumeration, defaults, and runtime effects remain unresolved, so both numeric records must be retained without normalization. The current FTS/Open Rails world parser routes `CollideObject` through its ordinary static-object model and skips these two records; that is an implementation coverage gap, not evidence that the records are dispensable.
 
+A 2016 Elvas Tower discussion reports observed `CollideFlags` changes during Route Editor saves, including a `0x200` bit appearing after a second save. The participants explicitly say they do not know why; another post reports different bits when converting `Static` to `CollideObject` than when placing a collision object directly. Treat this as an unresolved community observation, not a rule for setting or clearing flags.
+
 Neither examined lineage exposes a gantry-specific child record in a world object. TSRE5 parses and writes `Gantry` through its static-shape class while retaining the top-level token. FTS/Open Rails parses it through a basic object class with an explicit TODO for real gantry handling. This supports the shared child layout only; it does not prove that MSTS assigns no special placement, electrification, or editor semantics to the object type. Route [[gantry configuration|MSTS-Gantry-Configuration]] and its `GantrySet`/`GantryTable` records are a separate authoring schema, not children of the world `Gantry` block.
 
 ## Forest objects
@@ -169,6 +171,8 @@ Both runtimes distribute trees across `Area`, rotate the area by the world orien
 
 FTS/Open Rails sets an internal `IsYard` property when `TreeTexture` is absent and omits such records from ordinary forest rendering. TSRE5 instead represents a missing texture as an empty string and can write a `Forest` without `TreeTexture`. This is evidence for a recognized textureless variant, but the original MSTS meaning of that variant, the term "yard," and the required remaining fields are not yet confirmed. Preserve omission separately from an explicitly empty string.
 
+The local SCE route copy contains 300 `Forest` records: 287 have `TreeTexture` and 13 omit it, while all 300 retain `Area`, `ScaleRange`, `Population`, and `TreeSize`. A second route copy contains 62,147 forest records, all with `TreeTexture`. The counts establish that omission occurs in one observed producer corpus, not why it occurs or whether original MSTS renders it as a yard. The Steam4me community tutorial *Creating Forests in MSTS Route Editor* describes authoring forest definitions through `FORESTS.DAT`, their appearance in a world file after placement, and the texture's seasonal-folder requirements; it does not resolve the textureless variant.
+
 ## Transfer objects
 
 A `Transfer` places one texture over a rotated rectangular region of terrain:
@@ -189,6 +193,8 @@ Transfer (
 Despite the record names, the derived FTS/Open Rails and independent TSRE5 renderers use `Width` and `Height` as the two horizontal dimensions of a terrain-following rectangle, not as horizontal width plus vertical elevation. Their geometry supports metres as the runtime interpretation. `FileName` identifies a route texture, not an `.s` shape; implementations resolve it through the route texture resources and map it across the rectangle.
 
 TSRE5 initializes newly created transfer regions to width 10, height 10, and texture `shadwrct.ace`. These are editor defaults, not established MSTS serialization defaults. FTS/Open Rails has no equivalent parser defaults: omitted dimensions remain zero in its model. Preserve absent records, explicit zeroes, and producer defaults as distinct states. The implementation renderers tessellate the rectangle against terrain, but tessellation spacing and seasonal-texture selection are runtime details rather than fields in this world-object grammar.
+
+All 29 `Transfer` records in the sampled SCE route include `Width`, `Height`, and `FileName`; the other sampled route contains no `Transfer` records. This is a small observed-content result and does not establish field requiredness or editor defaults.
 
 ## Static track objects
 
@@ -564,6 +570,12 @@ For a TDB `TrVectorSection`, validate:
 
 The relationship is not necessarily one TDB vector section to one world object. A compound `TrackShape` can contribute several geometry sections, so multiple consecutive `TrVectorSection` records can legitimately reference the same world tile, UID, and shape index.
 
+#### Local SCE corpus audit
+
+A read-only structural audit of one local SCE route copy found 114 `.w` tile files, all with filenames matching the signed-coordinate pattern, and 4,514 TDB vector-section records. Every referenced world tile file existed. Of the vector sections, 416 records (233 distinct tile/UID keys) had no matching `TrackObj`; among resolved references, the TDB shape index agreed with the world's `TrackObj.SectionIdx`. Sixty-three records stored a location tile different from the explicit world tile in that vector section. This is a corpus observation, not a claim that every absent world track object or redundant-coordinate disagreement is accepted by MSTS.
+
+The same route copy has one within-tile cross-type UID collision: `TrackObj` and `Static` both use UID 413 in the same world file. They have different placements and shape names. Preserve both records and report the ambiguous generic key; do not infer that their IDs are interchangeable or silently renumber either one. The route copy's producer and modification history are not authenticated. Sample hashes and the audit scope are recorded in the [[research source register|MSTS-Research-Sources#world-file-corpus-evidence]].
+
 For a TDB junction or end-node `UiD`, validate its world tile and world-object ID against the target object. Junction rendering in FTS matches a junction node to `TrackObj` by tile and UID. `JNodePosn`, TDB location fields, and the object's placement offer additional geometric checks, but exact MSTS tolerance and repair behavior still need controlled experiments.
 
 For world objects carrying `TrItemId` records, validate both values: the first selects the rail or road database and the second identifies the item in that database. Different object subtypes expect different numbers and kinds of linked items, so those rules belong to their subtype schemas.
@@ -580,7 +592,7 @@ Because Route Editor operations can change UIDs, an overlay can become stale eve
 
 - Validate the filename as `w` plus two signed six-digit tile coordinates plus `.w`.
 - Verify the root record is `Tr_Worldfile` after decoding the Kuju envelope.
-- Require each object `UiD` to be unique within its tile; diagnose duplicates without silently renumbering them.
+- Audit `UiD` collisions within each tile across object types; retain the object token, diagnose ambiguity, and do not silently renumber or merge records.
 - Retain object order, repeated records, unknown blocks, watermarks, and view-database metadata for round trips.
 - Require `Position` plus either `QDirection` or `Matrix3x3` for placed objects that need a transform.
 - Compare positions only after tile normalization and coordinate-system conversion.
@@ -595,7 +607,7 @@ Because Route Editor operations can change UIDs, an overlay can become stale eve
 - Resolve pickup and hazard links to their matching rail item types, retaining pickup configuration and TDB current-content data separately.
 - Preserve repeated sound-region links and compare their track type and rotation with the world object.
 - Resolve a car spawner's first two ordered selector-1 links to RDB `CarSpawnerItem` endpoints and verify a connected road route between them.
-- Preserve the top-level token for `Static`, `CollideObject`, and `Gantry`; retain collision records even when the active runtime ignores them.
+- Preserve the top-level token for `Static`, `CollideObject`, and `Gantry`; retain collision records even when the active runtime ignores them. Treat `CollideFlags` edits reported in community discussions as unresolved unless reproduced.
 - Resolve shape-backed scenery `FileName` values as shapes, but resolve `Forest.TreeTexture` and `Transfer.FileName` as route textures.
 - Require forest pair records to retain exactly two values and diagnose invalid population, scale, or dimensions without replacing their raw values.
 - Retain textureless forests, missing transfer dimensions, explicit zeroes, and repeated or unknown subtype records without applying editor defaults.
@@ -640,6 +652,8 @@ FTS retains Open Rails parser ancestry, so those projects are one derived implem
 
 - Stephen Dearne (SDTrains), [*A TDB Primer*, v1.2](https://archive.org/download/ukts-archive-files-22001-23000/UKTS_22427_UKTS_22427_TDBPrimer_V1.2.pdf), especially pages 4-8 and 27-31: worked TDB/world relationships and dynamic track. See the [[source register|MSTS-Research-Sources]] for identity and limitations.
 - Jim Ward, [Explaining MSTS' Route Folder Structure](https://trainsimulator.org/steam4me/tutorials/rt_fold.html), 22 April 2002, preserved copy updated 19 April 2010: operational distinction between terrain, placed world objects, TDB, and route `tsection.dat`.
+- Steam4me, [Creating Forests in MSTS Route Editor](https://trainsimulator.org/steam4me/tutorials/forests.html), community authoring tutorial, accessed 25 October 2026: `FORESTS.DAT` editor workflow, world-file placement, billboard textures, and seasonal texture directories. It is not a complete world-file schema or evidence for the meaning of omitted `TreeTexture`.
+- Elvas Tower forum thread, [“CollideFlags explanation”](https://www.elvastower.com/forums/index.php?/topic/29504-collideflags-explanation/), posts dated 6 and 8 December 2016: participants report Route Editor save/conversion changes to collision flags but explicitly leave their meaning unexplained. Do not treat the reports as a reproducible bit specification.
 - *How to Convert Files to Binary Format*, preserved Train Simulator authoring note: editable Unicode world files and `ffeditc` binary conversion. See the [[source register|MSTS-Research-Sources]] for preservation status and provenance limits.
 - TSRE5 and FTS source files linked in the implementation table above.
 
