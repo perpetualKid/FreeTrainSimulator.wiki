@@ -112,6 +112,14 @@ MSTS dynamic-track world objects contain five `TrackSection` slots. The route fi
 
 The leading integer in each route collection should be preserved rather than normalized blindly. Existing implementations label or produce it differently, and malformed or historically edited files are common. Consumers should enumerate the actual records, validate their IDs, and retain the original value for lossless round trips until its producer-specific rules are established experimentally.
 
+### Observed route collection headers
+
+Two read-only route copies demonstrate that the leading values are not safely interchangeable with observed record counts. In SCE, `TrackSections ( 882 ... )` contains 569 `TrackSection` records, while `SectionIdx ( 241 ... )` contains 232 `TrackPath` records. In FCP2022, the corresponding values are 1,088 versus 548 and 535 versus 534. The actual IDs are unique within each of these two sampled collections. These counts are local corpus observations, not proof that the header means an allocation bound or that the discrepancies are valid in every MSTS/Route Editor version. Keep the declared integer, actual cardinality, and explicit IDs separate.
+
+One independent editor implementation illustrates a possible producer convention. At TSRE5 commit [`af99c14`](https://github.com/GokuMK/TSRE5/blob/af99c14a9f42b6e0f02b7e1a4fd5c1e9f46dbecf/TSectionDAT.cpp), `saveRouteToStream` writes each leading value from the difference between route and global index limits, then emits only non-null entries in that range. Sparse ID ranges can therefore produce a header larger than the serialized child count. The same reader stores section and shape records at their explicit ID slots, so a duplicate ID replaces the earlier in-memory slot in that TSRE5 implementation. This is implementation evidence only: the sampled routes' producers are unknown, and it does not establish original MSTS or Route Editor behavior.
+
+Two small local test-route copies contain `TrackSections`/`SectionIdx` blocks with declared values but no following records. They establish an observed empty-block shape only; they do not establish that MSTS accepts such files or that an empty block has the same meaning as an absent block. Byte identities and provenance limits are in [[the research source register|MSTS-Research-Sources#car-spawner-and-track-section-corpus-evidence]].
+
 ## Index resolution and compatibility
 
 Three distinct references meet in `tsection.dat`:
@@ -135,6 +143,14 @@ Its compatibility notes report three practical outcomes:
 - routes depending on unmerged private definitions can fail to load with the standardized global file.
 
 The same notes warn that editing dynamic track before updating an older route can corrupt other dynamic-track sections. Their documented conversion workflow updates IDs in world files and rebuilds the TDB/RDB and item databases. This is community operational evidence, not a complete specification of MSTS's failure handling.
+
+#### Cross-file migration evidence
+
+A global index migration is not just a replacement of the global definition file. The same numeric domains are stored in several route files: TDB vector sections carry both geometry-section and shape indices; TDB junction nodes carry a shape index; world `TrackObj` records select global shapes; and world `Dyntrack` records carry a route-path index plus up to five inline section IDs. Route-local `TrackPath` entries, in turn, reference route-local section definitions. Keep these domains distinct even when their numeric values overlap.
+
+TSRE5's ID-repair path at pinned commit [`af99c14`](https://github.com/GokuMK/TSRE5/tree/af99c14a9f42b6e0f02b7e1a4fd5c1e9f46dbecf) demonstrates the cross-file scope in one independent editor implementation: it builds separate section and shape maps, adjusts route-local entries that collide with global ID ranges and their path references, then applies the maps to TDB vector-section fields and junction shapes, world `TrackObj` shape IDs, `Dyntrack` path IDs, and each non-sentinel inline section slot. This is evidence about TSRE5's conversion approach, not proof of an original MSTS migration algorithm or universal route acceptance.
+
+The standardized database project's published [README](https://github.com/perpetualKid/tsection.dat/blob/main/README.md#how-to-use) gives a separate community workflow for conversion before dynamic-track editing: back up the global file, use its referenced ID-updating utility for affected routes, work with uncompressed world files, remove generated TDB/RDB and item-database files (and their backups), then rebuild the track database. The project warns that editing dynamic track before updating an older route can corrupt other dynamic sections. Treat these instructions as project-specific community guidance; retain the route's original files and verify the required steps for the actual tool/version rather than assuming this is an MSTS specification.
 
 ### Community standardized database project
 
@@ -189,6 +205,7 @@ FTS retains Open Rails parser ancestry, so those two codebases constitute one de
 - Measure MSTS behavior for missing, duplicate, and out-of-range section and shape IDs.
 - Identify the exact index ranges reserved by each standardized global build and preserve its release history.
 - Test route conversion and dynamic-track edits in a controlled MSTS installation, recording which files the Route Editor rewrites.
+- Compare collection header values with actual records and references across more route producers; do not infer validity from a matching or mismatching count alone.
 
 ## Sources
 

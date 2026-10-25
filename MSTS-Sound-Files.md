@@ -137,6 +137,8 @@ Tr_WorldSoundFile (
 
 World `.w` files can also contain `Soundregion` objects. Do not merge `.ws` source records with `.w` sound regions without retaining their original file and object identity. The TDB `SoundRegionItem` payload has its own schema and must remain distinct from both world representations.
 
+TSRE5's editor places one item on a selected TDB vector node, then offers an expansion action that searches a rotated 60-unit segment around the world object for additional track intersections. It skips intersections closer than 0.5 units and additional positions on the initially selected vector node. These are editor-workflow thresholds, not `.ws` fields or verified MSTS tolerances. The coordinate unit interpretation and any original placement equivalent remain unconfirmed.
+
 ## References and lookup
 
 SMS and WAV references, owner-relative candidates, and fallback results follow [[MSTS names and resource lookup|MSTS-Names-and-Resource-Lookup]].

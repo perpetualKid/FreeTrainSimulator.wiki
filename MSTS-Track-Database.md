@@ -167,8 +167,10 @@ Crossover validation should check:
 1. Each member is referenced by exactly one vector node and its common location records resolve to a point on that node.
 2. `linked-item-id` is in range, is not the current item, selects another `CrossoverItem`, and that member links back to the current item.
 3. Both members use the same `shape-id`; disagreement should be reported while retaining both raw values.
-4. `shape-id` resolves to a `TrackShape`. When the definition supplies `CrossOverShape` and `XoverPts`, the two member locations should agree with one transformed crossover point within a documented tolerance.
+4. `shape-id` resolves to a `TrackShape`. When the definition supplies `CrossOverShape` and `XoverPts`, the two member locations should agree with one transformed crossover point within a documented tolerance. TSRE5's examined creation path transforms each declared point and asks its nearest-track lookup for candidates within `0.2` route-coordinate units; it creates a pair only when exactly two candidates are returned. This is a version-specific editor threshold and cardinality rule, not an MSTS tolerance or a universal validator cutoff.
 5. No world object claims either member through `TrItemId`. Unexpected links, orphan members, non-reciprocal pairs, and unresolved shape IDs should remain recoverable rather than being deleted or renumbered during validation.
+
+TSRE5's TDB validation reports missing crossover payloads and non-reciprocal links. Its optional auto-fix path can remove a reported item; that is a destructive editor policy, not a preservation rule. A read-only validator should report the broken pair and retain both records for repair decisions.
 
 ### Signal items
 
@@ -306,6 +308,8 @@ The same grammar is used in both databases. Database ownership is therefore exte
 | Road `.rdb` | 1 | Location of the crossing on a road vector node. |
 
 TSRE5 creates one TDB item and one RDB item for each rail-road intersection detected while authoring a crossing. It then writes the rail links followed by the road links in the world object. This establishes a useful pairing convention for that editor, but it does not prove that MSTS requires alternating or grouped order, exactly one pair, or equal rail and road counts in every serialized record. Readers should retain each link's selector and order.
+
+Locally preserved Route Editor guidance independently describes road/track overlap placement, a track-item marker for each track lane, stopping road traffic on the placed lane, and a second crossing on the opposite side for opposing traffic. It also describes an invisible crossing that still halts traffic. The notes do not define the TDB/RDB serialized pairing or say how "lane" maps to TSRE5's intersection count; preserve both accounts without treating them as identical. Source identities and provenance limits are recorded in [[the research register|MSTS-Research-Sources#level-crossing-authoring-evidence]].
 
 Level-crossing item validation should check:
 

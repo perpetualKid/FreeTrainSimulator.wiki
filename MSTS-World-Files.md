@@ -252,6 +252,8 @@ The inline geometry fields have the same meaning as the route dynamic-track gram
 
 `SectionIdx` selects the route `TrackPath` that orders the non-empty inline section IDs. It is therefore a dynamic shape/path index, while each inline `section-id` identifies one route-specific geometry definition. All five slots should be preserved, including empty or sentinel forms whose exact editor rules are not yet documented.
 
+These are separate index domains from global `TrackObj.SectionIdx` shape references. When changing a route's track-section index space, audit each `Dyntrack` path index and inline geometry ID against the route-root `tsection.dat`, and audit the corresponding TDB vector-section references as well. TSRE5's pinned ID-repair path remaps world dynamic-track path IDs and non-sentinel section IDs separately; see [[cross-file migration evidence|MSTS-Track-Sections#cross-file-migration-evidence]]. This describes an editor implementation, not an original MSTS migration rule.
+
 ## Signal objects
 
 A world `Signal` places one signal shape and links its enabled heads to `SignalItem` records in the [[track database|MSTS-Track-Database]]. See [[signals and signal scripting|MSTS-Signals-and-Scripting]] for the `sigcfg.dat`, shape-subobject, aspect, and logic layers:
@@ -382,6 +384,10 @@ The repeated links are operational data, not part of the world transform. A cros
 
 FTS/Open Rails derive `visible = (flags & 0x1) == 0` and `silent = !visible || (flags & 0x6) == 0x6`. TSRE5 labels the latter combination a silent MSTS workaround. These are implementation interpretations. They do not establish names for bits 1 and 2 separately, nor do they justify clearing either bit or discarding the second serialized `LevelCrData` value.
 
+Two locally preserved Route Editor notes add authoring context, but not a field-level specification. *How to Place and Modify Level Crossings* describes placing the crossing at a road/track overlap, one track-item marker per track lane, stopping road traffic on the placed road lane, and placing another crossing on the opposite side to stop traffic approaching from the other direction. It also says an invisible crossing can continue to function as a traffic stop. *How to Create a Level Crossing* describes animated gate pivots and the names `GATE1` through `GATE4`; it says the crossing animates in the game but not in the editor. These instructions support the object’s editor/operational role, but do not resolve whether the notes' "lane" maps one-to-one to TSRE5's detected rail-road intersection pairs or define timing, flag-bit, or `CrashProbability` semantics. See [[level-crossing authoring evidence|MSTS-Research-Sources#level-crossing-authoring-evidence]].
+
+In the examined TSRE5 editor revision, a newly constructed object initializes `LevelCrParameters` to `(30, 20)`, `CrashProbability` to `0`, the first `LevelCrData` value to `0`, and `LevelCrTiming` to `(60, 60, 4)`. These are editor-construction defaults only; they do not establish original MSTS defaults, units, or accepted ranges. The constructor does not establish a default for the second `LevelCrData` value.
+
 For each world level crossing, validate:
 
 1. Every repeated link is retained in source order and resolves through its own database selector.
@@ -509,6 +515,8 @@ The second `TrItemId` illustrates repetition rather than a required count. TSRE5
 
 The current FTS/Open Rails world parsers examined in this slice do not model `Soundregion`, although their TDB parser recognizes `SoundRegionItem`. TSRE5 is therefore the only implementation lineage currently supporting the complete cross-file contract here. Treat its behavior as independent implementation evidence, not as proof of fixed MSTS defaults, link count, or angular range.
 
+TSRE5's editor initializes a new sound region with a single selected TDB item, then its expansion action searches along a rotated 60-unit segment (30 units to either side of the placed object) for additional track intersections. It skips a returned intersection closer than 0.5 units and skips additional positions on the initially selected vector node. These are parameters of that editor workflow, not serialized range fields or verified MSTS placement tolerances. Do not use them to reject or normalize other sound-region link sets.
+
 For these object types, validate:
 
 1. Every link retains its database selector and resolves to the expected item type.
@@ -572,7 +580,9 @@ The relationship is not necessarily one TDB vector section to one world object. 
 
 #### Local SCE corpus audit
 
-A read-only structural audit of one local SCE route copy found 114 `.w` tile files, all with filenames matching the signed-coordinate pattern, and 4,514 TDB vector-section records. Every referenced world tile file existed. Of the vector sections, 416 records (233 distinct tile/UID keys) had no matching `TrackObj`; among resolved references, the TDB shape index agreed with the world's `TrackObj.SectionIdx`. Sixty-three records stored a location tile different from the explicit world tile in that vector section. This is a corpus observation, not a claim that every absent world track object or redundant-coordinate disagreement is accepted by MSTS.
+A read-only structural audit of one local SCE route copy found 114 `.w` tile files, all with filenames matching the signed-coordinate pattern, and 4,514 TDB vector-section records. A later field-offset check confirmed the first two values of each fixed-width section record are the geometry-section ID and shape ID; the following values include world tile X/Z and world UID. For one independently readable text tile, `w-006111+015146.w`, all 109 TDB vector-section records resolve by tile/UID to a world `TrackObj`, and all 109 shape IDs agree with `TrackObj.SectionIdx`.
+
+An earlier whole-route scan reported 416 records (233 distinct tile/UID keys) without a matching `TrackObj`, and 63 records with different explicit world and location tile coordinates. Those aggregate counts have not been reproduced with the corrected field mapping and a complete decoder for the route's packed world files; the prior claim that all resolved shape IDs agreed is withdrawn. Treat the counts as provisional leads, not established mismatches or proof of an MSTS tolerance violation. The original scan searched for `TrackObj` records only and did not classify alternate world object types or compare transformed geometry and path offsets.
 
 The same route copy has one within-tile cross-type UID collision: `TrackObj` and `Static` both use UID 413 in the same world file. They have different placements and shape names. Preserve both records and report the ambiguous generic key; do not infer that their IDs are interchangeable or silently renumber either one. The route copy's producer and modification history are not authenticated. Sample hashes and the audit scope are recorded in the [[research source register|MSTS-Research-Sources#world-file-corpus-evidence]].
 
