@@ -295,6 +295,37 @@ Brake_Train ( minimum maximum step initial
 
 The OR physics manual's **Open Rails Braking** distinguishes a controller's graduated-release notch capability from the car valve's ability to perform graduated release. One does not guarantee the other. Engine reservoir/compressor/ejector records, brake-pipe propagation, full notch-function grammar, scripted-controller extensions, and dynamic/air brake blending require separate coverage. See [[pneumatic and controller evidence|MSTS-Research-Sources#pneumatic-brake-and-controller-evidence]].
 
+### Engine-side air supply and pipe propagation
+
+The recovered guide places the following air-supply records in the powered `Engine` block. Its publisher is unverified, so treat the descriptions as a historical reference rather than a proven MSTS contract. The separate common-`Wagon` brake-response records above describe a vehicle's reservoirs, cylinder response, and rates; they are not the locomotive's main reservoir or compressor.
+
+| `Engine` record | Guide description | Examined FTS reader |
+| --- | --- | --- |
+| `AirBrakesMainResVolume` | Main air-brake reservoir volume, ft³ | Reads volume with ft³ as the default and stores normalized m³. |
+| `AirBrakesMainMaxAirPressure` | Maximum main-reservoir pressure; compressor stops at the threshold | Reads pressure with PSI as the default. |
+| `AirBrakesCompressorRestartPressure` | Pressure threshold below which the compressor restarts; guide recommends 5-10 PSI below maximum pressure | Reads pressure with PSI as the default. The guide's suggested difference is not an enforced range in the inspected parser. |
+| `AirBrakesAirCompressorPowerRating` | Name says “power rating,” but the guide prose describes a filling rate in ft³/s | FTS reads a volume with ft³ default into a property named as a volumetric rate. The name/prose/unit dimensional mismatch should be retained, not silently corrected. |
+| `AirBrakesIsCompressorElectricOrMechanical` | `0` electric, `1` mechanical | FTS reads an integer and treats `1` as mechanical. |
+| `AirBrakeMaxMainResPipePressure` | Maximum main-reservoir-pipe pressure; guide says zero is ignored | FTS reads PSI-default pressure. Do not confuse it with `BrakePipeVolume` or a train-pipe service pressure. |
+| `TrainPipeLeakRate` | Air leakage rate, PSI/s, associated with a vehicle | FTS reads an air pressure-rate value with PSI/s default. This evidence does not settle leakage ownership or original train-level aggregation. |
+| `VacuumBrakesVacuumPumpResistance` | Vacuum-pump resistance force, newtons | FTS reads force; this is not itself a vacuum level, reservoir volume, or pressure-change rate. |
+
+This separates three different quantities: locomotive main-reservoir capacity/pressure, the compressor's charging behavior, and the connected train brake-pipe volume/pressure response. FTS marks wagon `BrakePipeVolume` as Open Rails-specific; it reads it in ft³ and normalizes it, while the AirSinglePipe model constructs a fallback pipe volume from car length when that extension is absent. Preserve the raw owner and token: equal-looking pressure values on engine controller settings and wagon brake-system records do not thereby share a system boundary.
+
+In the examined FTS runtime, a mechanical diesel/control-vehicle compressor may scale its charge rate by diesel-engine RPM. Compressor on/off events are tied to restart/max-reservoir thresholds and auxiliary power; connected air-pipe pressure changes are propagated between adjacent cars subject to hose and angle-cock state, with pipe volumes affecting pressure redistribution. This is a description of the inspected FTS model only. It is not evidence that MSTS used the same propagation algorithm or consumed each field identically.
+
+The guide's small/large vacuum-ejector records connect steam-use and vacuum-achievement quantities to steam-brake operation; the separate electric/mechanical vacuum-pump resistance field is a force. FTS parses selected ejector consumption records in the engine steam path and parses `VacuumBrakesVacuumPumpResistance` as force, but the available evidence does not establish original vacuum-reservoir defaults, pump/ejector interaction, or a full pressure-propagation model. Keep air compressor, vacuum pump, steam ejector, and wagon brake response separate in schemas and units.
+
+### Brake-controller function tokens
+
+`Brake_Train`, `Brake_Engine`, and `Brake_Brakeman` notches are ordered controller states, not a universal brake-valve enum. The recovered parameter guide establishes tuple shape and increasing positions; a community Open Rails brake-controller guide maps named valve positions to token strings and explicitly warns that the sequence is brake-valve-specific. Its G-6 example uses `TrainBrakesControllerOverchargeStart` with the visible label “Release,” whereas its A-6 automatic-valve table uses `TrainBrakesControllerReleaseStart` for “Release” and `TrainBrakesControllerRunningStart` for “Running.” These are documented profile examples, not proof that one token name has a universal prototype meaning.
+
+The same community guide describes G-6 positions **Release**, **Running**, **Lap**, and **Emergency**, and the A-6/ET automatic and independent controllers include differing release, lap, slow/fast application, and service functions. `ORTSLabel` is a display label for the cab/controller presentation; do not substitute it for the notch function token. Preserve the complete ordered token sequence, values, smooth flags, labels, and controller owner.
+
+FTS's `MSTSNotchController` strips optional `TrainBrakesController`, `EngineBrakesController`, or `BrakemanBrakesController` prefixes and maps a finite set of suffixes to its runtime states, including release/running/lap, service/emergency, vacuum, straight-brake, overcharge, and SME variants. An unknown function is logged and represented by a dummy state in that model. FTS also consumes the `NumNotches` integer but builds its list from the following records; neither behavior establishes MSTS's acceptance/count rules. Use the source register's derived-reader link for the exact FTS mapping; retain unrecognized source strings in preservation tools rather than normalizing them to this runtime enum.
+
+For schema interpretation, first resolve the control owner (`Brake_Train` vs. `Brake_Engine` vs. `Brake_Brakeman`), then the function token and ordered position, then the active `BrakeSystemType` and vehicle-side response records. A controller notch does not, on its own, define a brake-pipe pressure, and a valve's graduated/self-lapping state does not prove every car brake valve supports graduated release.
+
 ## Engine-specific records
 
 The engine block's child `Type` selects additional records and runtime subsystems, conventionally `Steam`, `Diesel`, or `Electric` in the historical guide. `Control` is producer-dependent; the selector is not the positional engine identity.
@@ -552,7 +583,7 @@ A cab-view file (`.cvf`) describes 2D panel views and their interactive/display 
 
 ### CVF root and view slots
 
-The observed file uses the `Tr_CabViewFile` root and `SIMISA@@@@@@@@@@JINX0h0t______` text signature. One sample shows three repeating view groups, followed by `EngineData` and `CabViewControls`; the community BNF describes this same ordering and exactly three slots. FTS instead appends every encountered `CabViewFile`, `Position`, and `Direction` to separate lists. Keep the sample and BNF evidence distinct: neither proves that every producer is limited to exactly three slots or that arbitrary root-record reordering is valid.
+The inspected 380 sample and two files from a public TGV Atlantique Open Rails pack use the `Tr_CabViewFile` root and `SIMISA@@@@@@@@@@JINX0h0t______` text signature. Each has three repeating view groups, followed by `EngineData` and `CabViewControls`; the community BNF describes this same ordering and exactly three slots. A separate parser-support fixture has one view group, but is not documented as an MSTS-tested file. FTS instead appends every encountered `CabViewFile`, `Position`, and `Direction` to separate lists. Keep the sample and BNF evidence distinct: this small comparison shows producer/fixture variation, but neither proves that every producer is limited to exactly three slots or that arbitrary root-record reordering is valid.
 
 ```text
 Tr_CabViewFile (
@@ -643,6 +674,20 @@ FTS/Open Rails 3D-cab support also loads an extended CVF alongside a cab shape; 
 
 For field inventory and evidence limits, see [[cab-view schema evidence|MSTS-Research-Sources#cab-view-schema-evidence]].
 
+### Passenger interiors and 3D driver cabs
+
+These are separate content paths, even though both can involve a 3D shape and a camera viewpoint:
+
+| View | File/record path | What the evidence supports |
+| --- | --- | --- |
+| 2D driver cab | `.eng` `Engine/CabView` reference to a `.cvf` in `CABVIEW/`; panel and control artwork are separate image resources | The `.cvf` stores view/camera entries and control declarations. The examined FTS loader tries a sibling `_rv.cvf` for a second view; this is derived lookup behavior, not an MSTS guarantee. |
+| Passenger/interior view | `.wag` `Inside` block, including `PassengerCabinFile` and `PassengerCabinHeadPos`; optional `RotationLimit`, `StartDirection`, and sound | The preserved passenger-view authoring note describes a 3D passenger shape with camera placement in the `.wag`. FTS parses each `Inside` block into passenger-viewpoint state. It is not the driver's `.cvf` cab. |
+| Extended 3D driver cab | Open Rails `.eng`/common `Wagon` `ORTS3DCab` block, with `ORTS3DCabFile`, `ORTS3DCabHeadPos`, and optional orientation/rotation records; shape and related resources conventionally under `CABVIEW3D/` | Open Rails documentation describes an `.s` cab shape, associated textures, and a same-basename `.cvf`; if that CVF is absent, it falls back to the 2D cab's CVF. The CVF provides instrument definitions that are matched to named parts in the shape; repeated instruments are distinguished by their order. This is an Open Rails extension, not a base MSTS schema. |
+
+FTS's examined 3D-cab loader searches for the shape in `CABVIEW3D/`, first looks for a same-stem `.cvf` there, then tries the vehicle's declared cab-view basename in `CABVIEW3D/`, and finally in `CABVIEW/`. It builds the 3D view only when the shape and a usable CVF are found. These are FTS resolution steps; they should not be generalized to original MSTS. The FTS parser reads `ORTS3DCabHeadPos` with its distance category and reads `RotationLimit`/`StartDirection` as unitted vectors, but this does not establish source-unit or axis conventions for the original formats.
+
+The TGV Atlantique pack's public files illustrate why the paths must remain distinct: its 2D cab CVFs are stored in `CABVIEW/`, while the locomotive folder also contains `CABVIEW3D/` shape and instrument resources. The pack README identifies it as Open Rails rolling stock. That is evidence of a real community package layout, not evidence that the layout or `ORTS3DCab` records belong to original MSTS.
+
 ## Cross-file relationships
 
 Vehicle-folder, shape, cab, sound, texture, and variant references follow [[MSTS names and resource lookup|MSTS-Names-and-Resource-Lookup]].
@@ -705,7 +750,7 @@ Numeric storage, defaults, optional blocks, cab-view lookup, freight animation m
 - Separate original records from Open Rails extensions and runtime-generated defaults.
 - Confirm original bare-mass/alternative-suffix handling, inertia variants/defaults, and centre-of-gravity ranges without copying modern clamps into the source schema.
 - Resolve original spring damping/stiffness unit wording, buffer consumption, coupling end assignment/type enforcement, brake vocabulary variants, and duplicate equipment/force behavior.
-- Complete original pneumatic defaults, pressure-reference conventions, volume/ratio precedence, controller notch functions, and compressor/ejector/propagation records.
+- Confirm original pneumatic defaults, pressure-reference conventions, volume/ratio precedence, and whether compressor, leak, ejector, and pipe-propagation behavior matches the derived FTS/Open Rails models; establish original `Notch` function acceptance and semantics beyond profile-specific community examples.
 
 ## Sources
 

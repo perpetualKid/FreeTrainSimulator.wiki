@@ -107,6 +107,8 @@ The external `.trf` service start is read as a plain integer by FTS; arrival/dep
 
 Midnight crossing, values above 86400, negative/sentinel values, fractional truncation, and conflicting header/schedule starts need original-content or runtime confirmation. Preserve raw values and report anomalies instead of wrapping modulo one day or converting all fields to elapsed seconds.
 
+A 2015 Elvas Tower community thread reports an Open Rails 3190 workaround for an AI service that should start after midnight: add 86400 seconds to the positional start value in the activity's AI `Service_Definition`. The thread author reports that changing `480` (00:08) to `86880` made the train appear; the advice explicitly says MSTS acceptance was not tested. This is evidence for one Open Rails activity-AI case, not a universal rollover rule for `.act` player schedules, `.trf` stop times, or original MSTS.
+
 Scheduled times are not necessarily actual departure times. The Open Rails manual's **Stop Time at Stations** describes passenger loading and states explicitly that honoring scheduled AI departure time is an improvement over MSTS. Do not transfer that behavior to the original simulator merely because the same records exist.
 
 ## Grouping and preservation
@@ -116,7 +118,7 @@ The repeated stop fields are flat siblings, not a count-prefixed table or `Stati
 - FTS creates a schedule item when it encounters `PlatformStartID`, using the current arrival, departure, skip, and distance values. Those accumulators are initialized once per service, not cleared after each item; omitted fields can carry prior values.
 - FTS activity AI performance groups similarly commit on `PlatformStartID`, using the current efficiency, skip, and distance values.
 - TSRE5 loads separate vectors for each field and writes aligned groups in arrival/departure/skip/distance/platform order (or efficiency/skip/distance/platform for activity metadata). This corroborates ordinary output order, not acceptance of arbitrary incomplete/reordered groups.
-- The external schedule constructor in FTS corrects negative arrival/departure times using the service start and companion time, with diagnostics. Its player-schedule constructor does not use that same correction path. Corrections are runtime model behavior, not source values to overwrite during preservation.
+- The external schedule constructor in FTS corrects any negative parsed integer arrival/departure value using the service start and companion time, with diagnostics: a negative arrival becomes the earlier of a nonnegative departure and service start (or service start when departure is also negative); a negative departure becomes the later of arrival and service start. Its player-schedule constructor does not use that same correction path. The reader first converts its time value to an integer, so this behavior is about the resulting model value, not necessarily every negative fractional token. A negative value is not preserved as an opaque sentinel by this FTS path, but that does not establish the original MSTS meaning of `-1` or other negative values. Corrections are runtime model behavior, not source values to overwrite during preservation.
 
 Keep source order, duplicates, missing fields, raw values, and group boundaries. Validate vector lengths and paired stop identities before deriving rows; a parser's successful load is not a lossless round trip or proof of original-editor acceptance. Do not deduplicate platform visits or replace schedules from the `.srv` template.
 
