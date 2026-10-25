@@ -136,7 +136,7 @@ The order and presence of common records can vary, and `Matrix3x3` can supply or
 
 TSRE5 independently parses and writes `CollideFlags` and optional `CollideFunction` for `CollideObject`. It uses bit 1 (`0x2`) of `CollideFlags` as a collision-disable switch and distinguishes function value 1 from other enabled values in its editor collision model. The complete MSTS bit layout, function enumeration, defaults, and runtime effects remain unresolved, so both numeric records must be retained without normalization. The current FTS/Open Rails world parser routes `CollideObject` through its ordinary static-object model and skips these two records; that is an implementation coverage gap, not evidence that the records are dispensable.
 
-Neither examined lineage exposes a gantry-specific child record in a world object. TSRE5 parses and writes `Gantry` through its static-shape class while retaining the top-level token. FTS/Open Rails parses it through a basic object class with an explicit TODO for real gantry handling. This supports the shared child layout only; it does not prove that MSTS assigns no special placement, electrification, or editor semantics to the object type. Route `gantry.dat` and its `GantrySet`/`GantryTable` records are a separate authoring/configuration schema, not children of the world `Gantry` block.
+Neither examined lineage exposes a gantry-specific child record in a world object. TSRE5 parses and writes `Gantry` through its static-shape class while retaining the top-level token. FTS/Open Rails parses it through a basic object class with an explicit TODO for real gantry handling. This supports the shared child layout only; it does not prove that MSTS assigns no special placement, electrification, or editor semantics to the object type. Route [[gantry configuration|MSTS-Gantry-Configuration]] and its `GantrySet`/`GantryTable` records are a separate authoring schema, not children of the world `Gantry` block.
 
 ## Forest objects
 
@@ -435,6 +435,8 @@ These world objects own point items in the rail TDB. Their visible transform and
 
 ### Pickup objects
 
+See [[pickup authoring and configuration|MSTS-Pickup-Configuration]] for shape hierarchy, catalog selectors, and the distinction between configured capacity and current content.
+
 ```text
 Pickup (
     UiD ( object-id )
@@ -465,18 +467,20 @@ Current quantity is not stored in `PickupCapacity`; TSRE5 reads and edits it thr
 
 ### Hazard objects
 
+The resource chain and animation definition are documented in [[hazard configuration|MSTS-Hazard-Configuration]].
+
 ```text
 Hazard (
     UiD ( object-id )
     TrItemId ( database-id item-id )
-    FileName ( shape-file.s )
+    FileName ( hazard-definition.haz )
     Position ( x y z )
     QDirection ( x y z w )
     VDbId ( id )
 )
 ```
 
-An ordinary hazard has no subtype-specific world payload beyond its shape, transform, and one rail link. The link normally selects database 0 and a TDB `HazzardItem`; note the spelling difference between the world and TDB tokens. TSRE5 validates the selected type, while the Open Rails parser reads but discards the database selector. Preservation tools must retain both link values.
+An ordinary hazard has no subtype-specific world payload beyond its definition filename, transform, and one rail link. The definition supplies the animated shape and behavior; its own `FileName` has a different target type. TSRE5 attempts to load the placed filename directly as a shape, an implementation disagreement that must not erase this indirection. The link normally selects database 0 and a TDB `HazzardItem`; note the spelling difference between the world and TDB tokens. TSRE5 validates the selected type, while the Open Rails parser reads but discards the database selector. Preservation tools must retain both link values.
 
 ### Sound-region objects
 

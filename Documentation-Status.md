@@ -44,6 +44,9 @@ This page is the source of truth for wiki coverage. Use it to track which topics
 | MSTS knowledge | Route Editor reference files (`.ref`) | Partial | [Route Editor Reference Files](MSTS-Reference-Files) | Route-root naming, count-free object catalog, original object types and fields, selector grouping, resource-kind boundaries, and TSRE5 extensions are documented; envelope, extension provenance, and editor tolerance remain incomplete. |
 | MSTS knowledge | Route Editor marker files (`.mkr`) | Partial | [Route Editor Marker Files](MSTS-Marker-Files) | Exact Unicode envelope, longitude/latitude/label/category grammar, decimal-degree conversion, optionality, and editor role are documented; malformed-input behavior and category appearance remain incomplete. |
 | MSTS knowledge | Experimental validation | Partial | [Validation Experiments](MSTS-Validation-Experiments) | Reproducible protocols and matrices for static corpus checks and MSTS/Route Editor tests are documented; controlled execution results are not yet recorded. |
+| MSTS knowledge | Hazard configuration (`.haz`) | Partial | [Hazard Configuration](MSTS-Hazard-Configuration) | Definition grammar, animation ranges, documented movement, worker alternative, resource indirection, and implementation disagreements; envelope and original-runtime confirmation remain open. |
+| MSTS knowledge | Pickup authoring and configuration | Partial | [Pickup Configuration](MSTS-Pickup-Configuration) | Primary-era shape conventions, catalog selectors, numeric category boundaries, world capacity versus TDB current content, and editor losses; original units and animation controls remain open. |
+| MSTS knowledge | Gantry configuration (`gantry.dat`) | Partial | [Gantry Configuration](MSTS-Gantry-Configuration) | Nested catalog, styles, spacing/span distinction, community placement behavior, observed variants, and world boundaries; original tolerances and exact placement algorithm remain open. |
 | MSTS knowledge | World files (`.w`) | Partial | [World Files](MSTS-World-Files) | Tile/object identity, shape-backed scenery, forests, transfer regions, track-bearing records, and major interactive schemas documented; uncertain fields, original behavior, and `.ws` coverage remain. |
 | Tooling | Toolbox | Partial | [[Toolbox]] | Page exists, but needs usage and workflow coverage. |
 | Localization | Translations | Partial | [[Translations]] | Page exists, but needs contributor workflow and conventions. |
@@ -52,6 +55,8 @@ This page is the source of truth for wiki coverage. Use it to track which topics
 | News-linked feature | Dispatcher View | Planned | n/a | Should explain view concepts, controls, and use cases. |
 
 ## Next documentation priorities
+
+Deepen the existing signaling and operations schemas next. The initial route-support batch now includes gantry configuration; the experiments below support specific unresolved claims rather than blocking new documentation.
 
 1. Execute the [validation experiments](MSTS-Validation-Experiments) for `tsection.dat` collection bounds, duplicate IDs, and dynamic-track conversion against original content and the MSTS Route Editor.
 2. Confirm world-file scenery, forest, transfer, and existing rail/road `TrItemId` semantics against original content or controlled MSTS/Route Editor experiments.

@@ -66,7 +66,7 @@ TSRE5 also reads and writes the following root records. Their names and serializ
 | `PassengerRuleSet` | numeric value | Stored as an integer-like selector. The selected external resource and valid range remain unresolved. |
 | `FreightRuleSet` | numeric value | Stored as an integer-like selector. The selected external resource and valid range remain unresolved. |
 | `SignalSet` | numeric value | Stored as an integer-like selector; relationship to route signal configuration remains unresolved. |
-| `GantrySet` | numeric value | Stored as an integer-like selector; relationship to `gantry.dat` remains unresolved. |
+| `GantrySet` | numeric value | Stored as an integer-like selector; relationship to the [gantry catalog](MSTS-Gantry-Configuration) remains unresolved. |
 | `Era` | numeric value | Route-era selector or category by name; exact values and consumers remain unresolved. |
 | `TerrainErrorScale` | numeric value | Terrain-related scale retained by TSRE5; exact runtime effect and unit remain unresolved. |
 | `TempRestrictedSpeed` | numeric value | FTS/Open Rails parses this with its speed-unit conversion, while TSRE5 stores a raw floating-point value. This supports a speed interpretation, not the serialized unit or default. |
