@@ -58,6 +58,8 @@
 - [[Route Definition (.trk)|MSTS-Route-Definition]]
 - [[Path Files (.pat)|MSTS-Path-Files]]
 - [[Activity Files (.act)|MSTS-Activity-Files]]
+	- [[Event triggers and wagon tasks|MSTS-Activity-Files#trigger-records]]
+	- [[Outcomes and activation|MSTS-Activity-Files#outcomes-and-activation]]
 - [[Service Files (.srv)|MSTS-Service-Files]]
 - [[Traffic Files (.trf)|MSTS-Traffic-Files]]
 - [[Consist Files (.con)|MSTS-Consist-Files]]

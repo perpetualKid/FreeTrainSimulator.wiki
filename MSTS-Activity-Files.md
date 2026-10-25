@@ -8,6 +8,7 @@ The schema below is reconstructed from Open Rails and FTS format code, with TSRE
 
 - **Structure:** [Serialization](#serialization) · [Header](#activity-header) · [Activity file block](#activity-file-block)
 - **Integration:** [Player and AI services](#player-and-ai-services) · [Events and objects](#events-and-objects)
+- **Events:** [Trigger records](#trigger-records) · [Action conditions and wagon references](#action-conditions-and-wagon-references) · [Outcomes and activation](#outcomes-and-activation) · [Extension boundaries](#event-extension-boundaries)
 - **Preservation:** [Validation](#validation-checklist) · [Open questions](#open-questions) · [Sources](#sources)
 
 ## Serialization
@@ -46,9 +47,9 @@ The exact signature, text encoding, and binary representation must be detected f
 | `Difficulty` | Activity difficulty value | Parsed by implementations; scale and runtime effect remain uncertain. |
 | `Animals` / `Workers` | World population or activity-scene counts | Implementation fields; original use and units are unresolved. |
 | `FuelWater`, `FuelCoal`, `FuelDiesel`, `FuelWood`, `FuelSand` | Initial fuel or resource percentages/values | Implementation evidence; presence and semantics vary by vehicle and producer. |
+| `Voltage` | Two-value electrical state/reference | The second value remains unresolved. |
 
 Activity logical IDs, operation filenames, implied extensions, and resolution states follow [[MSTS names and resource lookup|MSTS-Names-and-Resource-Lookup]].
-| `Voltage` | Two-value electrical state/reference | The second value remains unresolved. |
 
 Open Rails adds header and activity options that are not evidence of original MSTS, including population-file references and AI level-crossing horn settings. Preserve such records under an explicit extension layer.
 
@@ -88,19 +89,132 @@ A player activity normally selects one player service. That service connects a c
 
 These links cross several file-local identity domains. Apply the common resolution states and filename-reference preservation rules in [[MSTS references, collections, and graphs|MSTS-References-Collections-and-Graphs]] rather than reducing them to resolved paths alone.
 
-Detailed `.srv` and `.trf` schemas belong on separate pages because those files can be reused by more than one activity and are not merely nested activity records. See [[service files (`.srv`)|MSTS-Service-Files]] and [[traffic files (`.trf`)|MSTS-Traffic-Files]] when those pages are available.
+Detailed `.srv` and `.trf` schemas belong on separate pages because those files can be reused by more than one activity and are not merely nested activity records. See [[service files (`.srv`)|MSTS-Service-Files]] and [[traffic files (`.trf`)|MSTS-Traffic-Files]].
 
 ## Events and objects
 
 The examined activity implementations group events into three broad categories:
 
-- `EventCategoryAction`: an action such as a stop, speed restriction change, consist spawn, signal failure, pickup, load/unload operation, or outcome trigger;
-- `EventCategoryLocation`: activation after the player or another train reaches a location or radius; and
-- `EventCategoryTime`: activation at an absolute or activity-relative time.
+- `EventCategoryAction`: tests a condition such as wagon assembly, pickup, station stops, or reaching a speed;
+- `EventCategoryLocation`: tests reaching a configured location, optionally while stopped; and
+- `EventCategoryTime`: tests an elapsed-time threshold in the examined derived runtime.
 
-Events commonly carry an identifier, activation level, and outcome links or messages. Open Rails supports additional event actions, sound references, weather changes, and outcome behavior. Those capabilities should be documented as implementation extensions until original MSTS activity files or controlled experiments establish otherwise.
+An action **condition** is not the same as an outcome **effect**. Do not classify all scenario objects, restrictions, signal failures, or later runtime commands as original action-event types.
+
+Events commonly carry an identifier, activation level, and outcome links or messages. FTS/Open Rails and TSRE5 corroborate the structural records below. Their runtime interpretations remain implementation evidence, not newly reproduced MSTS experiments.
 
 Activity objects can refer to consists, signals, platforms, hazards, speed zones, and world coordinates. Their IDs and coordinates should be retained even if the referenced route item or world object cannot currently be resolved.
+
+### Trigger records
+
+`Events` contains repeated category blocks without a leading count in the examined readers. The following is a structural illustration, not a mandatory-field template:
+
+```text
+Events (
+    EventCategoryLocation (
+        EventTypeLocation ( )
+        ID ( event-id )
+        Activation_Level ( level )
+        Name ( "event name" )
+        Location ( tile-x tile-z local-x local-z radius )
+        TriggerOnStop ( boolean-value )
+        Outcomes ( ... )
+    )
+    EventCategoryTime (
+        ID ( event-id )
+        Activation_Level ( level )
+        Time ( elapsed-time )
+        Outcomes ( ... )
+    )
+    EventCategoryAction (
+        EventTypeReachSpeed ( )
+        ID ( event-id )
+        Activation_Level ( level )
+        Speed ( threshold )
+        Outcomes ( ... )
+    )
+)
+```
+
+Keep category, empty type marker, event ID, activation value, and payload as separate fields. TSRE5 writes an `EventTypeTime ( )` marker; the examined FTS time reader does not explicitly consume that marker. Do not insert or remove markers merely to match one reader's normalized model.
+
+The location tuple has no elevation: its fifth value is a radius, not Y. FTS builds a runtime location with Y set to zero and reads the radius with a distance-unit category. TSRE5 independently reads and writes five values. See [[coordinates and identity|MSTS-Coordinates-and-Identity#location-record-catalog]].
+
+The examined FTS runtime evaluates location proximity through track-traveller distance in either direction, not simply a three-dimensional Euclidean sphere. `TriggerOnStop` additionally gates on a small speed threshold. Those details must not be promoted to original MSTS tolerances.
+
+FTS reads `Time` through its time-unit reader, casts it to an integer, and compares it with simulation clock time minus activity start time. It therefore implements an elapsed-seconds threshold rather than a time-of-day field. Original accepted fractions, negative times, pause/save behavior, and exact firing boundaries remain unconfirmed.
+
+### Action conditions and wagon references
+
+Both parser lineages recognize these condition markers:
+
+| Marker | Condition family; exact runtime behavior remains consumer-specific |
+| --- | --- |
+| `EventTypeAllStops` | Station-stop task completion. |
+| `EventTypeAssembleTrain` | Formation matches the specified wagon list. |
+| `EventTypeAssembleTrainAtLocation` | Formation and siding/location condition. |
+| `EventTypeDropOffWagonsAtLocation` | Wagon drop-off at a siding/location. |
+| `EventTypePickUpWagons` | Specified wagons join the player train. |
+| `EventTypePickUpPassengers` | Passenger-related task marker; parser recognition alone does not establish an implemented trigger. |
+| `EventTypeReachSpeed` | Speed threshold, using a speed-unit reader in FTS. |
+
+The examined FTS runtime has no trigger implementation in its passenger-pickup switch branch. TSRE5 additionally recognizes `EventTypePickUp` and a three-value `PickupIdAndAmount` record not modeled by the examined FTS action reader. Retain those as an independent-editor-supported variant; original provenance and tuple semantics remain unresolved.
+
+Wagon tasks can carry an event-level `SidingItem` and an ordered, count-free `Wagon_List`:
+
+```text
+Wagon_List (
+    UiD ( wagon-reference )
+    SidingItem ( siding-reference )
+    Description ( "task description" )
+    ...
+)
+```
+
+The repetitions are flat record groups, not nested `Wagon` objects. TSRE5 begins a group on `UiD`; FTS remembers that UID and creates the modeled entry on `SidingItem`, then applies a following description. Preserve grouping and source order. A missing description is not a missing wagon; reordered or incomplete groups can behave differently across readers.
+
+`SidingItem` is a TDB item reference, not a world UID or event ID. FTS's event-level lookup expects a `SidingItem` and follows its paired endpoint. Do not silently substitute a per-wagon siding when the event-level field is absent: a parser comment suggests that variant, but the examined runtime does not establish a general fallback.
+
+The FTS runtime splits a work-order wagon UID into high/low 16-bit components to construct its runtime car identifier. This is not a direct reference to an `.eng`/`.wag` filename, nor permission to replace it with consist position. The full packed identity's original allocation semantics remain open.
+
+The historical empty marker `Reversable_Event ( )` is recognized by both implementations. FTS also accepts `Reversible_Event ( )`. Preserve the original spelling and presence; do not equate an absent marker with an explicit Boolean record.
+
+### Outcomes and activation
+
+Both implementations support these core outcome records:
+
+| Record | Serialized payload | FTS runtime interpretation |
+| --- | --- | --- |
+| `DisplayMessage` | String | Message associated with the triggered event. |
+| `ActivitySuccess` | Empty block | Completes the activity successfully. |
+| `ActivityFail` | String | Completes the activity unsuccessfully, with explanatory text. |
+| `ActivateEvent` | Event ID | Sets matching target activation level to 1. |
+| `RestoreActLevel` | Event ID | Restores the target's original activation level. |
+| `IncActLevel` / `DecActLevel` | Event ID | Adds/subtracts one from matching target activation levels. |
+
+Outcome IDs resolve within the activity's event domain, not by ordinal position or service UID. Duplicate event IDs are ambiguous; the examined FTS outcome loops can affect every matching ID.
+
+FTS monitors events with positive activation levels and ordinarily only before their first trigger, with separate reversible-event handling. Non-reversible completion disables monitoring by setting the event level to zero. It processes activation, restoration, decrement, and increment lists in that fixed order, rather than preserving interleaved source order across outcome kinds. These are derived runtime rules, not proof of MSTS evaluation order.
+
+TSRE5 retains an ordered outcome vector, whereas FTS normalizes activation changes into per-kind lists and messages/completion into scalar properties. Repeated messages or conflicting completion outcomes can therefore lose information or gain consumer-specific precedence. Preserve the syntax-level list and report conflicts rather than flattening it to one successful outcome.
+
+TSRE5 also names `StartIgnoringSpeedLimits` and `StopIgnoringSpeedLimits`, which the examined FTS outcome reader does not model. Their presence is editor evidence only. Similarly, a derived source comment about an original editor limit of four outcomes is not sufficient here to impose a universal file cardinality limit.
+
+### Event extension boundaries
+
+The Open Rails manual's **Activity location events for other trains** section documents:
+
+```text
+ORTSTriggeringTrain ( "service-name" starting-time-of-day )
+```
+
+This extends location triggers to an AI service. The optional second value is its start time of day in seconds, used to distinguish instances sharing a service name; the manual allows omission when the service name is unique. This time domain differs from the elapsed `Time` trigger. Resolve the service/instance through [[service|MSTS-Service-Files]] and [[traffic|MSTS-Traffic-Files]] context, not through the event-ID table.
+
+The manual also documents `ORTSContinue` for message-window behavior and activity extension files that modify base events by ID. In an extension event, `ID` must be first and must match a base event; the examined FTS modifier also checks category compatibility. That ordering constraint is extension-specific, not a demonstrated requirement for every base event.
+
+`ORTSActSoundFile`, `ORTSActivitySound`, `ORTSWeatherChange`, and `ORTSRestartWaitingTrain` have implementation-specific owners and payloads. Do not move them freely between event and `Outcomes` blocks: TSRE5's writer translates some sound/weather forms, and different generations of the derived reader recognize different forms.
+
+For validation, check event-ID uniqueness and links, category/type agreement, wagon-group ordering, siding item types, coordinate arity, numeric domains, and service-instance resolution independently. Preserve unknown conditions, outcomes, raw values, spelling variants, and repeated records. No original MSTS execution or Activity Editor round-trip result is claimed for this increment.
 
 ## Implementation differences
 
@@ -133,7 +247,7 @@ Notable boundaries include:
 - Separate original MSTS events and outcome behavior from Open Rails extensions.
 - Document the exact relationship between embedded player timetable data and external `.srv` files.
 - Measure how missing paths, services, traffic, consists, signals, and activity objects are handled by MSTS and the Route Editor.
-- Confirm event activation-level semantics, location tolerances, UID allocation, and duplicate-ID behavior.
+- Confirm original MSTS activation-level evaluation order, location tolerances, packed wagon identity allocation, duplicate-ID behavior, and repeated/conflicting outcome handling; derived behavior is documented above.
 
 ## Sources
 
@@ -141,6 +255,9 @@ Notable boundaries include:
 - Open Rails [`AIPath.cs`](https://github.com/openrails/openrails/blob/master/Source/Orts.Simulation/Simulation/AIs/AIPath.cs) and [`ActivityLoader.cs`](https://github.com/openrails/openrails/blob/master/Source/ContentChecker/ActivityLoader.cs): runtime path integration and content loading.
 - TSRE5 [`Activity.h`](https://github.com/GokuMK/TSRE5/blob/master/Activity.h), [`Activity.cpp`](https://github.com/GokuMK/TSRE5/blob/master/Activity.cpp), [`ActivityEvent.h`](https://github.com/GokuMK/TSRE5/blob/master/ActivityEvent.h), and [`ActivityTimetable.h`](https://github.com/GokuMK/TSRE5/blob/master/ActivityTimetable.h): independent activity-editor structure and event evidence.
 - *Activity Editor by Dirk Roscher*, recorded in the [[MSTS research source register|MSTS-Research-Sources]]: community/tool-design evidence, not a complete file specification.
+- FTS [`ActivityEvent.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/ActivityEvent.cs), [`TrainCar.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Models/TrainCar.cs), [event runtime](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Simulation/Activities/EventWrapper.cs), and [activity scheduling](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Simulation/Activities/Activity.cs): derived implementation contracts, not original-runtime confirmation.
+- TSRE5 [`ActivityEvent.cpp`](https://github.com/GokuMK/TSRE5/blob/master/ActivityEvent.cpp): independent parser/writer evidence for conditions, outcomes, flat wagon groups, spelling variants, and implementation-only differences.
+- Open Rails [Train Operation manual](https://open-rails.readthedocs.io/en/latest/operation.html), sections **Activity location events for other trains**, **No Halt by Activity Message Box**, and the activity-extension-file discussion, accessed 25 October 2026. These describe Open Rails features, not original MSTS extensions.
 - [[Path files (`.pat`)|MSTS-Path-Files]], [[route definition (`.trk`)|MSTS-Route-Definition]], and [[MSTS content|MSTS-Content]]: related path, route, and content-tree contracts.
 
 See [[MSTS research source register|MSTS-Research-Sources]] for provenance and evidence classification.
