@@ -156,6 +156,8 @@ Open Rails can load `ROUTES/<route>/OpenRails/tsection.dat` as a route-specific 
 
 This overlay grammar uses the global `TrackSection` and `TrackShape` forms, not the MSTS dynamic-track `TrackPath` form. It must therefore be handled separately from `ROUTES/<route>/tsection.dat`. Content intended for the MSTS Route Editor still needs the relevant definitions installed in its global file while editing.
 
+FTS selects the base definitions file for a route in this order: `ROUTES/<route>/OpenRails/tsection.dat`, then `ROUTES/<route>/Global/tsection.dat`, then the installation's `GLOBAL/tsection.dat` ([`FolderStructure.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/FolderStructure.cs)). The route-local `Global` folder is retained for compatibility with content that may have used it; no original MSTS evidence for it has been recorded. The route-root dynamic-track `tsection.dat` is then loaded as a separate extension, and a duplicate index replaces the earlier definition with a warning. This is FTS lookup behavior, not an MSTS or Open Rails precedence rule.
+
 ## Validation checklist
 
 - Load the installation-wide definitions before the MSTS route-root dynamic definitions.

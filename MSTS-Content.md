@@ -119,6 +119,8 @@ When sources disagree, document the disagreement instead of selecting a value si
 
 This process is intentionally evidence-first. Reverse-engineered knowledge is welcome, but its provenance and confidence must remain visible to future readers.
 
+The wiki is the canonical home for MSTS format and domain knowledge. The source repository should retain only implementation-critical notes about FTS behavior, invariants, diagnostics, and review hooks; those notes link to the relevant wiki page instead of duplicating its schema. Source code establishes FTS behavior, not an original MSTS requirement. When code or tests reveal a broader compatibility claim, document it on the wiki with its evidence, producer/version scope, and remaining uncertainty.
+
 ## Documentation roadmap
 
 | Topic | Priority | State |
