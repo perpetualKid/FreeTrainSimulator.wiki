@@ -17,6 +17,18 @@ Toolbox uses resolver-backed anchors rather than legacy manual node-by-node path
 
 Both inputs must be complete main paths in the current route. Ordinary interior waits of 1 to 29,999 seconds are supported and retain their locations and durations, including when one or both inputs is reversed. Waits at endpoints or junctions, reversal markers, encoded operations and passing branches remain unsupported. Refused or unreadable inputs leave the active model/history unchanged and provide retry guidance. Automated WPF menu/checkbox, session and native save/reopen checks cover this workflow; the user approved the original desktop workflow on 17 November 2026 and interactive validation of the basic-wait extension on 21 November 2026. The former Editor-tab source picker and Append controls are replaced by this shared-checkbox action, not an additional multi-select UI.
 
+## Author advanced path operations
+
+For an eligible interior main node, the wait inspector can apply the established current-FTS operation encodings:
+
+- wait until an absolute `HH:MM` (`3HHMM`),
+- uncouple and keep a number of cars from the front or rear, then wait (`4NNSS` / `5NNSS`),
+- join/split (`60001`),
+- request permission to pass a red signal (`60002`), and
+- blow the horn for 1–11 seconds (`60011`–`60021`, with 11 using the American sequence).
+
+Toolbox validates the parameters and keeps endpoint, junction, passing-interior and combined wait/reversal safeguards. The native model stores an explicit operation type plus typed duration, time-of-day, car-count and keep-rear fields. `PathWaitOperationCodec` in the Runtime layer translates legacy imported/runtime integers at the compatibility boundary; `PathNodeWaitInfo` has no persisted or computed `WaitTime` property. Unrecognized payloads remain preserved through typed unknown-operation data. Imported unknown values remain preservable and clearable, but are not silently rewritten. These encodings describe the current FTS/Open Rails-derived consumer behavior; the page does not claim universal original-MSTS operation semantics. Whole-path Reverse and saved-path Combine still refuse advanced encoded operations. The functionality was interactively accepted on 21 November 2026; simplifying the current inspector layout is tracked as later UI cleanup.
+
 ## Reverse a path with basic waits
 
 Open a complete main-only path and choose **Path actions > Reverse Path**. Ordinary interior waits of 1 to 29,999 seconds remain at the same track locations with their durations unchanged; their traversal order reverses with the path. Endpoint labels swap, while path identity and other metadata remain unchanged. The command preserves View/Edit mode, records one undo step and does not save automatically. Use **Save As** to retain the original saved path as a separate file.
