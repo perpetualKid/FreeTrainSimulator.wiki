@@ -6,6 +6,10 @@
 
 ## User documentation
 
+- [[Toolbox]]
+	- [[Routes and inspection|Toolbox#opening-a-route]]
+	- [[Path editing|Toolbox-Path-Editor]]
+	- [[Comparison and chart|Toolbox#path-inspection-and-chart]]
 - [[Profiles]]
 - [[Logging]]
 - [[RailDriver|RailDriver-Support]]
@@ -16,7 +20,6 @@
 
 - [[Code Development|Code-Development]]
 - [[Content Format|Content-Storage]]
-- [[Toolbox]]
 - [[Translations]]
 
 ## MSTS domain knowledge
