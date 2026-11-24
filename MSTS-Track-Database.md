@@ -514,6 +514,8 @@ Global `tsection.dat` supplies the shared section and shape tables. A route-loca
 
 ## FTS implementation map
 
+This page describes the format and domain relationships. FTS-specific import behavior below is implementation evidence, not an original MSTS requirement.
+
 | Concern | FTS source |
 | --- | --- |
 | Select `TrackDB` root | [`TrackDatabaseFile.cs`](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Source/Orts.Formats/Msts/Files/TrackDatabaseFile.cs) |
@@ -525,6 +527,18 @@ Global `tsection.dat` supplies the shared section and shape tables. A route-loca
 
 The FTS source retains ancestry from Open Rails but is actively separating legacy parsing from its immutable internal domain model. Comparing both implementations is useful for history; observed behavior in original MSTS content remains the final evidence for undocumented fields.
 
+### FTS import normalization
+
+`TrackModelImportHandler` converts the parsed TDB into the FTS track model and applies these repairs. They are FTS implementation contracts, not original MSTS rules; trace diagnostics are emitted for the cases noted:
+
+- **Vector-section end points** are computed from each section's own start location, heading, and `tsection.dat` geometry, keeping the start elevation. The next section's stored start, or for the last section the linked node, is not used as the end point because it can be inconsistent with the geometry.
+- **Track items without a valid location** but referenced by a vector node are relocated by walking that node's sections for the item's first `TrItemSData` distance. Items with no location and no owning node become `EmptyTrackItem` placeholders so that item indices stay stable.
+- **Platform and siding pairs** are accepted when their link fields are reciprocal. If the names of such a pair differ, the longer trimmed name is applied to both. Unpaired items are then matched by identical name and relinked. An item with no match is replaced by an `EmptyTrackItem`. Each of these repairs emits a warning.
+- **Missing section or shape indices** produce warnings; a junction whose shape is missing has no derived switch characteristics.
+- **Non-consecutive node indices** are reported as errors.
+
+These repairs make imperfect content usable but lose information. Diagnostics must remain visible, and a writer must not treat the repaired model as a faithful image of the source file.
+
 ## Open questions
 
 - Confirm the semantic meaning and bit layout of both vector-section flags across a representative route corpus.
@@ -533,13 +547,15 @@ The FTS source retains ancestry from Open Rails but is actively separating legac
 - Test malformed and producer-specific crossover pairs, shape disagreements, and crossover-point tolerances against original content and the MSTS Route Editor.
 - Establish exact consistency rules between `.tdb` vector sections and world-file track objects.
 - Record repair behavior of the MSTS Route Editor for stale counts, orphan items, and broken links.
+- Determine which TSRE versions rewrite unchanged TDB/RDB, `.tit`/`.rit`, and route `tsection.dat` files on save, and whether the rewritten output stays loadable. A single [Elvas Tower report](https://www.elvastower.com/forums/index.php?/topic/39544-tdb-corrupted-after-saving-the-route/) (15 March 2026, TSRE version not stated) describes an open-and-save without edits that regenerated `tsection.dat`, `.rit`, `.tit`, `.rdb`, and `.tdb` as larger files (the new `.tdb` had 39 extra lines and, per the reporter, an identical `TrItemId` number), after which TSRE crashed on reload until the original `.tdb` was restored. This is one practitioner observation with unknown cause; it supports keeping editor output and its source TDB distinct in FTS diagnostics, not any conclusion about the format.
 
 ## Sources
 
 - Stephen Dearne (SDTrains), [*A TDB Primer*, v1.2](https://archive.org/download/ukts-archive-files-22001-23000/UKTS_22427_UKTS_22427_TDBPrimer_V1.2.zip/TDB%20Primer%20v1.2.pdf), especially pages 2, 4-8, 21-31, and 36-45: worked TDB/world examples, track items, `tsection.dat` relationships, and Route Editor repair/rebuild behavior. See the [[source register|MSTS-Research-Sources]] for file identity and limitations.
 - FTS source files linked in the implementation map above.
 - Open Rails [`TrackDatabaseFile.cs`](https://github.com/openrails/openrails/blob/master/Source/Orts.Formats.Msts/TrackDatabaseFile.cs), an earlier implementation with useful field comments and history.
-- TSRE5 [`TRitem.cpp`](https://github.com/GokuMK/TSRE5/blob/master/TRitem.cpp), [`TDB.cpp`](https://github.com/GokuMK/TSRE5/blob/master/TDB.cpp), and [`TSectionDAT.cpp`](https://github.com/GokuMK/TSRE5/blob/master/TSectionDAT.cpp): independent track-item parsing and authoring, including crossover pairing and common-only RDB car-spawner endpoints.
+- TSRE5 [`TRitem.cpp`](https://github.com/GokuMK/TSRE5/blob/af99c14a9f42b6e0f02b7e1a4fd5c1e9f46dbecf/TRitem.cpp), [`TDB.cpp`](https://github.com/GokuMK/TSRE5/blob/af99c14a9f42b6e0f02b7e1a4fd5c1e9f46dbecf/TDB.cpp), and [`TSectionDAT.cpp`](https://github.com/GokuMK/TSRE5/blob/af99c14a9f42b6e0f02b7e1a4fd5c1e9f46dbecf/TSectionDAT.cpp): independent track-item parsing and authoring, including crossover pairing and common-only RDB car-spawner endpoints. See the [[source register|MSTS-Research-Sources]] for the TSRE5vc successor and version scoping.
+- Elvas Tower, [TDB corrupted after saving the route](https://www.elvastower.com/forums/index.php?/topic/39544-tdb-corrupted-after-saving-the-route/), 15 March 2026: practitioner report of an editor rewrite failure; see the open questions above.
 - Open Rails [Use of MSTS Files](https://open-rails.readthedocs.io/en/latest/compatibility.html#msts-files-used-in-whole-or-part-by-open-rails), confirming `.tdb` compatibility and its route context.
 
 See [[MSTS content|MSTS-Content]] for the documentation roadmap.

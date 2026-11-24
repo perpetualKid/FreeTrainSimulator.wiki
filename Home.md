@@ -6,6 +6,7 @@ This wiki now treats `Home` as a landing page instead of the full news feed. The
 
 - [[News]]
 - [[Documentation Status|Documentation-Status]]
+- [[Toolbox: route inspection and path editing|Toolbox]]
 - [[Profiles]]
 - [[Logging]]
 - [[FreeTrainSimulator on .NET|.NET-Framework]]
@@ -30,6 +31,8 @@ See [[News]] for the current feed and links to yearly archives.
 
 ### Using Free Train Simulator
 
+- [[Toolbox: routes, inspection, comparison, and chart|Toolbox]]
+- [[Toolbox path editing|Toolbox-Path-Editor]]
 - [[Profiles]]
 - [[Logging]]
 - [[RailDriver|RailDriver-Support]]
@@ -40,7 +43,6 @@ See [[News]] for the current feed and links to yearly archives.
 
 - [[Code Development|Code-Development]]
 - [[Content Format|Content-Storage]]
-- [[Toolbox]]
 - [[Translations]]
 
 ### MSTS domain knowledge
