@@ -48,7 +48,7 @@ The central **Map View** is surrounded by tool panes. Use **View** to show or hi
 | Path Editor | Select paths, inspect nodes and issues, edit metadata, and author paths. |
 | Path Chart | Inspect the active path's main-route elevation, grade, curvature, and station encounters. |
 | Help Window | Search the available commands and keyboard bindings. |
-| Settings Window | Adjust appearance, colors, item visibility, logging, language, and view restoration. |
+| Settings Window | Manage profiles and adjust appearance, colors, item visibility, logging, language, and view restoration. |
 | Log Window | Read loading, editing, and persistence messages. |
 | Debug Window | Inspect technical runtime and rendering information when troubleshooting. |
 
@@ -68,6 +68,10 @@ Window placement, docking layout, and the last Path Editor tab are persisted. **
 Map keyboard commands need map input. Click back into the map after typing in a tool pane; hovering it should not interrupt text entry. A pan drag does not place or move a path node.
 
 Frequently used pane shortcuts are **F1** for Help, **F8** for Path Editor, **F10** for Settings, and **F11** for Logging. Use the Help pane for the complete command list. The chart has its own navigation keys, described below.
+
+Open **Settings > Profiles** to see the active Toolbox profile, list existing profiles, or create a profile with default settings. You don't need to load a route, and creating a profile does not select it or change the saved map view.
+
+To try a different map palette, select a profile, enter a new name, and choose **Duplicate Profile**. This creates an independent profile in the shared Menu and Toolbox list, with the source's simulator settings, keyboard bindings, RailDriver settings, Dispatcher settings, and Toolbox preferences. It includes current Toolbox preference edits when the source is active. It does not copy Menu launch selections, the Toolbox workspace layout or last route, route files, saved games, or unsaved path edits. Select the copy and choose **Use in Toolbox** to reopen the workspace under it without changing Menu's selection. If a route is loaded, you can reopen that same route or switch with the map closed.
 
 ## Infrastructure inspection
 
