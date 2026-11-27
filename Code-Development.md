@@ -21,6 +21,14 @@ Once done, you can build the source from Visual Studio (Build --> Rebuild Soluti
 
 ![image](https://user-images.githubusercontent.com/7158903/207696960-891aef84-83a3-487a-a69f-a4935e38c9c5.png)
 
+## Legacy content checking
+
+The former ContentChecker executable has been retired. Its parser checks and partial dependency traversal are preserved in `Orts.Formats.ContentChecking.ContentChecker.CheckFiles`. Callers supply file paths or recursive filename wildcard patterns, verbosity, an `AdditionType`, and a diagnostic `TextWriter`. The report distinguishes loaded, skipped, and failed files; parser acceptance is not a guarantee of content validity. Referenced/all-related traversal retains its existing limitations and is not a complete package validator.
+
+ACE checks require a caller-owned MonoGame `GraphicsDevice`; WAV checks require a caller-supplied synchronous callback. Passing null for either capability explicitly reports the affected files as skipped. ActivityRunner preserves the WAV callback as `Orts.ActivityRunner.Viewer3D.Sound.WaveFileChecker.CheckFile`, using the existing `SoundPiece` load/dispose behavior. Its caller must initialize OpenAL on the calling thread. The formats library does not depend on ActivityRunner, create windows, or initialize audio.
+
+The checker does not dispose the supplied writer or graphics device. Scans are serialized while capturing the legacy parsers' process-wide trace output, preserve existing host listeners, and remove their own listener on completion or failure. Unrelated trace events emitted during a scan may appear in its diagnostics. These are developer diagnostics; no new localized UI or translation catalog is introduced. Native-model validation and conversion remain separate; see [[Content storage|Content-Storage]].
+
 ## Wiki repository organization
 
 Keep rendered wiki pages in the repository root for predictable GitHub Wiki page names, links, history, and web editing. Use the sidebar to express the reader-facing hierarchy rather than relying on page directories.
