@@ -37,13 +37,13 @@ Only one transient interaction owns the editor at a time. Saving, undo/redo, and
 ## Create a path
 
 1. Load the route and open **View > Path Editor**.
-2. Choose **New**. Toolbox opens the **Editor** tab and begins start placement.
+2. Choose **New path** (+) in the toolbar. Toolbox opens the **Editor** tab and begins start placement.
 3. Choose a track location on the map. Inspect the preview, then click without dragging, press **Enter** with map input active, or choose **Confirm placement**.
 4. After placing the first start, progressively choose further track locations and commit them with **Add route point** or a map click. Toolbox resolves each new span rather than requiring every intermediate track node.
 5. If a span has alternative routes, [preview and accept its candidates](#route-candidates) before continuing.
 6. Add at least one route point, then choose **Finish path**. This finishes at the **last committed route point**, not an unconfirmed hover position. The map context menu also offers **Finish Path Here** to resolve and finish at a chosen location.
 7. In **Paths > Path Details**, enter a meaningful **Name**, **Start**, and **End**, and set **Player Path** as appropriate.
-8. Choose **Save**, wait for success, then unload/reselect the saved path to check the persisted result.
+8. Choose **Save path** (disk icon), wait for success, then unload/reselect the saved path to check the persisted result.
 
 **Start** and **End** in Path Details are descriptive metadata, not geometric placement controls. Changing those texts does not move the path endpoints. **Player Path** is path metadata; it does not create an activity or prove that a service is configured to use the path.
 
@@ -68,6 +68,8 @@ If the desired route is not among the offered alternatives, add or move a via to
 ## Change or extend a path
 
 Select a saved path in **Paths**, then use **Editor**, **Node actions**, or the map's right-click menu. Available actions depend on the selected node, topology, and current interaction.
+
+A row highlight and semibold primary text identify the selected path, node, or issue. Validation icons, unsaved-change asterisks, and the **Compare** checkboxes indicate separate states.
 
 ### Endpoints and vias
 
