@@ -34,7 +34,7 @@ This page is the primary user guide for the current Toolbox. The [[path-editing 
 
 **File > Close Route** unloads the current route without exiting Toolbox. Closing or changing the route asks for confirmation if path changes would be discarded. Save wanted changes first; declining the confirmation keeps the current session.
 
-With **Settings > General > Restore Last View on Start** enabled, Toolbox can restore the previous route, path, and map view at startup. Restoration is not recovery of unsaved edits.
+With **Settings > General > Reopen last route on startup** enabled, Toolbox can restore the previous route, path, and map view at startup. Turn it off to start without a map while keeping your window layout and selected Settings tab. Restoration is not recovery of unsaved edits.
 
 ## Workspace
 
@@ -48,11 +48,13 @@ The central **Map View** is surrounded by tool panes. Use **View** to show or hi
 | Path Editor | Select paths, inspect nodes and issues, edit metadata, and author paths. |
 | Path Chart | Inspect the active path's main-route elevation, grade, curvature, and station encounters. |
 | Help Window | Search the available commands and keyboard bindings. |
-| Settings Window | Adjust appearance, colors, item visibility, logging, language, and view restoration. |
+| Settings Window | Manage profiles and adjust appearance, colors, item visibility, logging, language, and view restoration. |
 | Log Window | Read loading, editing, and persistence messages. |
 | Debug Window | Inspect technical runtime and rendering information when troubleshooting. |
 
 Window placement, docking layout, and the last Path Editor tab are persisted. **Settings > Reset to Defaults** resets the layout and appearance preferences after confirmation; it is not a path-repair command.
+
+Toolbox lists use the standard row highlight for selection. In most lists, the selected row also has semibold primary text that stays emphasized when focus moves to another pane. In **Profiles**, semibold instead identifies the profile in use. A validation checkmark means a path or node is valid, and a checked **Compare** box enables an overlay; neither indicates row selection.
 
 > **Screenshot placeholder TB-01 - Workspace.** Capture a loaded route with Routes, Map View, Location, and Path Editor visible. Include the View menu or label the panes. Planned asset: `media/toolbox/workspace.png`.
 
@@ -68,6 +70,14 @@ Window placement, docking layout, and the last Path Editor tab are persisted. **
 Map keyboard commands need map input. Click back into the map after typing in a tool pane; hovering it should not interrupt text entry. A pan drag does not place or move a path node.
 
 Frequently used pane shortcuts are **F1** for Help, **F8** for Path Editor, **F10** for Settings, and **F11** for Logging. Use the Help pane for the complete command list. The chart has its own navigation keys, described below.
+
+Open **Settings > Profiles** to see the active Toolbox profile and the profile list. The toolbar above the list groups **Create Profile** and **Duplicate Profile**, with **Delete Profile** separated from them; hover over an icon to see its action. **Create Profile** opens a temporary name editor in the list. Type the name and press **Enter** or select the **Save** checkmark beside the field. Press **Escape** or select **Cancel** (×) to close the editor without creating anything. You don't need to load a route, and creating a profile does not activate it or change the saved map view. The Settings pane remembers its selected tab per profile when Toolbox closes, independently of automatic route restoration.
+
+To try a different map palette, select a profile and choose **Duplicate Profile**, then enter and save the copy's name in the list. This creates an independent profile in the shared Menu and Toolbox list, with the source's simulator settings, keyboard bindings, RailDriver settings, Dispatcher settings, and Toolbox preferences. It includes current Toolbox preference edits when the source is active. It does not copy Menu launch selections, the Toolbox workspace layout or last route, route files, saved games, or unsaved path edits.
+
+Double-click a profile, or highlight it and press **Enter**, to switch. The profile Toolbox is using keeps its semibold name and **Active** label even when you highlight a different row for duplication or deletion. Switching reopens the Toolbox workspace and saves the selection for the next launch of Menu or Toolbox. It does not switch an already-open Menu window. If a route is loaded, you can reopen that same route or switch with the map closed.
+
+Choose **Delete Profile** to permanently remove the highlighted profile and its stored settings after confirmation. Shared routes are not removed. If you delete the active profile, Toolbox closes the map and opens another profile, or uses fresh defaults if none remain. Close Menu before deleting a profile that it is using.
 
 ## Infrastructure inspection
 
@@ -91,7 +101,7 @@ In **Settings > Item Visibility**, enable the required track, road, interactive,
 2. Select a path by name. The name header provides filtering for long lists.
 3. Read **Path Details**, then switch to **Editor** to inspect its node list, selected-node Details, and Issues.
 
-The selected path is shown in bold. A trailing **asterisk** identifies unsaved changes independently of selection. Validation indicators distinguish valid, invalid, and not-yet-validated paths; inspect the issue message rather than relying on the icon alone.
+The selected path has a row highlight and a semibold name. A trailing **asterisk** identifies unsaved changes independently of selection. Validation indicators distinguish valid, invalid, and not-yet-validated paths; inspect the issue message rather than relying on the icon alone.
 
 Selecting a path is not the same as checking its **Compare** box. Selection makes it the active path; comparison displays a separate saved baseline.
 
@@ -104,7 +114,7 @@ The chart describes the **active path's main route**, not the terrain surface or
 - Use the **mouse wheel** or **+ / -** to zoom.
 - **Drag**, use **Page Up / Page Down**, or the horizontal scrollbar to pan the zoomed chart.
 - **Arrow keys** select distance; **Home / End** select the route ends.
-- Select a station encounter or chart position, then choose **Show on Map** to center the route map there.
+- Select a station encounter or chart position, then use **Show on Map** (pin icon) in the toolbar above the station list to center the route map there.
 - Expand station groups to inspect their individual encounters. **Reset View** restores the full chart extent.
 
 Distances and elevation follow the selected measurement units; curvature is explicitly labeled in `1/km`, with positive values to the right. Repeated station encounters are not necessarily duplicate data: a path can visit a station more than once.
