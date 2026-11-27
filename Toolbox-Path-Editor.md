@@ -34,6 +34,8 @@ Each stored point retains its track reference and location. If the track referen
 
 Only one transient interaction owns the editor at a time. Saving, undo/redo, and conflicting mutations may be unavailable until that interaction is accepted or canceled. Read the editor's command feedback when an action is refused.
 
+The main toolbar holds New, Save, Undo, Redo, and the **Path actions** menu. The **Editor** tab has its own toolbar above the node list. **Set start**, **Set end**, and **Continue path** are available when no interaction is in progress; in narrow panes, look for them in the toolbar overflow menu. A divider separates those commands from **Node actions**, which stays on the toolbar and applies to the selected node. During an interaction, follow the instructions above the labeled workflow buttons, which wrap in narrow panes.
+
 ## Create a path
 
 1. Load the route and open **View > Path Editor**.
@@ -57,7 +59,7 @@ When routing intent admits equal-cost alternatives, Toolbox asks you to choose r
 2. Select an alternative to preview it on the map. **Tab / Shift+Tab** cycle candidates when map input is active.
 3. Check the actual track traversal, especially in junctions, yards, and parallel tracks.
 4. Choose **Accept candidate**, or press **Space** with map input active.
-5. Repeat for remaining ambiguous spans. Use **Cancel interaction** or **Esc** to abandon the pending decision.
+5. Repeat for remaining ambiguous spans. Use the panel's **Cancel** button or **Esc** to abandon the pending decision.
 
 Previewing or cycling does not accept a route. Guided passing creation can require a separate acceptance for each leg. A refused or canceled resolution leaves the previously committed path unchanged.
 
@@ -67,7 +69,7 @@ If the desired route is not among the offered alternatives, add or move a via to
 
 ## Change or extend a path
 
-Select a saved path in **Paths**, then use **Editor**, **Node actions**, or the map's right-click menu. Available actions depend on the selected node, topology, and current interaction.
+Select a saved path in **Paths**, then select a node in **Editor** to use **Node actions**, or use the map's right-click menu. If no node is selected, the **Node actions** dropdown prompts you to select one. Available actions depend on the selected node, topology, and current interaction.
 
 A row highlight and semibold primary text identify the selected path, node, or issue. Validation icons, unsaved-change asterisks, and the **Compare** checkboxes indicate separate states.
 
@@ -162,7 +164,7 @@ If direct routing does not express the intended passing track:
 4. Choose **Confirm passing via**.
 5. Explicitly preview and accept any ambiguous route legs. Confirming the via alone does not accept those legs.
 
-Use **Cancel** / **Cancel interaction** / **Esc**, or **Cancel Passing Branch** where shown, to abandon the draft without publishing a partial branch.
+Use the panel's **Cancel** button, **Esc**, or **Cancel Passing Branch** where shown to abandon the draft without publishing a partial branch.
 
 ### Supported topology and maintenance
 
@@ -238,7 +240,7 @@ Select an affected path, inspect its issues, apply supported repairs, and save i
 
 - Use the toolbar **Undo / Redo**, or **Ctrl+Z / Ctrl+Y / Ctrl+Shift+Z** with map input active, for accepted editor mutations.
 - A successful accepted mutation creates an undo step. Previewing, failure, and cancellation do not.
-- **Esc** / **Cancel interaction** abandons the active placement or decision, restoring its committed baseline. It does not erase unrelated previously accepted edits.
+- **Esc** or the workflow panel's **Cancel** button abandons the current placement or decision, restoring its committed baseline. It does not erase unrelated previously accepted edits.
 - **Path actions > Cancel new path** abandons the active unsaved new path. This is distinct from canceling only a placement.
 - Unsaved edits to saved paths may survive switching within the same route, but not discarding the route or exiting. Save wanted changes before either.
 
