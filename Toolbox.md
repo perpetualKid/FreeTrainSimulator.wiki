@@ -111,6 +111,8 @@ Choose **View > Path Chart**, or **Path actions > Show Path Chart** in the Path 
 
 The chart describes the **active path's main route**, not the terrain surface or every passing branch. It shows elevation, grade, and curvature against distance along the route, with station encounters and source annotations such as speedposts.
 
+The chart has a minimum pane height so the plot, distance axis, and horizontal pan bar stay visible. Only the station list scrolls vertically. Speedpost and milepost rows appear only when their markers are in view, leaving more room for the plots otherwise. Point to or focus the compact cursor readout for the full values and any chart notes. If the chart is unavailable, the header shows the reason instead.
+
 - Use the **mouse wheel** or **+ / -** to zoom.
 - **Drag**, use **Page Up / Page Down**, or the horizontal scrollbar to pan the zoomed chart.
 - **Arrow keys** select distance; **Home / End** select the route ends.
@@ -162,7 +164,7 @@ Toolbox writes **native FTS path models** to the separate [[FTS content store|Co
 - Saving a new path to an existing identity requires overwrite confirmation. Declining does not replace the target.
 - **Save** reports the actual result. An access or write failure leaves edits available for retry; a blocked save provides validation guidance.
 - Edits to saved paths can be retained in the Paths list while switching paths within the current route. Reselect the path to continue. This in-session retention is not disk persistence or autosave.
-- Before closing a route, changing content folders/routes, or exiting, save any changes you want to keep. Route changes ask before discarding; the exit dialog warns about unsaved changes and offers **Cancel**.
+- **File > Exit** and the window's **X** save workspace settings and close without prompting when there are no unsaved path changes. If there are unsaved path changes, choose **Confirm Close** to lose those edits or **Cancel** to return and save them. Route changes also ask before discarding edits.
 
 During placement, route-candidate selection, or a passing/combination decision, finish or cancel that interaction before saving or issuing conflicting edits. Previews are not saved edits.
 

@@ -32,7 +32,11 @@ Each stored point retains its track reference and location. If the track referen
 | Repair mode | Inspect fatal issues and use permitted repair/clearing operations; normal runtime route rendering is disabled. |
 | Saving | Wait for the actual save result before switching context or retrying. |
 
-Only one transient interaction owns the editor at a time. Saving, undo/redo, and conflicting mutations may be unavailable until that interaction is accepted or canceled. Read the editor's command feedback when an action is refused.
+Only one transient interaction owns the editor at a time. Saving, undo/redo, and conflicting mutations may be unavailable until that interaction is accepted or canceled. Command feedback appears below the tabs when there is a message to show.
+
+The main toolbar holds New, Save, Undo, Redo, and the **Path actions** menu. The **Editor** tab has its own toolbar above the node list. **Set start**, **Set end**, and **Continue path** are available when no interaction is in progress; in narrow panes, look for them in the toolbar overflow menu. A divider separates those commands from **Node actions**, which stays on the toolbar and applies to the selected node. During an interaction, follow the instructions above the labeled workflow buttons, which wrap in narrow panes.
+
+**Node details** opens below the list when you select a node. The list starts at about three single-line rows so there is more room for details. Drag the divider, or focus it with **Tab** and press **Up** or **Down**, to adjust the split. Collapsing details gives the space back to the list and stays in effect as you move between nodes. Reopening restores your split in the current Path Editor window.
 
 ## Create a path
 
@@ -47,6 +51,8 @@ Only one transient interaction owns the editor at a time. Saving, undo/redo, and
 
 **Start** and **End** in Path Details are descriptive metadata, not geometric placement controls. Changing those texts does not move the path endpoints. **Player Path** is path metadata; it does not create an activity or prove that a service is configured to use the path.
 
+**Path Details** and **Node details** use a two-column **Property / Value** inspector. Edit path fields in **Metadata**; **Summary** shows read-only values such as path length, node count, and validation flags. Use the shaded section headers to collapse or expand the groups independently; both start expanded. Each inspector scrolls as a unit.
+
 > **Screenshot placeholder TB-05 - Creating a path.** Show the Editor during progressive building, with the committed start, the route-point preview, and Add route point / Finish path controls. Planned asset: `media/toolbox/path-building.png`.
 
 ## Route candidates
@@ -57,7 +63,7 @@ When routing intent admits equal-cost alternatives, Toolbox asks you to choose r
 2. Select an alternative to preview it on the map. **Tab / Shift+Tab** cycle candidates when map input is active.
 3. Check the actual track traversal, especially in junctions, yards, and parallel tracks.
 4. Choose **Accept candidate**, or press **Space** with map input active.
-5. Repeat for remaining ambiguous spans. Use **Cancel interaction** or **Esc** to abandon the pending decision.
+5. Repeat for remaining ambiguous spans. Use the panel's **Cancel** button or **Esc** to abandon the pending decision.
 
 Previewing or cycling does not accept a route. Guided passing creation can require a separate acceptance for each leg. A refused or canceled resolution leaves the previously committed path unchanged.
 
@@ -67,9 +73,9 @@ If the desired route is not among the offered alternatives, add or move a via to
 
 ## Change or extend a path
 
-Select a saved path in **Paths**, then use **Editor**, **Node actions**, or the map's right-click menu. Available actions depend on the selected node, topology, and current interaction.
+Select a saved path in **Paths**, then select a node in **Editor** to use **Node actions**, or use the map's right-click menu. If no node is selected, the **Node actions** dropdown prompts you to select one. Available actions depend on the selected node, topology, and current interaction.
 
-A row highlight and semibold primary text identify the selected path, node, or issue. Validation icons, unsaved-change asterisks, and the **Compare** checkboxes indicate separate states.
+A row highlight and semibold primary text identify the selected path, node, or issue. Validation icons, unsaved-change asterisks, and the **Compare** checkboxes indicate separate states. On the **Paths** tab, validation icons are centered, and the **Compare** checkbox and swatch are centered together in the available column space. The swatch beside a checked box matches the saved path's overlay on the map.
 
 ### Endpoints and vias
 
@@ -89,7 +95,7 @@ Continue extends the current endpoint; it does not prepend before the start. Com
 
 ## Waits and operations
 
-Select an eligible ordinary main-path node in **Editor**, then use the **Wait operation** inspector.
+In **Editor**, select a node and use the **Wait operation** section of **Node details**. The wait section shows only the fields for the chosen operation. **No wait point** is the default for an editable node without a wait and the choice for removing an existing wait. If editing is unavailable, the inspector shows the stored operation read-only and only offers **No wait point** when removal is permitted. **Technical details** starts expanded to show track references and next-node links; collapse it if you don’t need those rows.
 
 | Choice | Input / intent |
 | --- | --- |
@@ -98,10 +104,10 @@ Select an eligible ordinary main-path node in **Editor**, then use the **Wait op
 | Uncouple and wait | Cars to keep, a wait duration, and whether to **Keep rear**. |
 | Join or split | A parameterless current-FTS operation. |
 | Request to pass red signal | A parameterless request; not an unconditional permission to pass any red signal. |
-| Blow horn | **1 to 11 seconds**; the inspector identifies **11** as the special American-sequence value. |
+| Blow horn | **Single blast** (1 to 10 seconds) or **American sequence** (no duration setting). |
 | Imported operation | Inspect and preserve an unknown imported code, or explicitly clear it; do not reinterpret it as a duration. |
 
-For a basic wait, enter the seconds value and commit the field. For an advanced choice, fill its displayed parameters and choose **Apply Operation**. Read command feedback for invalid values or a node that cannot host the operation. **Clear Wait Point** explicitly removes wait flags and data when permitted.
+Choosing an operation with parameters only previews its fields. Press **Enter** to accept the displayed values, or change a parameter and then leave the wait section. You can **Tab** between fields without submitting a partial operation. Operations without parameters are accepted on **Enter** or when you leave the section. Choosing **No wait point** follows the same rule: it removes existing wait data, or leaves the node unchanged if it has no wait. **Esc** restores the last accepted operation. A valid change is one undoable edit; invalid values leave the stored operation unchanged and show feedback. **Wait until** uses a 24-hour clock with two digits per field, such as **07:00**.
 
 Values of **30,000 or more are not ordinary wait durations**; legacy compatibility codes may encode operations instead. Use the typed inspector rather than typing an encoded number into the basic-wait field.
 
@@ -126,7 +132,7 @@ Native storage records the operation type and typed duration, time-of-day, car-c
 
 These codes explain imported values; they are not the recommended authoring input. Whole-path Reverse and saved-path Combine refuse advanced operations.
 
-> **Screenshot placeholder TB-07 - Operation inspector.** Show an eligible selected node, an advanced operation's parameter fields, Apply Operation, and resulting command feedback. Planned asset: `media/toolbox/path-operation.png`.
+> **Screenshot placeholder TB-07 - Operation inspector.** Show an eligible selected node and the inline parameter fields for a wait operation. Planned asset: `media/toolbox/path-operation.png`.
 
 ## Reverse a path
 
@@ -162,7 +168,7 @@ If direct routing does not express the intended passing track:
 4. Choose **Confirm passing via**.
 5. Explicitly preview and accept any ambiguous route legs. Confirming the via alone does not accept those legs.
 
-Use **Cancel** / **Cancel interaction** / **Esc**, or **Cancel Passing Branch** where shown, to abandon the draft without publishing a partial branch.
+Use the panel's **Cancel** button, **Esc**, or **Cancel Passing Branch** where shown to abandon the draft without publishing a partial branch.
 
 ### Supported topology and maintenance
 
@@ -213,7 +219,7 @@ The legacy `.pat` remains read-only. A native saved path is for FTS consumption,
 
 ### Investigate a selected path
 
-Open **Editor > Issues**. Select an issue to read its **Message**, **Suggested Action**, severity, and target. Node indicators and Details help locate the affected anchor.
+Open the **Issues** tab beside **Editor**. Its count covers the current path, regardless of which node is selected. Select an issue to highlight its target on the map and read its **Message** and **Suggested Action**. For an ambiguous route, **Show route candidates** opens the matching span in **Editor**. When Save is blocked, Toolbox opens **Issues** and selects the blocking diagnostic if one is available.
 
 Fatally invalid paths open in **repair mode**. Their stored content and diagnostics remain available even though normal runtime route rendering is disabled.
 
@@ -238,7 +244,7 @@ Select an affected path, inspect its issues, apply supported repairs, and save i
 
 - Use the toolbar **Undo / Redo**, or **Ctrl+Z / Ctrl+Y / Ctrl+Shift+Z** with map input active, for accepted editor mutations.
 - A successful accepted mutation creates an undo step. Previewing, failure, and cancellation do not.
-- **Esc** / **Cancel interaction** abandons the active placement or decision, restoring its committed baseline. It does not erase unrelated previously accepted edits.
+- **Esc** or the workflow panel's **Cancel** button abandons the current placement or decision, restoring its committed baseline. It does not erase unrelated previously accepted edits.
 - **Path actions > Cancel new path** abandons the active unsaved new path. This is distinct from canceling only a placement.
 - Unsaved edits to saved paths may survive switching within the same route, but not discarding the route or exiting. Save wanted changes before either.
 
