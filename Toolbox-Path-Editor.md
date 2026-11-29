@@ -51,7 +51,7 @@ The main toolbar holds New, Save, Undo, Redo, and the **Path actions** menu. The
 
 **Start** and **End** in Path Details are descriptive metadata, not geometric placement controls. Changing those texts does not move the path endpoints. **Player Path** is path metadata; it does not create an activity or prove that a service is configured to use the path.
 
-**Path Details** and **Node details** use a two-column **Property / Value** inspector. Edit path fields in **Metadata**; **Summary** shows read-only values such as path length, node count, and validation flags. Each inspector scrolls as a unit.
+**Path Details** and **Node details** use a two-column **Property / Value** inspector. Edit path fields in **Metadata**; **Summary** shows read-only values such as path length, node count, and validation flags. Use the shaded section headers to collapse or expand the groups independently; both start expanded. Each inspector scrolls as a unit.
 
 > **Screenshot placeholder TB-05 - Creating a path.** Show the Editor during progressive building, with the committed start, the route-point preview, and Add route point / Finish path controls. Planned asset: `media/toolbox/path-building.png`.
 
@@ -75,7 +75,7 @@ If the desired route is not among the offered alternatives, add or move a via to
 
 Select a saved path in **Paths**, then select a node in **Editor** to use **Node actions**, or use the map's right-click menu. If no node is selected, the **Node actions** dropdown prompts you to select one. Available actions depend on the selected node, topology, and current interaction.
 
-A row highlight and semibold primary text identify the selected path, node, or issue. Validation icons, unsaved-change asterisks, and the **Compare** checkboxes indicate separate states.
+A row highlight and semibold primary text identify the selected path, node, or issue. Validation icons, unsaved-change asterisks, and the **Compare** checkboxes indicate separate states. On the **Paths** tab, validation icons are centered, and the **Compare** checkbox and swatch are centered together in the available column space. The swatch beside a checked box matches the saved path's overlay on the map.
 
 ### Endpoints and vias
 
@@ -95,7 +95,7 @@ Continue extends the current endpoint; it does not prepend before the start. Com
 
 ## Waits and operations
 
-In **Editor**, select a node and use the **Wait operation** section of **Node details**. The wait section shows only the fields for the chosen operation. **No wait point** is the default for an editable node without a wait and the choice for removing an existing wait. If editing is unavailable, the inspector shows the stored operation read-only and only offers **No wait point** when removal is permitted. Expand **Technical details** for track references and next-node links.
+In **Editor**, select a node and use the **Wait operation** section of **Node details**. The wait section shows only the fields for the chosen operation. **No wait point** is the default for an editable node without a wait and the choice for removing an existing wait. If editing is unavailable, the inspector shows the stored operation read-only and only offers **No wait point** when removal is permitted. **Technical details** starts expanded to show track references and next-node links; collapse it if you don’t need those rows.
 
 | Choice | Input / intent |
 | --- | --- |
