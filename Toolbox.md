@@ -43,8 +43,8 @@ The central **Map View** is surrounded by tool panes. Use **View** to show or hi
 | View menu entry | Purpose |
 | --- | --- |
 | Routes | Select a content folder and route; read its description and load status. |
-| Location Window | Inspect the map pointer's location, using tile/local or geographic coordinates. |
 | Route Navigation | Find stations, platforms, sidings, track items, and track nodes; inspect the selected result's details. |
+| Map Inspector | Inspect live track, road, and nearby item details under the map pointer. |
 | Path Editor | Select paths, inspect nodes and issues, edit metadata, and author paths. |
 | Path Chart | Inspect the active path's main-route elevation, grade, curvature, and station encounters. |
 | Help Window | Search the available commands and keyboard bindings. |
@@ -56,7 +56,7 @@ Window placement, docking layout, and the last Path Editor tab are persisted. **
 
 Toolbox lists use the standard row highlight for selection. In most lists, the selected row also has semibold primary text that stays emphasized when focus moves to another pane. In **Profiles**, semibold instead identifies the profile in use. A validation checkmark means a path or node is valid, and a checked **Compare** box enables an overlay; neither indicates row selection.
 
-> **Screenshot placeholder TB-01 - Workspace.** Capture a loaded route with Routes, Map View, Location, and Path Editor visible. Include the View menu or label the panes. Planned asset: `media/toolbox/workspace.png`.
+> **Screenshot placeholder TB-01 - Workspace.** Capture a loaded route with Routes, Map View, Path Editor, and the coordinate readout in the status bar visible. Include the View menu or label the panes. Planned asset: `media/toolbox/workspace.png`.
 
 ## Map navigation
 
@@ -85,13 +85,19 @@ Open **View > Route Navigation**:
 
 1. Choose **Stations**, **Platforms**, or **Sidings** and filter by name. Selecting a result locates it on the map and publishes its details.
 2. To investigate a numeric reference, choose **Track Item** or **Track Node**, select **Tracks** or **Roads**, enter the index, and choose **Find** or press Enter.
-3. Use the Location pane to relate the map position to tile/local or geographic coordinates.
+3. Use the bottom status bar to read the map pointer's tile indices and local offsets, each shown as a pair, followed by latitude and longitude where the map projection can resolve them.
 
 Track-item indices and track-node indices are different reference types; rail and road databases also have separate indices. A number found in one search is not interchangeable with the same number in another. See [[MSTS coordinates and identity|MSTS-Coordinates-and-Identity]] for the technical background.
 
-In **Settings > Item Visibility**, enable the required track, road, interactive, and other layers. Hide distracting items when checking a dense yard, or enable platforms, sidings, signals, and related labels when learning a route. **Colors**, **Use Font Outline**, and **Use Real Track Width** help adapt the schematic to the route and zoom level. Visibility changes affect presentation, not the underlying route.
+The result section (for example, **Selected Station** or **Selected Track Node**) shows the last successful selection or lookup for the active tab. It stays hidden until that tab has a result, and moving the pointer over the map does not replace it.
 
-> **Screenshot placeholder TB-02 - Route inspection.** Show Route Navigation with a platform or siding selected, its Details, and the corresponding map area. Planned asset: `media/toolbox/route-inspection.png`.
+For live details, open **View > Map Inspector** in the lower-right pane beside Help and Debug Information. Move the pointer over the map to inspect the nearest track or road feature and any nearby item in separate collapsible groups. For a vector section, **Track / Road** can show the section index, length, direction, radius, and angle.
+
+Map Inspector shows an **F6** hint while it follows the pointer. With the map focused, hover over a feature and press **F6** to hold both groups. The hint is replaced by a red **Frozen** label, but you can still pan, zoom, edit paths, and move between panes. Press **F6** again with the map focused or choose **View > Resume Live Inspection** to follow the pointer again. Changing routes clears the frozen details.
+
+In **Settings > Item Visibility**, enable the required track, road, interactive, and other layers. Use a group’s header checkbox to show or hide all its layers at once, even when the group is collapsed. A mixed checkbox means some layers are visible; selecting it shows the whole group. The chevron only expands or collapses the list. **Colors**, **Use Font Outline**, and **Use Real Track Width** help adapt the schematic to the route and zoom level. Visibility changes affect presentation, not the underlying route.
+
+> **Screenshot placeholder TB-02 - Route inspection.** Show a platform or siding in Route Navigation's result section and a vector section in Map Inspector. Planned asset: `media/toolbox/route-inspection.png`.
 
 ## Path inspection and chart
 

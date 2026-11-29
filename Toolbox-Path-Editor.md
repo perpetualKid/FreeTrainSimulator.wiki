@@ -51,7 +51,7 @@ The main toolbar holds New, Save, Undo, Redo, and the **Path actions** menu. The
 
 **Start** and **End** in Path Details are descriptive metadata, not geometric placement controls. Changing those texts does not move the path endpoints. **Player Path** is path metadata; it does not create an activity or prove that a service is configured to use the path.
 
-**Path Details** and **Node details** use a two-column **Property / Value** inspector. Edit path fields in **Metadata**; **Summary** shows read-only values such as path length, node count, and validation flags. Use the shaded section headers to collapse or expand the groups independently; both start expanded. Each inspector scrolls as a unit.
+**Path Details** and **Node details** use a two-column **Property / Value** inspector. Edit path fields in **Metadata**; **Summary** shows read-only values such as path length, node count, and validation flags. Use the shaded section headers to collapse or expand the groups independently; both start expanded. A small chevron points right when collapsed and down when expanded. Each inspector scrolls as a unit.
 
 > **Screenshot placeholder TB-05 - Creating a path.** Show the Editor during progressive building, with the committed start, the route-point preview, and Add route point / Finish path controls. Planned asset: `media/toolbox/path-building.png`.
 
