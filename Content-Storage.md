@@ -65,6 +65,14 @@ Native track, track-section, and signal-configuration models are children of a r
 
 Cache identity is separate from persistence: file resolution still receives the original route ID and its parent route. The existing `.tmodel`, `.tsection`, and `.sigcfg` filenames, save-file extension, serialized layout, and one-way import boundary are unchanged; no content migration is required.
 
+### Built-in train-brake checkpoints
+
+Native controller snapshots append a bounded `TrainBrakeCapture` extension: an optional active start, current progress or inactive handle state, and the latest completion. Progress is sampled at checkpoints, not accumulated every update. Observation headers and concrete motion payloads are separate version-tolerant MemoryPack objects; they are passive data, not commands.
+
+Built-in MSTS train-brake restoration preserves current/intermediate value, notch, movement direction, nullable target, and decrease-to-zero mode. Native train loading rebuilds the controller before reapplying the captured handle state, without repeating Start. Older snapshots without the extension restore inactive movement. The outer controller layout remains its existing default MemoryPack layout with an appended member: old-writer/new-reader reading is tested, not old-reader/new-writer compatibility.
+
+This is handle continuation only, not complete pressure-script determinism or custom-script recovery. Active replay-origin motion retains input ownership after the command queue ends, or after checkpoint restoration; live simulation input stops that motion before applying the new input. The framed replay journal, periodic commits, and BinaryFormatter replay-file replacement remain separate unfinished work.
+
 ### MemoryPack (Cysharp)
 
 [MemoryPack at GitHub](https://github.com/Cysharp/MemoryPack)
