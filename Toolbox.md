@@ -185,14 +185,15 @@ Inspecting a signal in Toolbox is not evidence of its live aspect in a running a
 
 ## Current limits
 
-The replacement is based on supported user outcomes, not reproducing every TrackViewer utility.
+Toolbox replaces TrackViewer's route-inspection and path-editing workflows, not every legacy utility. The limits below describe what Toolbox supports today, not a list of planned features.
 
-- Routing is resolver-assisted, not manual node-by-node editing or **Take Other Exit**.
+- Routing is resolver-assisted, not manual node-by-node editing or **Take Other Exit**. Toolbox saves to the native FTS content store and does not write legacy `.pat` files.
 - Passing authoring supports at most **two strictly separated branches**, each leaving and rejoining the main route. Nested, overlapping, touching, shared, and cross-route authoring is not provided.
 - Combine handles **two saved main paths**, not three or more inputs, advanced operations, or passing branches.
 - Whole-path reversal has a narrower event/topology scope than ordinary editing; see the [[path-editing guide|Toolbox-Path-Editor#reverse-a-path]].
 - Route-wide validation reports problems; it does **not** automatically repair or save all paths.
-- Direct `.pat` writing, saved-path deletion, continuous node dragging, prepend-before-start, terrain/distant-mountain rendering, custom-label authoring, and auxiliary chart/station/label exports are not part of the current workflow.
+- Saved paths cannot be deleted from Toolbox. **Continue** extends the end, not the start. **Move Node** uses preview and confirmation rather than continuous dragging.
+- The map does not render terrain or distant mountains or support custom label authoring. The interactive Path Chart is available, but Toolbox does not export charts, station lists, or labels.
 
 An imported path being readable does not imply that every topology or operation can be safely edited. Unsupported content is preserved for inspection or refused with diagnostics, not silently flattened.
 
@@ -219,4 +220,4 @@ Capture the current desktop UI, include the relevant tool panes and command feed
 
 ## Maintenance references
 
-This guide describes the current FTS workflow as of November 2026. Feature scope is grounded in the source repository's [TrackViewer replacement record](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Docs/ToolboxTrackViewerReplacementRoadmap.md), [path-editor architecture](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/Docs/ToolboxPathEditorRoadmap.md), and current [Toolbox UI](https://github.com/perpetualKid/FreeTrainSimulator/tree/development/Source/Toolbox). These establish FTS behavior, not a universal MSTS editor or runtime contract.
+The [release notes](https://github.com/perpetualKid/FreeTrainSimulator/blob/development/WHATSNEW.md) record the replacement of TrackViewer by Toolbox. For the current implementation, see the [Toolbox source](https://github.com/perpetualKid/FreeTrainSimulator/tree/development/Source/Toolbox). These references describe FTS behavior, not a universal MSTS editor or runtime contract.

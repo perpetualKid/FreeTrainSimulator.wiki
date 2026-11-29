@@ -1,12 +1,13 @@
 # TrackViewer
 
-The bundled legacy TrackViewer is being retired in favor of [[Toolbox]], the current route-inspection and native path-editing application for Free Train Simulator.
+[[Toolbox]] replaced the bundled legacy TrackViewer as Free Train Simulator's route-inspection and native path-editing application.
 
 ## Use Toolbox
 
 - [[Getting started, map navigation, and route inspection|Toolbox]]
 - [[Creating, editing, and repairing paths|Toolbox-Path-Editor]]
 - [[Comparing and combining saved paths|Toolbox#compare-and-combine-saved-paths]]
+- [[Current limits and differences from TrackViewer|Toolbox#current-limits]]
 
 Toolbox replaces the useful inspection and editing outcomes, not every legacy command. Resolver-assisted start/end/via placement replaces manual node-by-node and **Take Other Exit** editing. Paths are saved to the native FTS content store; Toolbox does not write legacy `.pat` files.
 
