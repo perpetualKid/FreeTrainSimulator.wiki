@@ -51,7 +51,7 @@ The main toolbar holds New, Save, Undo, Redo, and the **Path actions** menu. The
 
 **Start** and **End** in Path Details are descriptive metadata, not geometric placement controls. Changing those texts does not move the path endpoints. **Player Path** is path metadata; it does not create an activity or prove that a service is configured to use the path.
 
-**Path Details** and **Node details** use a two-column **Property / Value** inspector. Edit path fields in **Metadata**; **Summary** shows read-only values such as path length, node count, and validation flags. Use the shaded section headers to collapse or expand the groups independently; both start expanded. A small chevron points right when collapsed and down when expanded. Each inspector scrolls as a unit.
+**Path Details** and **Node details** use a two-column **Property / Value** inspector. When no path is open, **Path Details** is hidden so the path list can use the full tab height. Edit path fields in **Metadata**; **Summary** shows read-only values such as path length, node count, and validation flags. Use the shaded section headers to collapse or expand the groups independently; both start expanded. A small chevron points right when collapsed and down when expanded. Each inspector scrolls as a unit.
 
 > **Screenshot placeholder TB-05 - Creating a path.** Show the Editor during progressive building, with the committed start, the route-point preview, and Add route point / Finish path controls. Planned asset: `media/toolbox/path-building.png`.
 
@@ -76,6 +76,8 @@ If the desired route is not among the offered alternatives, add or move a via to
 Select a saved path in **Paths**, then select a node in **Editor** to use **Node actions**, or use the map's right-click menu. If no node is selected, the **Node actions** dropdown prompts you to select one. Available actions depend on the selected node, topology, and current interaction.
 
 A row highlight and semibold primary text identify the selected path, node, or issue. Validation icons, unsaved-change asterisks, and the **Compare** checkboxes indicate separate states. On the **Paths** tab, validation icons are centered, and the **Compare** checkbox and swatch are centered together in the available column space. The swatch beside a checked box matches the saved path's overlay on the map.
+
+When the path list in **Paths** or the node list in **Editor** gets shorter, it scrolls if needed to keep the selected row in view.
 
 ### Endpoints and vias
 
