@@ -71,7 +71,15 @@ Native controller snapshots append a bounded `TrainBrakeCapture` extension: an o
 
 Built-in MSTS train-brake restoration preserves current/intermediate value, notch, movement direction, nullable target, and decrease-to-zero mode. Native train loading rebuilds the controller before reapplying the captured handle state, without repeating Start. Older snapshots without the extension restore inactive movement. The outer controller layout remains its existing default MemoryPack layout with an appended member: old-writer/new-reader reading is tested, not old-reader/new-writer compatibility.
 
-This is handle continuation only, not complete pressure-script determinism or custom-script recovery. Active replay-origin motion retains input ownership after the command queue ends, or after checkpoint restoration; live simulation input stops that motion before applying the new input. The framed replay journal, periodic commits, and BinaryFormatter replay-file replacement remain separate unfinished work.
+This is handle continuation only, not complete pressure-script determinism or custom-script recovery. Active replay-origin motion retains input ownership after the command queue ends, or after checkpoint restoration; live simulation input stops that motion before applying the new input.
+
+### Opt-in command journal
+
+Start ActivityRunner with `-CommandJournal` for a new single-player Explore session. CommandLog owns one ordered journal for the session, not one per control family. Currently only the original player locomotive's built-in train-brake inputs are supported. At a simulation boundary, the recorder hands off one batch after about ten seconds of monotonic elapsed time or 256 buffered inputs. Ordinary pause is valid, and an unchanged empty boundary is not written. The simulation does not wait for periodic writes or collect a full native snapshot. Manual checkpoint recovery still requires a matching snapshot made during a supported moving brake hold; periodic recording does not create one at startup or during play.
+
+The live and frozen buffers share a limit of 1,024 accepted inputs, with at most one serialized frame retained for retry. A failed write cycle retries the same batch once; three consecutive failed cycles stop recording. Unsupported commands and detected timeline or target changes also stop recording. Live analog engine-brake input and accepted signal-permission or reset requests invalidate before changing state; rejected signal requests do not. Invalidation and batch submission are ordered, including during shutdown: invalidation first prevents submission, while an already-submitted batch is joined. Unsubmitted inputs are discarded and reported as unacknowledged on shutdown. This count does not imply that all unacknowledged bytes are absent from the file.
+
+This is not a general input recorder or automatic crash-resume workflow. Its coverage is limited to the existing brake-input capture points and known invalidation paths; uninstrumented state changes are not guaranteed to be detected. Existing manual saves, journal playback limits, and journal formats are unchanged.
 
 ### MemoryPack (Cysharp)
 
