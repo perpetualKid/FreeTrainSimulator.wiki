@@ -83,6 +83,8 @@ For developer validation, close the original process and launch ActivityRunner w
 
 An active pilot recording can start one successor pair. Release the train-brake keys, close the dispatcher, and let any manual save finish. Open the pause menu and choose **Start a new recovery segment**. ActivityRunner briefly waits for the predecessor to drain and for `0002.baseline` and `0002.journal` to publish in the same session folder. The game stays paused. After success, subsequent inputs are recorded in `0002`; the action is no longer offered when the menu is reopened. Normal quit drains the current recording. There is no automatic rotation. If handoff fails after the predecessor closes, live play and manual saves remain available, but recording stops. Never overwrite a successor or delete the root pair. Use the complete inactive folder with [SimulatorVerifier](Development-Simulator-Verifier) to validate the retained chain.
 
+Journal inputs carry an on-disk family tag. Current builds still read the previous untagged brake-only input encoding, but older builds reject tagged inputs instead of interpreting them as brake data. Recoverable Explore recordings can mix built-in train brake inputs with analog percentage requests for the original locomotive's idle standalone throttle. This does not cover keyboard throttle holds, cab dragging, combined handles, or cruise control. Build ActivityRunner and SimulatorVerifier from the same checkout. The verifier can recover mixed recordings but does not yet report throttle. Manual save and replay formats are unchanged; an analog throttle change makes the optional origin replay unavailable, not the save itself.
+
 ### MemoryPack (Cysharp)
 
 [MemoryPack at GitHub](https://github.com/Cysharp/MemoryPack)
