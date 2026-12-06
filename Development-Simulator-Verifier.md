@@ -92,6 +92,14 @@ Use `--json` on verification calls to get one versioned result on stdout. Read t
 
 The result includes `schema`, `command`, `outcome`, `exitCode`, `actual`, `expected`, and `message`. The schema IDs are `fts-verify/save-v1`, `fts-verify/journal-v1`, and `fts-verify/cli-v1` (argument errors). `actual` and `expected` can be null when values are unavailable. Help and version output are not verification results.
 
+Journal results also include a `diagnostics` object. `marginSeconds` is the effective margin in simulation seconds, including the inspection default when no margin is supplied. It's reported even when a valid invocation subsequently fails to recover the input. `mismatchedFields` lists all failed comparisons in `cutoffClock`, `brake`, `tornTail` order. It is `[]` for a match and `null` for inspection or a reported recovery error, where no comparison ran. For example, a brake-only mismatch (exit `1`) includes:
+
+```json
+{"diagnostics":{"marginSeconds":0.125,"mismatchedFields":["brake"]}}
+```
+
+Read the fields your script needs and ignore unknown fields. `diagnostics` is an additive field in `journal-v1`; older builds may omit it. Save comparison and command-line argument errors do not include it. The diagnostics do not identify the selected segment or committed horizon.
+
 ## Run the local smoke test
 
 After a local Debug build of the solution, run this one line from the repository root in PowerShell. It uses the existing build outputs; no tool package is needed.
@@ -102,6 +110,6 @@ dotnet test .\Source\Test\Tests.FreeTrainSimulator\Tests.FreeTrainSimulator.cspr
 
 Expect one passed test. `--environment` sets the opt-in for this test invocation only. If you built only the verifier project, omit `--no-build` so the test project is built too. To smoke-test the package instead, replace the executable path with the installed `fts-verify.exe` path from [installation](#install-locally).
 
-Without `FTS_VERIFIER_EXECUTABLE`, the subprocess test is skipped; normal CI still runs the in-process recovery tests. The smoke creates disposable synthetic content, profiles, and artifacts without using the real user store. It runs the verifier in fresh processes for a matching cutoff and brake state, a deliberately wrong brake expectation, and a copied journal with a torn tail. It also checks a matching save/replay pair, a save duration inconsistent with the replay marker, and a malformed save. No installed routes are needed.
+Without `FTS_VERIFIER_EXECUTABLE`, the subprocess test is skipped; normal CI still runs the in-process recovery tests. The smoke creates disposable synthetic content, profiles, and artifacts without using the real user store. It verifies recovery both after and exactly at a segment handoff. At the handoff, inputs at the cutoff clock must not take effect. It also checks brake-only and multiple mismatches, default and explicit inspection margins, a torn tail, reported errors, and save comparison. No installed routes are needed.
 
 **What still needs desktop validation:** Run ActivityRunner with representative installed content to check the viewer, desktop recording and recovery wiring, the torn-tail warning, and the handoff back to live controls. **Menu > Test Activities** still launches ActivityRunner; `fts-verify` does not replace that path.
