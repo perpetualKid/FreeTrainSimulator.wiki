@@ -23,7 +23,7 @@ Once done, you can build the source from Visual Studio (Build --> Rebuild Soluti
 
 ## Simulator artifact verification
 
-Use [[Simulator Verifier|Development-Simulator-Verifier]] to compare a save and replay or verify retained command-journal recovery from the command line. Run the build output directly or use `dotnet tool exec` with the local package. The guide also covers machine-readable results and the opt-in subprocess smoke test. Use ActivityRunner for desktop validation.
+Use [[Simulator Verifier|Development-Simulator-Verifier]] to compare a save and replay or verify retained command-journal recovery. From the solution directory (`Source`), run `dotnet run --project .\SimulatorVerifier -- --help`. For automation, run the built `SimulatorVerifier.exe` directly. The guide covers machine-readable results and the opt-in subprocess smoke test. Use ActivityRunner for desktop validation.
 
 ## Legacy content checking
 

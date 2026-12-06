@@ -18,7 +18,7 @@ This page is the source of truth for wiki coverage. Use it to track which topics
 | User docs | Linux / Wine | Published | [Linux Wine](Linux-Wine) | Platform-specific setup notes. |
 | Platform | .NET runtime | Published | [FreeTrainSimulator on .NET](.NET-Framework) | Current runtime guidance plus history. |
 | Developer docs | Code development | Published | [Code Development](Code-Development) | Build prerequisites and tool restore. |
-| Developer docs | Simulator artifact verification | Published | [Simulator Verifier](Development-Simulator-Verifier) | Direct build and local package usage, save comparison, journal recovery, automation contract, and smoke-test workflow. |
+| Developer docs | Simulator artifact verification | Published | [Simulator Verifier](Development-Simulator-Verifier) | Direct execution from a source build, save comparison, journal recovery, automation contract, and smoke-test workflow. |
 | Architecture | Content format / storage | Published | [Content Format](Content-Storage) | Good rationale and adoption notes. |
 | MSTS knowledge | Content structure and roadmap | Published | [MSTS Content](MSTS-Content) | Entry point and target structure for preservation work. |
 | MSTS knowledge | Kuju structured file format | Partial | [Kuju File Format](MSTS-Kuju-Format) | Text and binary foundations; SIMISA signature details remain incomplete. |

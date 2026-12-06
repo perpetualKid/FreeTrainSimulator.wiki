@@ -2,48 +2,28 @@
 
 SimulatorVerifier is a local Windows developer tool for checking existing simulator artifacts without launching ActivityRunner or opening a viewer. It replaces the retired Contrib SimulatorTester; its command syntax and exit codes are different. It is not shipped with the desktop binaries or published to a package feed.
 
-**On this page:** [Run from a source build](#run-from-a-source-build) · [Run the local package](#run-the-local-package) · [Compare a save and replay](#compare-a-save-and-replay) · [Verify journal recovery](#verify-journal-recovery) · [Read automation results](#read-automation-results) · [Run the local smoke test](#run-the-local-smoke-test)
+**On this page:** [Run from a source build](#run-from-a-source-build) · [Compare a save and replay](#compare-a-save-and-replay) · [Verify journal recovery](#verify-journal-recovery) · [Read automation results](#read-automation-results) · [Run the local smoke test](#run-the-local-smoke-test)
 
 ## Run from a source build
 
-For day-to-day development, run `SimulatorVerifier.exe` directly. No package, tool installation, or launcher alias is needed. Use Windows and the .NET SDK required by your FTS checkout. The verifier targets `net10.0-windows`. From the repository root in PowerShell:
+Use Windows and the .NET SDK required by your FTS checkout. From the repository root in PowerShell, build and run the project in one command:
 
 ```powershell
-dotnet build .\Source\SimulatorVerifier\SimulatorVerifier.csproj -c Debug
+dotnet run --project .\Source\SimulatorVerifier -- --help
+```
+
+From the solution directory (`Source`), use `dotnet run --project .\SimulatorVerifier -- --help`. Replace `--help` with a verifier command and its arguments; the standalone `--` separates those arguments from `dotnet run` options. Add `--no-build` before the separator to reuse an up-to-date build.
+
+For automation, use the built `SimulatorVerifier.exe` directly so build messages and failures are separate from the verifier's stdout and exit code. No package, tool installation, or launcher alias is needed. After a Debug solution build, resolve the executable from the repository root:
+
+```powershell
 $verify = (Resolve-Path .\Source\SimulatorVerifier\bin\Debug\net10.0-windows\SimulatorVerifier.exe).Path
 & $verify --help
 ```
 
-If you already built the Debug solution, skip the build command. The examples below use `$verify` to invoke that executable.
+If you haven't built the solution, build just this project with `dotnet build .\Source\SimulatorVerifier -c Debug` first. The examples below use `$verify` to invoke that executable.
 
-## Run the local package
-
-To try the packaged artifact without installing it, use `dotnet tool exec` with the local package directory and the **package ID**, `FreeTrainSimulator.SimulatorVerifier.Tool`:
-
-```powershell
-dotnet msbuild Source\SimulatorVerifier\SimulatorVerifier.csproj /t:PackLocalTool /p:Configuration=Release /restore
-dotnet tool exec FreeTrainSimulator.SimulatorVerifier.Tool --source .\artifacts\SimulatorVerifier --prerelease -- --help
-```
-
-The standalone `--` separates .NET options from verifier arguments. Development package versions have a prerelease suffix even when built in Release configuration. Use `--prerelease` to allow .NET to select one, or omit it and specify the exact version as `FreeTrainSimulator.SimulatorVerifier.Tool@<version>` using the version shown by the pack command.
-
-If `dotnet tool exec` shows an older command list after repacking, it may have cached the previous build under the same version. Run the freshly built executable directly, or pass `/p:LocalToolPackageVersion=<unused-version>` to the pack command and execute that exact version.
-
-## Install locally
-
-For repeated use, you can optionally install the package into a local directory. `fts-verify` is the command name declared in the tool metadata. .NET uses it to generate `fts-verify.exe` on installation; it is not a shell alias or a checked-in wrapper. Neither direct execution nor `dotnet tool exec` requires you to invoke it by that name.
-
-```powershell
-dotnet tool install --tool-path artifacts\tools\SimulatorVerifier --source artifacts\SimulatorVerifier --prerelease FreeTrainSimulator.SimulatorVerifier.Tool
-$verify = (Resolve-Path .\artifacts\tools\SimulatorVerifier\fts-verify.exe).Path
-& $verify --help
-```
-
-No global installation or `PATH` change is needed. If the local source contains several builds, use `--version` to select the one you just packed. Uninstall the local copy when you no longer need it:
-
-```powershell
-dotnet tool uninstall --tool-path artifacts\tools\SimulatorVerifier FreeTrainSimulator.SimulatorVerifier.Tool
-```
+If you previously used `dotnet tool exec` or an installed `fts-verify` launcher, point your scripts at `SimulatorVerifier.exe` instead. When calling the executable directly, omit the standalone `--`.
 
 ## Compare a save and replay
 
@@ -59,14 +39,14 @@ The command replays from the scenario start, requires the replay to reach the sa
 
 Use inactive **Explore** artifacts. Pass the root `.journal` file for a single-segment session, with its same-stem `.baseline` next to it, or pass a folder containing the whole retained chain. In a folder, pairs must start at `0001.journal` / `0001.baseline` and continue in order without gaps. A successor segment cannot be verified alone.
 
-For a session in the standard recovery location, pass just its folder name: a 32-character GUID without hyphens. `verify-journal` looks it up under `<user-data-root>\Recovery`, using `--data-root` if specified. Use an explicit path (for example, `.\<session-id>`) for a copy elsewhere. When using `dotnet tool exec`, write `-- verify-journal`, not `-- --verify-journal`.
+For a session in the standard recovery location, pass just its folder name: a 32-character GUID without hyphens. `verify-journal` looks it up under `<user-data-root>\Recovery`, using `--data-root` if specified. Use an explicit path (for example, `.\<session-id>`) for a copy elsewhere.
 
 If a bare name does not resolve, check that you copied all 32 hexadecimal characters or that the relative path exists. A shortened ID is not searched as a prefix.
 
 If you do not know the expected values, start with `inspect-journal`. It accepts the same inputs and reports the recovered cutoff, brake, and torn-tail flag without comparing expectations. Its default margin is 10 simulation seconds, shared with ActivityRunner; override it with `--margin` when needed.
 
 ```powershell
-dotnet tool exec FreeTrainSimulator.SimulatorVerifier.Tool --source .\artifacts\SimulatorVerifier --prerelease -- inspect-journal $sessionId --json
+& $verify inspect-journal $sessionId --json
 ```
 
 Set `$sessionId` to the recovery folder name. A successful inspection has exit code `0`, outcome `inspected`, and `expected: null`; it is not a verification pass. For `verify-journal`, get expectations from a controlled fixture or trusted baseline, and use the same margin.
@@ -108,8 +88,8 @@ After a local Debug build of the solution, run this one line from the repository
 dotnet test .\Source\Test\Tests.FreeTrainSimulator\Tests.FreeTrainSimulator.csproj --no-build --filter 'FullyQualifiedName~SimulatorVerifierRecoversDisposableJournalInFreshProcessesAsync' --environment "FTS_VERIFIER_EXECUTABLE=$PWD\Source\SimulatorVerifier\bin\Debug\net10.0-windows\SimulatorVerifier.exe"
 ```
 
-Expect one passed test. `--environment` sets the opt-in for this test invocation only. If you built only the verifier project, omit `--no-build` so the test project is built too. To smoke-test the package instead, replace the executable path with the installed `fts-verify.exe` path from [installation](#install-locally).
+Expect one passed test. `--environment` sets the opt-in for this test invocation only. If you built only the verifier project, omit `--no-build` so the test project is built too.
 
 Without `FTS_VERIFIER_EXECUTABLE`, the subprocess test is skipped; normal CI still runs the in-process recovery tests. The smoke creates disposable synthetic content, profiles, and artifacts without using the real user store. It verifies recovery both after and exactly at a segment handoff. At the handoff, inputs at the cutoff clock must not take effect. It also checks brake-only and multiple mismatches, default and explicit inspection margins, a torn tail, reported errors, and save comparison. No installed routes are needed.
 
-**What still needs desktop validation:** Run ActivityRunner with representative installed content to check the viewer, desktop recording and recovery wiring, the torn-tail warning, and the handoff back to live controls. **Menu > Test Activities** still launches ActivityRunner; `fts-verify` does not replace that path.
+**What still needs desktop validation:** Run ActivityRunner with representative installed content to check the viewer, desktop recording and recovery wiring, the torn-tail warning, and the handoff back to live controls. **Menu > Test Activities** still launches ActivityRunner; SimulatorVerifier does not replace that path.

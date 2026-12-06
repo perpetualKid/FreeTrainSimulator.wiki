@@ -81,6 +81,8 @@ The live and frozen buffers share a limit of 1,024 accepted inputs, with at most
 
 For developer validation, close the original process and launch ActivityRunner with `"-RecoverCommandJournal=<session-folder>"` (and the recording's profile if needed). The pilot opens only the chosen folder and stops ten simulation seconds before the last valid commit, or at the root baseline for a shorter recording. Use the keyboard train brake to take over and begin a recording in a new session folder. This is not an automatic crash-resume workflow or a general input recorder. Uninstrumented state changes are not guaranteed to be detected. Existing root-level artifacts are not moved or deleted. Manual saves, journal playback limits, and journal formats are unchanged.
 
+An active pilot recording can start one successor pair. Release the train-brake keys, close the dispatcher, and let any manual save finish. Open the pause menu and choose **Start a new recovery segment**. ActivityRunner briefly waits for the predecessor to drain and for `0002.baseline` and `0002.journal` to publish in the same session folder. The game stays paused. After success, subsequent inputs are recorded in `0002`; the action is no longer offered when the menu is reopened. Normal quit drains the current recording. There is no automatic rotation. If handoff fails after the predecessor closes, live play and manual saves remain available, but recording stops. Never overwrite a successor or delete the root pair. Use the complete inactive folder with [SimulatorVerifier](Development-Simulator-Verifier) to validate the retained chain.
+
 ### MemoryPack (Cysharp)
 
 [MemoryPack at GitHub](https://github.com/Cysharp/MemoryPack)
