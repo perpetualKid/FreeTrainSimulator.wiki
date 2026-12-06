@@ -42,6 +42,7 @@ See [[News]] for the current feed and links to yearly archives.
 ### Development and architecture
 
 - [[Code Development|Code-Development]]
+- [[Simulator Verifier|Development-Simulator-Verifier]]
 - [[Content Format|Content-Storage]]
 - [[Translations]]
 

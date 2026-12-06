@@ -19,6 +19,10 @@
 ## Development and architecture
 
 - [[Code Development|Code-Development]]
+- [[Simulator Verifier|Development-Simulator-Verifier]]
+	- [[Install locally|Development-Simulator-Verifier#install-locally]]
+	- [[Automation results|Development-Simulator-Verifier#read-automation-results]]
+	- [[Local smoke test|Development-Simulator-Verifier#run-the-local-smoke-test]]
 - [[Content Format|Content-Storage]]
 - [[Translations]]
 

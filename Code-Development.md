@@ -21,6 +21,10 @@ Once done, you can build the source from Visual Studio (Build --> Rebuild Soluti
 
 ![image](https://user-images.githubusercontent.com/7158903/207696960-891aef84-83a3-487a-a69f-a4935e38c9c5.png)
 
+## Simulator artifact verification
+
+Use [[Simulator Verifier|Development-Simulator-Verifier]] to compare a save and replay or verify retained command-journal recovery from the command line. The guide covers local installation, machine-readable results, and the opt-in subprocess smoke test. Use ActivityRunner for desktop validation.
+
 ## Legacy content checking
 
 The former ContentChecker executable has been retired. Its parser checks and partial dependency traversal are preserved in `Orts.Formats.ContentChecking.ContentChecker.CheckFiles`. Callers supply file paths or recursive filename wildcard patterns, verbosity, an `AdditionType`, and a diagnostic `TextWriter`. The report distinguishes loaded, skipped, and failed files; parser acceptance is not a guarantee of content validity. Referenced/all-related traversal retains its existing limitations and is not a complete package validator.
