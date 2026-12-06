@@ -1,21 +1,45 @@
 # Simulator Verifier
 
-SimulatorVerifier is the Free Train Simulator developer tool behind `fts-verify`. It verifies existing simulator artifacts without launching ActivityRunner or opening a viewer. It replaces the retired Contrib SimulatorTester; its command syntax and exit codes are different. It is built on demand for local Windows development, not shipped with the desktop binaries or published to a package feed.
+SimulatorVerifier is a local Windows developer tool for checking existing simulator artifacts without launching ActivityRunner or opening a viewer. It replaces the retired Contrib SimulatorTester; its command syntax and exit codes are different. It is not shipped with the desktop binaries or published to a package feed.
 
-**On this page:** [Install locally](#install-locally) · [Compare a save and replay](#compare-a-save-and-replay) · [Verify journal recovery](#verify-journal-recovery) · [Read automation results](#read-automation-results) · [Run the local smoke test](#run-the-local-smoke-test)
+**On this page:** [Run from a source build](#run-from-a-source-build) · [Run the local package](#run-the-local-package) · [Compare a save and replay](#compare-a-save-and-replay) · [Verify journal recovery](#verify-journal-recovery) · [Read automation results](#read-automation-results) · [Run the local smoke test](#run-the-local-smoke-test)
 
-## Install locally
+## Run from a source build
 
-Use Windows and the .NET SDK required by your FTS checkout. The verifier targets `net10.0-windows`. From the repository root in PowerShell:
+For day-to-day development, run `SimulatorVerifier.exe` directly. No package, tool installation, or launcher alias is needed. Use Windows and the .NET SDK required by your FTS checkout. The verifier targets `net10.0-windows`. From the repository root in PowerShell:
+
+```powershell
+dotnet build .\Source\SimulatorVerifier\SimulatorVerifier.csproj -c Debug
+$verify = (Resolve-Path .\Source\SimulatorVerifier\bin\Debug\net10.0-windows\SimulatorVerifier.exe).Path
+& $verify --help
+```
+
+If you already built the Debug solution, skip the build command. The examples below use `$verify` to invoke that executable.
+
+## Run the local package
+
+To try the packaged artifact without installing it, use `dotnet tool exec` with the local package directory and the **package ID**, `FreeTrainSimulator.SimulatorVerifier.Tool`:
 
 ```powershell
 dotnet msbuild Source\SimulatorVerifier\SimulatorVerifier.csproj /t:PackLocalTool /p:Configuration=Release /restore
-dotnet tool install --tool-path artifacts\tools\SimulatorVerifier --add-source artifacts\SimulatorVerifier --prerelease FreeTrainSimulator.SimulatorVerifier.Tool
+dotnet tool exec FreeTrainSimulator.SimulatorVerifier.Tool --source .\artifacts\SimulatorVerifier --prerelease -- --help
+```
+
+The standalone `--` separates .NET options from verifier arguments. Development package versions have a prerelease suffix even when built in Release configuration. Use `--prerelease` to allow .NET to select one, or omit it and specify the exact version as `FreeTrainSimulator.SimulatorVerifier.Tool@<version>` using the version shown by the pack command.
+
+If `dotnet tool exec` shows an older command list after repacking, it may have cached the previous build under the same version. Run the freshly built executable directly, or pass `/p:LocalToolPackageVersion=<unused-version>` to the pack command and execute that exact version.
+
+## Install locally
+
+For repeated use, you can optionally install the package into a local directory. `fts-verify` is the command name declared in the tool metadata. .NET uses it to generate `fts-verify.exe` on installation; it is not a shell alias or a checked-in wrapper. Neither direct execution nor `dotnet tool exec` requires you to invoke it by that name.
+
+```powershell
+dotnet tool install --tool-path artifacts\tools\SimulatorVerifier --source artifacts\SimulatorVerifier --prerelease FreeTrainSimulator.SimulatorVerifier.Tool
 $verify = (Resolve-Path .\artifacts\tools\SimulatorVerifier\fts-verify.exe).Path
 & $verify --help
 ```
 
-The first command packs the tool locally; the second installs it into an explicit directory and lets .NET generate the `fts-verify.exe` launcher. No global installation or `PATH` change is needed. To retest a rebuilt package with the same version, uninstall the existing copy before reinstalling. If the local source contains several builds, use `--version` with the version you just packed to select it explicitly.
+No global installation or `PATH` change is needed. If the local source contains several builds, use `--version` to select the one you just packed. Uninstall the local copy when you no longer need it:
 
 ```powershell
 dotnet tool uninstall --tool-path artifacts\tools\SimulatorVerifier FreeTrainSimulator.SimulatorVerifier.Tool
@@ -46,8 +70,6 @@ dotnet tool exec FreeTrainSimulator.SimulatorVerifier.Tool --source .\artifacts\
 ```
 
 Set `$sessionId` to the recovery folder name. A successful inspection has exit code `0`, outcome `inspected`, and `expected: null`; it is not a verification pass. For `verify-journal`, get expectations from a controlled fixture or trusted baseline, and use the same margin.
-
-If `dotnet tool exec` still shows an older command list after repacking, it may have cached the previous build under the same version. For local development, run the freshly built `SimulatorVerifier.exe` directly, or pass `/p:LocalToolPackageVersion=<unused-version>` to `PackLocalTool` and run `dotnet tool exec FreeTrainSimulator.SimulatorVerifier.Tool@<unused-version> ...` with that exact version.
 
 ```powershell
 & $verify verify-journal '.\case\session' --margin 0.125 --expect-clock 43200.875 --expect-brake 0.85 --expect-torn-tail false --profile 'VerifierTest' --data-root '.\case\user-data' --json

@@ -20,7 +20,8 @@
 
 - [[Code Development|Code-Development]]
 - [[Simulator Verifier|Development-Simulator-Verifier]]
-	- [[Install locally|Development-Simulator-Verifier#install-locally]]
+	- [[Run from a source build|Development-Simulator-Verifier#run-from-a-source-build]]
+	- [[Run the local package|Development-Simulator-Verifier#run-the-local-package]]
 	- [[Automation results|Development-Simulator-Verifier#read-automation-results]]
 	- [[Local smoke test|Development-Simulator-Verifier#run-the-local-smoke-test]]
 - [[Content Format|Content-Storage]]
