@@ -35,6 +35,20 @@ The command replays from the scenario start, requires the replay to reach the sa
 
 Use inactive **Explore** artifacts. Pass the root `.journal` file for a single-segment session, with its same-stem `.baseline` next to it, or pass a folder containing the whole retained chain. In a folder, pairs must start at `0001.journal` / `0001.baseline` and continue in order without gaps. A successor segment cannot be verified alone.
 
+For a session in the standard recovery location, pass just its folder name: a 32-character GUID without hyphens. `verify-journal` looks it up under `<user-data-root>\Recovery`, using `--data-root` if specified. Use an explicit path (for example, `.\<session-id>`) for a copy elsewhere. When using `dotnet tool exec`, write `-- verify-journal`, not `-- --verify-journal`.
+
+If a bare name does not resolve, check that you copied all 32 hexadecimal characters or that the relative path exists. A shortened ID is not searched as a prefix.
+
+If you do not know the expected values, start with `inspect-journal`. It accepts the same inputs and reports the recovered cutoff, brake, and torn-tail flag without comparing expectations. Its default margin is 10 simulation seconds, shared with ActivityRunner; override it with `--margin` when needed.
+
+```powershell
+dotnet tool exec FreeTrainSimulator.SimulatorVerifier.Tool --source .\artifacts\SimulatorVerifier --prerelease -- inspect-journal $sessionId --json
+```
+
+Set `$sessionId` to the recovery folder name. A successful inspection has exit code `0`, outcome `inspected`, and `expected: null`; it is not a verification pass. For `verify-journal`, get expectations from a controlled fixture or trusted baseline, and use the same margin.
+
+If `dotnet tool exec` still shows an older command list after repacking, it may have cached the previous build under the same version. For local development, run the freshly built `SimulatorVerifier.exe` directly, or pass `/p:LocalToolPackageVersion=<unused-version>` to `PackLocalTool` and run `dotnet tool exec FreeTrainSimulator.SimulatorVerifier.Tool@<unused-version> ...` with that exact version.
+
 ```powershell
 & $verify verify-journal '.\case\session' --margin 0.125 --expect-clock 43200.875 --expect-brake 0.85 --expect-torn-tail false --profile 'VerifierTest' --data-root '.\case\user-data' --json
 ```
@@ -49,7 +63,7 @@ Use `--json` on verification calls to get one versioned result on stdout. Read t
 
 | Exit code | JSON `outcome` | Meaning |
 | --- | --- | --- |
-| `0` | `passed` | Measurements match the expectations. |
+| `0` | `passed` / `inspected` | Measurements match expectations, or inspection completed without a comparison. |
 | `1` | `mismatch` | Verification ran, but at least one expectation did not match. |
 | `2` | `invalid-arguments` | Command-line arguments could not be parsed or validated. |
 | `3` | `error` | The verifier reported an input, setup, or replay failure. |
@@ -58,17 +72,14 @@ The result includes `schema`, `command`, `outcome`, `exitCode`, `actual`, `expec
 
 ## Run the local smoke test
 
-From the repository root, using the `$verify` path from [installation](#install-locally):
+After a local Debug build of the solution, run this one line from the repository root in PowerShell. It uses the existing build outputs; no tool package is needed.
 
 ```powershell
-$env:FTS_VERIFIER_EXECUTABLE = $verify
-try {
-	dotnet test Source\Test\Tests.FreeTrainSimulator\Tests.FreeTrainSimulator.csproj --filter 'FullyQualifiedName~SimulatorVerifierRecoversDisposableJournalInFreshProcessesAsync'
-} finally {
-	Remove-Item Env:\FTS_VERIFIER_EXECUTABLE
-}
+dotnet test .\Source\Test\Tests.FreeTrainSimulator\Tests.FreeTrainSimulator.csproj --no-build --filter 'FullyQualifiedName~SimulatorVerifierRecoversDisposableJournalInFreshProcessesAsync' --environment "FTS_VERIFIER_EXECUTABLE=$PWD\Source\SimulatorVerifier\bin\Debug\net10.0-windows\SimulatorVerifier.exe"
 ```
 
-The executable can also be an explicitly built `SimulatorVerifier.exe`. Without `FTS_VERIFIER_EXECUTABLE`, the subprocess test is skipped; normal CI still runs the in-process recovery tests. The smoke creates disposable synthetic content, profiles, and artifacts without using the real user store. It runs the verifier in fresh processes for a matching cutoff and brake state, a deliberately wrong brake expectation, and a copied journal with a torn tail. It also checks a matching save/replay pair, a save duration inconsistent with the replay marker, and a malformed save. No installed routes are needed.
+Expect one passed test. `--environment` sets the opt-in for this test invocation only. If you built only the verifier project, omit `--no-build` so the test project is built too. To smoke-test the package instead, replace the executable path with the installed `fts-verify.exe` path from [installation](#install-locally).
+
+Without `FTS_VERIFIER_EXECUTABLE`, the subprocess test is skipped; normal CI still runs the in-process recovery tests. The smoke creates disposable synthetic content, profiles, and artifacts without using the real user store. It runs the verifier in fresh processes for a matching cutoff and brake state, a deliberately wrong brake expectation, and a copied journal with a torn tail. It also checks a matching save/replay pair, a save duration inconsistent with the replay marker, and a malformed save. No installed routes are needed.
 
 **What still needs desktop validation:** Run ActivityRunner with representative installed content to check the viewer, desktop recording and recovery wiring, the torn-tail warning, and the handoff back to live controls. **Menu > Test Activities** still launches ActivityRunner; `fts-verify` does not replace that path.
