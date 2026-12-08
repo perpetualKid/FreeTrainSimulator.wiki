@@ -82,14 +82,14 @@ Read the fields your script needs and ignore unknown fields. `diagnostics` is an
 
 ## Run the local smoke test
 
-After a local Debug build of the solution, run this one line from the repository root in PowerShell. It uses the existing build outputs; no tool package is needed.
+After building `Source\FreeTrainSimulator.slnx`, the two smoke cases run automatically in local Test Explorer and `dotnet test` runs that include them. They use the verifier from the same build configuration as the test assembly. To run only these cases after a Debug solution build, use this command from the repository root:
 
 ```powershell
-dotnet test .\Source\Test\Tests.FreeTrainSimulator\Tests.FreeTrainSimulator.csproj --no-build --filter 'FullyQualifiedName~SimulatorVerifierRecoversDisposableJournalInFreshProcessesAsync' --environment "FTS_VERIFIER_EXECUTABLE=$PWD\Source\SimulatorVerifier\bin\Debug\net10.0-windows\SimulatorVerifier.exe"
+dotnet test .\Source\Test\Tests.FreeTrainSimulator\Tests.FreeTrainSimulator.csproj --no-build --filter 'FullyQualifiedName~SimulatorVerifierRecoversDisposableJournalInFreshProcessesAsync'
 ```
 
-Expect one passed test. `--environment` sets the opt-in for this test invocation only. If you built only the verifier project, omit `--no-build` so the test project is built too.
+Expect two passed cases. If you want to use a different compatible build, set `FTS_VERIFIER_EXECUTABLE` to its executable path. The tests fail with the expected path if the local verifier is missing, rather than silently skipping.
 
-Without `FTS_VERIFIER_EXECUTABLE`, the subprocess test is skipped; normal CI still runs the in-process recovery tests. The smoke creates disposable synthetic content, profiles, and artifacts without using the real user store. It verifies recovery both after and exactly at a segment handoff. At the handoff, inputs at the cutoff clock must not take effect. It also checks brake-only and multiple mismatches, default and explicit inspection margins, a torn tail, reported errors, and save comparison. No installed routes are needed.
+CI skips the subprocess cases even when the verifier is available; the in-process recovery tests still run there. The smoke creates disposable synthetic content, profiles, and artifacts without using the real user store. It verifies recovery both after and exactly at a segment handoff. At the handoff, inputs at the cutoff clock must not take effect. It also checks brake-only and multiple mismatches, default and explicit inspection margins, a torn tail, reported errors, and save comparison. No installed routes are needed.
 
 **What still needs desktop validation:** Run ActivityRunner with representative installed content to check the viewer, desktop recording and recovery wiring, the torn-tail warning, and the handoff back to live controls. **Menu > Test Activities** still launches ActivityRunner; SimulatorVerifier does not replace that path.
