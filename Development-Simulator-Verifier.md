@@ -35,6 +35,8 @@ Keep the `.save` and same-stem `.replay` together. Use a pair produced by a comp
 
 The command replays from the scenario start, requires the replay to reach the saved marker, and compares the final train-front position. A match does **not** establish that all simulator state or replay behavior is identical. For a manual run, omit `--json`; `compare-save --verbose` adds environment and timing details in text mode. The distance is a result value, not the process exit code.
 
+`compare-save` requires a supported MemoryPack replay companion; it does not read older BinaryFormatter `.replay` files. In ActivityRunner, a compatible `.save` can still be resumed without its companion. See [Game saves and manual replay](Content-Storage#game-saves-and-manual-replay).
+
 ## Verify journal recovery
 
 Use inactive **Explore** artifacts. Pass the root `.journal` file for a single-segment session, with its same-stem `.baseline` next to it, or pass a folder containing the whole retained chain. In a folder, pairs must start at `0001.journal` / `0001.baseline` and continue in order without gaps. A successor segment cannot be verified alone.

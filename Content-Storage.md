@@ -54,6 +54,14 @@ Afterwards, the Menu application will no longer need to read any of the existing
 
 In future releases, not only the menu application, but also the game itself will be able to read and use the pre-parsed content.
 
+## Game saves and manual replay
+
+A manual save writes a `.save` snapshot for **Resume**. When the recorded input history is complete and supported, ActivityRunner also writes a same-name `.replay` companion for **Replay from Start** or **Replay From Save**. The companion stores typed input records using MemoryPack; opening it validates the stored data without executing inputs. Some recorded inputs require replay from the start rather than from a checkpoint.
+
+Manual replay no longer depends on `BinaryFormatter`, whose [built-in .NET implementation was removed starting with .NET 9](https://learn.microsoft.com/dotnet/core/compatibility/serialization/9.0/binaryformatter-removal). Older `.replay` files written with BinaryFormatter cannot be opened or converted by the current reader. You can still **Resume** a compatible `.save` without a usable replay companion, but a resumed run without its earlier history cannot produce a complete replay. Start a fresh run to record a new replay.
+
+Keep the `.save` and its `.replay` together when transferring a replayable save. Menu save packs can carry both without the original recovery journal. The [opt-in command journal](#opt-in-command-journal) is separate and supports a narrower set of inputs; ordinary saves and manual replay do not require `--journal`.
+
 ## Developer Notes
 
 The new data storage format is balancing between performance and flexiblity. While new fields could be added to existing entities, in code these must be added after existing fields/properties, otherwise it will break reading existing content.  

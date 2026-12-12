@@ -53,7 +53,7 @@ This page is the source of truth for wiki coverage. Use it to track which topics
 | User docs | Toolbox | Published | [Toolbox](Toolbox) | Canonical startup, workspace, navigation, infrastructure/path inspection, comparison, chart, persistence, and limits guide. Current screenshots are described by placeholders pending manual capture. |
 | User docs | Toolbox path editing | Published | [Toolbox path editing](Toolbox-Path-Editor) | Resolver-assisted authoring, candidates, operations, passing branches, Combine, native save/reopen, validation/repair, and cancellation. |
 | Localization | Translations | Partial | [[Translations]] | Page exists, but needs contributor workflow and conventions. |
-| News-linked feature | GameSave format | Planned | n/a | News item exists, but no dedicated deep-dive page yet. |
+| News-linked feature | Game saves and manual replay | Partial | [Game saves and manual replay](Content-Storage#game-saves-and-manual-replay) | Save and replay behavior, legacy replay compatibility, and the recovery boundary are documented; a dedicated save-format deep dive is still planned. |
 | News-linked feature | Multiplayer standalone server | Planned | n/a | Document startup modes, ports, and expected roles. |
 | News-linked feature | Dispatcher View | Planned | n/a | Should explain view concepts, controls, and use cases. |
 
