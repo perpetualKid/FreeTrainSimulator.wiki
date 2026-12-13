@@ -62,7 +62,7 @@ Manual replay no longer depends on `BinaryFormatter`, whose [built-in .NET imple
 
 Keep the `.save` and its `.replay` together when transferring a replayable save. Menu exports `.savepack` files (ZIP archives), which can carry both without the original recovery journal. The [recovery journal](#recovery-journal) is separate and supports a narrower set of inputs. Ordinary saves and manual replay work even if recovery recording is disabled or stops early.
 
-When there are no saves for the selected route and scenario, **Saves and replays** shows an empty list. **Resume** and **Replay** are unavailable, but you can still import a save pack.
+**Saves and replays** lists the save timestamp, path, simulation time, tile, validity, and whether an activity evaluation was saved. When there are no saves for the selected route and scenario, the headers remain visible above an empty list. **Resume** and **Replay** are unavailable, but you can still import a save pack.
 
 The Save Packs dialog processes one import or export at a time. An export replaces the existing pack only after the new archive is complete. Import replaces complete files one at a time; if an import fails, files already imported are not rolled back.
 
@@ -89,7 +89,7 @@ This is handle continuation only, not complete pressure-script determinism or cu
 
 ### Recovery journal
 
-Recovery recording starts automatically for a new single-player Explore session when the locomotive and starting state are supported. To turn it off for a profile, clear **Enable recovery recording** under **Options → General** in Menu. Activity, timetable, multiplayer, manual Resume, and manual Replay do not start recovery recording. **F5** shows recovery status; regular control messages report when recording starts, fails to start, or stops. If recording stops, recovery uses the baseline and any valid committed progress, not later driving.
+Recovery recording starts automatically for a new single-player Explore session when the locomotive and starting state are supported. To turn it off for a profile, clear **Enable recovery recording** under **Options → General** in Menu. Activity, timetable, multiplayer, manual Resume, and manual Replay do not start recovery recording. **F5** shows recovery status; regular control messages report when recording starts, fails to start, or stops. With logging enabled, search the ActivityRunner log for `Recovery recording stopped early` to find the journal segment, session ID, first stop reason, and last acknowledged simulation clock at the time. When the stopping command is known, the warning also includes `command=`, for example `command=Alerter (press)`. If recording stops, recovery uses the baseline and any valid committed progress, not later driving.
 
 CommandLog owns one ordered journal for the session, not one per control family. Before live input, ActivityRunner writes `0001.baseline` and `0001.journal` under `%APPDATA%\Free Train Simulator\Recovery\<session-id>`. Recovery validates the pair before restoring into a fresh simulator. This is separate from the active-hold `.recovery` checkpoint and from manual game saves. At a simulation boundary, the recorder hands off one batch after about ten seconds of monotonic elapsed time or 256 buffered inputs. Ordinary pause is valid, and an unchanged empty boundary is not written. Periodic commits do not take full snapshots or wait for writes on the simulation thread.
 
