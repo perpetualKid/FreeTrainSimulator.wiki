@@ -61,6 +61,37 @@ The values above are from the synthetic smoke fixture, not defaults. Supply expe
 
 For both commands, `--profile` defaults to the current [[profile|Profiles]] in the selected store. `--data-root` points to the FTS **user-data root**, not its `Content` subfolder. Use a disposable root containing the needed profile and content registration/models; an empty root does not provide the source content. Omit the override only when you intend to use the configured FTS user-data store. Use the same profile settings and content as the original run for meaningful comparisons.
 
+## Inspect an exact save marker
+
+For a save captured while Explore recording was active, use the generated checkpoint GUID from the end of the save name and the original journal or session folder:
+
+```powershell
+& $verify inspect-marker '.\case\session' --checkpoint $checkpointId --json
+```
+
+For a save with marker metadata, pass its `.save` path instead. The verifier checks the save's SHA-256 digest, finds the original session under the selected data root, and verifies a committed marker for that session and clock. It does not use this save as a replay starting point.
+
+```powershell
+& $verify inspect-marker '.\case\Checkpoint.save' --json
+```
+
+By default this replays from the journal origin to the committed marker, including commands ordered before it at the same clock and excluding commands ordered after it. The chain must be intact through the complete batch containing the marker. Damage in a later batch or a missing later segment does not invalidate that prefix; successful marker inspection says nothing about the later history. For a recorded-cadence chain, `--from-segment 2` starts at the second retained baseline instead; supply the chain from the origin through the marker and select a baseline that precedes the marker in journal order.
+
+Successful inspection exits with `0`. In `fts-verify/marker-v1` JSON, `actual` reports:
+
+| Field | Meaning |
+| --- | --- |
+| `checkpointId`, `clock` | Committed marker ID and simulation clock in seconds. |
+| `gameTime` | Elapsed game clock in seconds used by native timers. |
+| `brake` | Player locomotive's train-brake controller value, not pressure or a percentage. |
+| `speedMetersPerSecond` | Signed player train speed in metres per second. |
+| `tileX`, `tileZ`, `x`, `y`, `z` | Train-front position in MSTS coordinates: tile indices, horizontal offsets from the tile centre, and elevation. The offsets and elevation are in metres. |
+| `brakePipePsi` | Brake-pipe pressure at the player locomotive, in PSI. |
+| `tcsEmergencyBraking` | Whether the train-brake controller has an emergency demand from the train control system. |
+| `vigilance` | Built-in vigilance phase, published outputs, and signed timer offsets in seconds. It is `null` when no built-in state is available; an individual timer offset is `null` when stopped. |
+
+The newer measurement fields are additive; older builds may omit them. Non-finite speed, coordinate, or pressure readings are reported as `null`. A missing or uncommitted marker exits with `3` and reports no replay state. New Explore journals reproduce the recorded native update durations; older journals use clock-driven playback. Use a profile with the original effective external-vigilance setting. These observations are not a full simulator-state comparison, and the marker does not replace the standalone save. `verify-journal --margin 0` still uses the exclusive recovery cutoff.
+
 ## Read automation results
 
 Use `--json` on verification calls to get one versioned result on stdout. Read the process exit code (`$LASTEXITCODE` in PowerShell), and parse the JSON when you need the measurements or diagnostics. Do not parse the human-readable `message` for decisions.
@@ -72,7 +103,7 @@ Use `--json` on verification calls to get one versioned result on stdout. Read t
 | `2` | `invalid-arguments` | Command-line arguments could not be parsed or validated. |
 | `3` | `error` | The verifier reported an input, setup, or replay failure. |
 
-The result includes `schema`, `command`, `outcome`, `exitCode`, `actual`, `expected`, and `message`. The schema IDs are `fts-verify/save-v1`, `fts-verify/journal-v1`, and `fts-verify/cli-v1` (argument errors). `actual` and `expected` can be null when values are unavailable. Help and version output are not verification results.
+The result includes `schema`, `command`, `outcome`, `exitCode`, `actual`, `expected`, and `message`. The schema IDs are `fts-verify/save-v1`, `fts-verify/journal-v1`, `fts-verify/marker-v1`, and `fts-verify/cli-v1` (argument errors). `actual` and `expected` can be null when values are unavailable. Help and version output are not verification results.
 
 Journal results also include a `diagnostics` object. `marginSeconds` is the effective margin in simulation seconds, including the inspection default when no margin is supplied. It's reported even when a valid invocation subsequently fails to recover the input. `mismatchedFields` lists all failed comparisons in `cutoffClock`, `brake`, `tornTail` order. It is `[]` for a match and `null` for inspection or a reported recovery error, where no comparison ran. For example, a brake-only mismatch (exit `1`) includes:
 
@@ -92,6 +123,6 @@ dotnet test .\Source\Test\Tests.FreeTrainSimulator\Tests.FreeTrainSimulator.cspr
 
 Expect two passed cases. If you want to use a different compatible build, set `FTS_VERIFIER_EXECUTABLE` to its executable path. The tests fail with the expected path if the local verifier is missing, rather than silently skipping.
 
-CI skips the subprocess cases even when the verifier is available; the in-process recovery tests still run there. The smoke creates disposable synthetic content, profiles, and artifacts without using the real user store. It verifies recovery both after and exactly at a segment handoff. At the handoff, inputs at the cutoff clock must not take effect. It also checks brake-only and multiple mismatches, default and explicit inspection margins, a torn tail, reported errors, and save comparison. No installed routes are needed.
+CI skips the subprocess cases even when the verifier is available; the in-process recovery tests still run there. The smoke creates disposable synthetic content, profiles, and artifacts without using the real user store. It verifies recovery both after and exactly at a segment handoff. At the handoff, inputs at the cutoff clock must not take effect. The throttle case also drives the train and compares the marker clock, speed, front position, brake controller, and brake-pipe pressure with uninterrupted live measurements in separate verifier processes, starting from the origin and from the retained successor. It also checks brake-only and multiple mismatches, default and explicit inspection margins, a torn tail, reported errors, and save comparison. No installed routes are needed.
 
 **What still needs desktop validation:** Run ActivityRunner with representative installed content to check the viewer, desktop recording and recovery wiring, the torn-tail warning, and the handoff back to live controls. **Menu > Test Activities** still launches ActivityRunner; SimulatorVerifier does not replace that path.
