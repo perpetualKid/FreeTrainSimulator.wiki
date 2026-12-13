@@ -77,6 +77,16 @@ For a save with marker metadata, pass its `.save` path instead. The verifier che
 
 By default this replays from the journal origin to the committed marker, including commands ordered before it at the same clock and excluding commands ordered after it. The chain must be intact through the complete batch containing the marker. Damage in a later batch or a missing later segment does not invalidate that prefix; successful marker inspection says nothing about the later history. For a recorded-cadence chain, `--from-segment 2` starts at the second retained baseline instead; supply the chain from the origin through the marker and select a baseline that precedes the marker in journal order.
 
+To verify continuation from the simulator snapshot inside a pinned save, name that save separately with `--from-save`:
+
+```powershell
+& $verify inspect-marker '.\case\session' --checkpoint $laterCheckpointId --from-save '.\case\Start.save' --json
+```
+
+This mode requires a marker-bound single-player Explore save at a retained handoff. Its marker must be the last committed record of the predecessor, at the same recorded update position as the successor baseline. A matching clock alone is not enough. The verifier checks the starting save against the successor snapshot, restores the save's simulator state, and uses the successor for journal-only state. It rejects mismatches rather than falling back to origin replay. Use the original profile settings and content. This is a same-version verification path, not standalone replay from arbitrary saves, and cannot be combined with `--from-segment`.
+
+The disposable verifier fixtures capture the save, marker, and handoff at one updater boundary. An ordinary pause-menu save followed by a later handoff does not guarantee that boundary: even a paused update can record a zero-duration step. The desktop save flow is unchanged.
+
 Successful inspection exits with `0`. In `fts-verify/marker-v1` JSON, `actual` reports:
 
 | Field | Meaning |
