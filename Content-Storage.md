@@ -60,9 +60,15 @@ A manual save writes a `.save` snapshot for **Resume**. When the recorded input 
 
 Manual replay no longer depends on `BinaryFormatter`, whose [built-in .NET implementation was removed starting with .NET 9](https://learn.microsoft.com/dotnet/core/compatibility/serialization/9.0/binaryformatter-removal). Older `.replay` files written with BinaryFormatter cannot be opened or converted by the current reader. You can still **Resume** a compatible `.save` without a usable replay companion, but a resumed run without its earlier history cannot produce a complete replay. Start a fresh run to record a new replay.
 
-Keep the `.save` and its `.replay` together when transferring a replayable save. Menu save packs can carry both without the original recovery journal. The [recovery journal](#recovery-journal) is separate and supports a narrower set of inputs. Ordinary saves and manual replay work even if recovery recording is disabled or stops early.
+Keep the `.save` and its `.replay` together when transferring a replayable save. Menu exports `.savepack` files (ZIP archives), which can carry both without the original recovery journal. The [recovery journal](#recovery-journal) is separate and supports a narrower set of inputs. Ordinary saves and manual replay work even if recovery recording is disabled or stops early.
+
+When there are no saves for the selected route and scenario, **Saves and replays** shows an empty list. **Resume** and **Replay** are unavailable, but you can still import a save pack.
+
+The Save Packs dialog processes one import or export at a time. An export replaces the existing pack only after the new archive is complete. Import replaces complete files one at a time; if an import fails, files already imported are not rolled back.
 
 ## Developer Notes
+
+In `FreeTrainSimulator.Models.Imported`, put native save-file operations in `.Persistence`: checkpoint publication, save-pack import/export, and timeline-link discovery. Keep serialized snapshot types in `.State` and content import and model-conversion handlers in `.ImportHandler`. Filename suffixes are defined centrally in `FreeTrainSimulator.Common.FileNameExtensions`.
 
 The new data storage format is balancing between performance and flexiblity. While new fields could be added to existing entities, in code these must be added after existing fields/properties, otherwise it will break reading existing content.  
 For more details, please read about [MemoryPack](https://github.com/Cysharp/MemoryPack).
@@ -92,6 +98,8 @@ The live and frozen buffers share a limit of 1,024 accepted inputs, with at most
 The writer and reader share retained-chain limits of 1,024 batches, 16,384 inputs, and 16 baseline/journal pairs. A handoff does not reset these totals. Recording stops rather than exceeding the history limit, preserving the last recoverable commit; manual saves remain available. A handoff beyond the pair limit is rejected without closing the current segment.
 
 To open a recording, go to **Resume / Replay… → Recovery (preview)** in the launcher. You don't need to select the original profile or route or have a manual save. The list shows the original content folder, route, Explore mode, path, consist, and the last journal write time, newest first. Use the content folder and route filters together to distinguish copies of the same route. Select a session to see its recording profile, start time, season, and weather. Recovery uses the recording profile if it still exists. If it is unknown or unavailable, the launcher asks before using the current profile; different simulator settings may change the recovered run. The list skips locked recordings and sessions with unsupported baseline framing. It reads only framing and the bounded metadata in `0001.baseline`, not the simulator snapshot. Invalid optional metadata leaves the session selectable with unknown details; ActivityRunner still validates the snapshot checksum and journal before restoring.
+
+When a selected run has linked manual saves, **Saved checkpoints** shows them newest first. **Resume saved checkpoint** opens the selected save using the current launcher profile and the save's own route and scenario. It does not rewind or replay the journal. **Recover** is a separate action and can offer an older point, especially if recording stopped before a save. The optional same-name `.timeline` file links a save to its session; it does not indicate journal coverage. **Saves and replays** still opens compatible saves without a link or recovery folder.
 
 The `FTSBASE3` baseline stores a length-prefixed MemoryPack header separately from the MemoryPack snapshot and its checksum. The header is capped at 8 KiB; successor baselines omit the display metadata. ActivityRunner skips the display metadata during restore.
 
