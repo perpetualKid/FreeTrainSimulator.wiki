@@ -39,7 +39,7 @@ The command replays from the scenario start, requires the replay to reach the sa
 
 ## Verify journal recovery
 
-Use inactive **Explore** artifacts. Pass the root `.journal` file for a single-segment session, with its same-stem `.baseline` next to it, or pass a folder containing the whole retained chain. In a folder, pairs must start at `0001.journal` / `0001.baseline` and continue in order without gaps. A successor segment cannot be verified alone.
+Use inactive **Explore** artifacts. Pass the root `.journal` file for a single-segment session, with its same-stem `.baseline` and any `.journal.*.part` continuation files next to it, or pass a folder containing the whole retained chain. In a folder, pairs must start at `0001.journal` / `0001.baseline` and continue in order without gaps. Physical continuations do not count as additional segments and are not passed individually. A successor snapshot segment cannot be verified alone.
 
 For a session in the standard recovery location, pass just its folder name: a 32-character GUID without hyphens. `verify-journal` looks it up under `<user-data-root>\Recovery`, using `--data-root` if specified. Use an explicit path (for example, `.\<session-id>`) for a copy elsewhere.
 
