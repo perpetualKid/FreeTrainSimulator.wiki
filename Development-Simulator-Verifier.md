@@ -90,6 +90,8 @@ The verifier still validates the full journal prefix from the origin through the
 
 For this mode, marker JSON `diagnostics` reports `interimCheckpointSegment` and `interimCheckpointBatch` for the selected checkpoint (both `null` on fallback), `fellBackToOrigin`, and `earlierHistoryVerified: true`. `journalFrameBytes` counts validated batch frames, including those before the selected checkpoint. `spoolBytes` counts logical playback spool writes. Neither value measures total disk I/O. In text mode, the success message reports the selected checkpoint or origin fallback.
 
+For a comparison, run both modes in fresh processes against the same committed marker and compare their `actual` results. Check that the interim run selected a checkpoint rather than falling back. On Train Test Railway, a stationary single Dash 9 run produced 6,332-byte sidecars and took 1.4–1.7 ms per snapshot capture and encoding, excluding publication. Five runs per mode reached the same marker with identical reported state: median process time was 2.00 s from origin and 1.56 s using a checkpoint, with the full prefix still verified. This is one opt-in pilot result, not a desktop performance promise or a basis for changing the interval.
+
 To measure a fast start from an existing local handoff, use a session folder, session ID, or bound destination save with `--from-trusted-segment`:
 
 ```powershell
