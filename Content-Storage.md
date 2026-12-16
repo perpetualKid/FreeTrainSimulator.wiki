@@ -92,7 +92,20 @@ Each `.save` file contains one version-tolerant MemoryPack snapshot with no sepa
 
 Menu exports `.savepack` files (ZIP archives). A pack can carry a standalone `.save`, its manual `.replay`, and, for an eligible checkpoint, a `.timeline` link and `.journalreplay` companion containing journal history through that checkpoint. The journal companion does not require the original Recovery folder, but playback requires the original recording profile and compatible installed route and rolling-stock content. The pack does not include that content. You can resume a compatible save without either replay companion.
 
-In **Saves and replays**, **Replay from Start** uses manual replay first, then an imported journal companion, then eligible local journal history. **Replay from Previous Save** also prefers manual replay. Without it, the action can use two linked saves in the same local Explore recording. The simulator finds the nearest earlier linked save in committed journal order, reconstructs its simulation state before opening the viewer, and plays through the selected save's exact marker. The viewer uses its initial camera rather than restoring the earlier save's view, and pauses for takeover at the destination. Save modification times do not determine the range, and two saves at the same simulation time can still enclose recorded inputs. This action does not use imported journal companions or cross to a parent recording. The launcher checks metadata and file availability only; if the selected save is the first in the recording, either binding is invalid, or the required history is incomplete, the journal replay cannot start. A compatible save can still be resumed normally.
+In **Saves and replays**, each action chooses its history separately:
+
+| Action | Where you start | Which history is used |
+| --- | --- | --- |
+| Replay from Start | Watch from the recording's origin, which can itself be a resumed save. | Imported journal companion first, then an eligible local journal, then manual `.replay`. |
+| Replay from Previous Save | Watch from the previous save to the selected save. | A local Explore journal with candidate linked saves first; otherwise manual `.replay` if present. An imported journal alone does not provide a previous-save range. |
+| Replay to checkpoint (Recovery tab) | Open paused at the selected marker, without watching the preceding drive. | Local journal. |
+| Resume | Drive from the selected snapshot. | No replay history required. |
+
+ActivityRunner checks the selected journal and resolves the actual predecessor in recording order. If validation fails (including when there is no earlier linked save), it reports the problem rather than silently switching to manual replay. Journal playback pauses at its destination marker; the pause-offset setting applies only to manual replay.
+
+If both histories exist, right-click either replay button (or focus it and press **Shift+F10**) and select **Use manual replay for this save** to use the manual history instead. This is useful on the first linked save, where the journal has no earlier marker. Changing the selected row restores journal-first behavior.
+
+For journal replay from a previous save, the simulator finds the nearest earlier linked save in committed journal order, reconstructs its simulation state before opening the viewer, and plays through the selected save's exact marker. The viewer uses its initial camera rather than restoring the earlier save's view, and pauses for takeover at the destination. Save modification times do not determine the range, and two saves at the same simulation time can still enclose recorded inputs. The launcher checks metadata and file availability only; if the selected save is the first in the recording, either binding is invalid, or the required history is incomplete, the journal replay cannot start.
 
 **Saves and replays** lists the save timestamp, path, simulation time, tile, validity, and whether an activity evaluation was saved. When there are no saves for the selected route and scenario, the headers remain visible above an empty list. **Resume** and **Replay** are unavailable, but you can still import a save pack.
 

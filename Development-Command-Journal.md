@@ -1,0 +1,36 @@
+# Single-player command journal: cutover tracker
+
+The goal is one command history for interrupted recovery and replay to regular save markers. A named F2 checkpoint is still a self-contained snapshot: **Resume must not depend on a journal, an index or another save**. Multiplayer is outside this tracker. See [[Content Storage|Content-Storage]] for player-facing behavior and [[Simulator Verifier|Development-Simulator-Verifier]] for exact-marker validation.
+
+## Review baseline
+
+At `9dbf9da77` eligible Explore sessions already had default-on recording with profile opt-out, ordered inputs and native update steps, validated committed batches, interrupted-process recovery with rewind, and exact marker replay. F2 captures the snapshot and marker at one updater boundary; a marker is linked only after commit and bound to the saved bytes. Standalone Resume and save-only export remain available. Clean-quit Exact Continue is separate from crash recovery. A process-interruption check is not a power-loss guarantee.
+
+| Workstream | Gap or limit | Evidence needed to close it |
+| --- | --- | --- |
+| 1. Command parity | The format has 44 input kinds at the review baseline, including a save marker. This is not a count of supported driving operations. Some commands stop recording; an unrecorded live mutation that fails to stop the journal is worse. | Inventory simulation-changing operations by actual target, input semantics, stock and state. For each admitted variant compare uninterrupted and replayed state **at the marker and after the next native update**. Include holds, equal-clock ordering, unsupported states and takeover where relevant. |
+| 2. Journal-first Explore | F2 can already publish both histories. At the review baseline the Saves tab preferred a coexisting manual `.replay`, so a successful picker replay did not establish journal coverage. | Select journal-backed Start and Previous from dual-format saves. Verify exact marker order, launch-time validation without silent source substitution, and standalone F2/Resume after opt-out or an early stop. Menu only discovers metadata; ActivityRunner validates the history. |
+| 3. Long sessions | Windows step journals roll over every 32 batches independently of the 16 baseline/handoff slots. Replay still validates and spools the required prefix; portable replay has its own 16 MiB per-journal-entry, 256 MiB total journal data and 1,056-entry limits. | Generated multi-hour and multi-day workloads: quiet recording, busy controls, saves, and interruption during rollover. Measure restart latency, peak memory, temporary disk and export size. Bound crash recovery without deleting history promised by Replay from Start. |
+| 4. Driving modes | Explore is conditional. Authored Activity is an opt-in Recover pilot; journal-linked F2, post-takeover recording, AI traffic and passenger tasks are not covered. Explore Route in Activity Mode and Timetable are not admitted. | Apply the same save/recover/replay contract to each mode. Verify other trains, reservations and scheduled transitions before enabling timetable or AI scenarios by default. |
+
+## Coverage ledger
+
+Track **variants**, not keys, payload tags, or numbers of tests. Use `verified` only for the stated evidence; distinguish `implemented/unverified`, `manual-only`, `unsupported`, and `presentation-only`. Keep controller or route exclusions on the same row as the supported case. An F2 snapshot without an exact link is not evidence that replay succeeded.
+
+| Operation or workflow | Status and boundary | Next discriminating check |
+| --- | --- | --- |
+| Standalone train brake and reverser | Verified in bounded native Explore scenarios. Keyboard steps, analog values and combined handles are not interchangeable. | Compare the affected controller and downstream simulation state after one more update when adding a variant. |
+| Distributed power | Verified on a bounded same-orientation diesel formation. A real-stock group operation still stopped recording in a previous desktop smoke. | Identify the failing admission predicate and prove the remote unit responds identically in replay before widening it. |
+| Moving tables / custom train-control inputs | Manual-only paths exist. Moving tables depend on viewer-driven animation; arbitrary script state is not captured by recording the button alone. | Establish a native state owner and a restorable target before admitting an operation. |
+| Steam and servicing | Some stationary single-locomotive variants verified; moving steam with regulator open, broader tender/stoker cases and other servicing remain outside that result. | Test an admitted operation while moving and through a subsequent physics step. |
+| Train Operations: Toggle Multi Unit | Verified natively for the original stationary single-car player diesel with bounded controllers. Standalone Resume while disconnected and journal handoffs both while disconnected and immediately after reconnect preserve **local throttle 30%, train MU throttle 0%** before the next update. After reconnect, the next native update brings MU throttle to 30%, matching uninterrupted driving. New snapshots store local throttle independently; older snapshots cannot recover a value they never recorded. | Exercise real stock in the viewer. Moving operation, fitted dynamic brake and multi-car targets are not covered by this proof. |
+| Explore F2 and replay | Start selects portable, then local, then manual history. Previous selects a local candidate range, then manual history. Journal playback presents the origin or predecessor before advancing; Recovery-tab seek opens at the destination. Source selection is per action, with no silent retry at launch. | Distinguish picker selection, first rendered frame, arrival at the marker and takeover. Keep opt-out, missing-history and stopped-recording checks separate. |
+
+Do not turn off dual recording or expand startup admission merely because a single fixture passes. Capture, native dispatch, save-marker validation and the actual picker action are separate checks.
+
+### Combined command-parity and Explore replay checks
+
+- On an isolated desktop Explore fixture the Saves picker chose journal Start and Previous with both histories present, manual Previous with just one linked marker and a manual companion, and ordinary Resume for a standalone save. The manual-only pause controls followed the available actions.
+- The first rendered Start frame showed **12:00:00**, before playback advanced. Opening the same destination with **Replay to checkpoint** showed **12:00:27.516469** and stayed paused. These checks distinguish visible playback from a seek; reaching the same eventual clock is not sufficient evidence.
+- With two fresh viewer saves, Previous first rendered at the earlier marker (**12:00:01.014236**) and advanced toward the selected marker (**12:00:05.013964**). An older fixture whose snapshot was 8.354 ms behind its marker was correctly rejected, without switching histories. Explicitly choosing manual Previous on the first row enabled the manual pause controls; switching rows reset the choice to journal Previous.
+- Real-stock desktop MU acceptance still requires an eligible stationary single diesel without a fitted dynamic brake. Do not extrapolate the native fixture to multi-car distributed power.
