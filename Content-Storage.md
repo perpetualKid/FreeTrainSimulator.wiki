@@ -56,6 +56,28 @@ In future releases, not only the menu application, but also the game itself will
 
 ## Game saves and manual replay
 
+### What gets stored, where, and when
+
+**F2 saves the state at a point in time. The recovery journal records how the run got there.** You can resume a compatible `.save` without its replay files or the original recovery journal.
+
+Paths below are relative to the user-data folder: normally `%APPDATA%\Free Train Simulator` on Windows, or the folder set by `FTS_USER_DATA_FOLDER`.
+
+| When | Where | What is stored |
+| --- | --- | --- |
+| An eligible Explore recording starts | `0001.baseline` and `0001.journal` in `Recovery\<session-id>\` | The baseline captures the initial simulation state before live input. The journal records supported inputs and simulation updates in order. |
+| While recording | The same `Recovery\<session-id>` folder | Updates are written in batches, normally after about **10 seconds of real time**, or sooner when **256 inputs** or **2,048 updates** are buffered. On Windows, the default is 32 committed batches per physical file; the next batch starts a `.journal.*.part` continuation. Neither a normal batch nor file rollover takes a new snapshot. |
+| You press **F2** | `<name>.save` in the user-data root | The simulator captures the simulation and viewer state for **Resume**. When the journal can accept a save marker, it captures the marker at the same simulation boundary. Disk publication happens in the background. |
+| The F2 snapshot is published | Same-name files beside the `.save` | An optional `.timeline` links the save to a recording. With a committed marker, it stores the session ID, exact marker ID, and a hash of the snapshot (`FTSTL2`); otherwise it may identify only the session (`FTSTL1`). An optional `.replay` contains manual replay history. Neither file is required for **Resume**. |
+| You quit or the run is interrupted | `Recovery\<session-id>` | A normal quit tries to flush the remaining batch. An interruption can lose unwritten progress. **Recover** normally opens paused **10 simulation seconds before the last valid commit**, or at the starting baseline for a shorter run. Taking control can start a separate recording without changing the original. Exact clean-close **Continue** is not available. |
+| You export or import a save pack | Export: `Save Packs\<name>.savepack`. Import: the user-data root. | The ZIP contains the selected `.save` and eligible companions. If it includes a `.journalreplay`, that file carries the history needed to replay through the bound marker without the original recovery folder. |
+| You **Delete** or **Undelete** a pinned save | `Save Trash\Root\<group-id>` or `Save Trash\Saves\<group-id>` | Delete moves the snapshot and known companions into a separate group. Undelete restores the original folder without overwriting existing files. The trash survives restart and does not contain crash-recovery journals. |
+
+Menu also reads pinned saves directly in `Saves\`, but **F2 and pack import still write to the user-data root**. Same-name saves in the two folders are separate; each uses its own same-folder companions.
+
+The opt-in `--interim-journal-checkpoints` pilot is separate from F2. For eligible recordings, it targets **five simulation minutes** between checkpoint opportunities and publishes a local `.journal.interim*` sidecar only after the matching batch commits. These files can speed up replay; they are not pinned saves or part of portable exports.
+
+### Resuming, replaying, and sharing saves
+
 A manual save writes a `.save` snapshot for **Resume**. When the recorded input history is complete and supported, ActivityRunner also writes a same-name `.replay` companion for **Replay from Start** or **Replay From Save**. The companion stores typed input records using MemoryPack; opening it validates the stored data without executing inputs. Some recorded inputs require replay from the start rather than from a checkpoint.
 
 Manual replay no longer depends on `BinaryFormatter`, whose [built-in .NET implementation was removed starting with .NET 9](https://learn.microsoft.com/dotnet/core/compatibility/serialization/9.0/binaryformatter-removal). Older `.replay` files written with BinaryFormatter cannot be opened or converted by the current reader. You can still **Resume** a compatible `.save` without a usable replay companion. In single-player Explore, an eligible Resume can start a new journal at the restored snapshot. Later saves with durable markers can replay from that new recording's start, not from before the Resume. If no journal covers a later save and there is no usable legacy history to extend, that save remains resumable and exportable without replay.
@@ -67,6 +89,8 @@ Menu exports `.savepack` files (ZIP archives). A pack can carry a standalone `.s
 In **Saves and replays**, **Replay from Start** uses manual replay first, then an imported journal companion, then eligible local journal history. **Replay from Previous Save** also prefers manual replay. Without it, the action can use two linked saves in the same local Explore recording. The simulator finds the nearest earlier linked save in committed journal order, reconstructs its simulation state before opening the viewer, and plays through the selected save's exact marker. The viewer uses its initial camera rather than restoring the earlier save's view, and pauses for takeover at the destination. Save modification times do not determine the range, and two saves at the same simulation time can still enclose recorded inputs. This action does not use imported journal companions or cross to a parent recording. The launcher checks metadata and file availability only; if the selected save is the first in the recording, either binding is invalid, or the required history is incomplete, the journal replay cannot start. A compatible save can still be resumed normally.
 
 **Saves and replays** lists the save timestamp, path, simulation time, tile, validity, and whether an activity evaluation was saved. When there are no saves for the selected route and scenario, the headers remain visible above an empty list. **Resume** and **Replay** are unavailable, but you can still import a save pack.
+
+Hover over a save's timestamp to see its full filename. `Save Trash` is separate from the old `Deleted Saves` directory. If a save or companion already exists at the restore destination, the deleted group stays in the trash. Opening **Resume / Replay** retries interrupted moves that have no file conflicts.
 
 The Save Packs dialog processes one import or export at a time. Re-export validates the installed journal companion rather than substituting local history. If checkpoint history cannot be included, the dialog asks whether to export without it. This keeps the standalone save and any manual replay. An export replaces the existing pack only after the new archive is complete. Import replaces complete files one at a time; if an import fails, files already imported are not rolled back.
 
