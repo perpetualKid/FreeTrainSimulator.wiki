@@ -2,7 +2,7 @@
 
 SimulatorVerifier is a local Windows developer tool for checking existing simulator artifacts without launching ActivityRunner or opening a viewer. It replaces the retired Contrib SimulatorTester; its command syntax and exit codes are different. It is not shipped with the desktop binaries or published to a package feed.
 
-**On this page:** [Run from a source build](#run-from-a-source-build) · [Compare a save and replay](#compare-a-save-and-replay) · [Verify journal recovery](#verify-journal-recovery) · [Read automation results](#read-automation-results) · [Run the local smoke test](#run-the-local-smoke-test)
+**On this page:** [Run from a source build](#run-from-a-source-build) · [Compare a save and replay](#compare-a-save-and-replay) · [Verify journal recovery](#verify-journal-recovery) · [Inspect an exact save marker](#inspect-an-exact-save-marker) · [Read automation results](#read-automation-results) · [Run the local smoke test](#run-the-local-smoke-test)
 
 ## Run from a source build
 
@@ -76,6 +76,19 @@ For a save with marker metadata, pass its `.save` path instead. The verifier che
 ```
 
 By default this replays from the journal origin to the committed marker, including commands ordered before it at the same clock and excluding commands ordered after it. The chain must be intact through the complete batch containing the marker. Damage in a later batch or a missing later segment does not invalidate that prefix; successful marker inspection says nothing about the later history. For a recorded-cadence chain, `--from-segment 2` starts at the second retained baseline instead; supply the chain from the origin through the marker and select a baseline that precedes the marker in journal order.
+
+To create interim checkpoints, launch `ActivityRunner.exe --profile "Driver" --interim-journal-checkpoints` for a new single-player Explore run with recovery recording enabled. This pilot targets five minutes of simulation time and only takes snapshots at safe boundaries on the original journal segment: one single-car diesel, clear weather, simple adhesion, no activity randomization, and no scripted signalling. An unsafe boundary defers capture without stopping recording. Two rotating local files keep the checkpoint disk budget bounded without using handoff slots.
+
+Use `--use-interim-checkpoints` to try a local interim checkpoint as a replay starting point without skipping journal validation:
+
+```powershell
+& $verify inspect-marker '.\case\session' --checkpoint $checkpointId --use-interim-checkpoints --json
+& $verify inspect-marker '.\case\Checkpoint.save' --use-interim-checkpoints --json
+```
+
+The verifier still validates the full journal prefix from the origin through the complete batch containing the destination marker. Interim checkpoint sidecars are optional, local-only artifacts, not required journal files or part of a portable replay. If no checkpoint is usable, the verifier replays from the origin and reports the fallback. A checkpoint cannot make a damaged or missing required journal prefix valid. The option cannot be combined with `--from-save`, `--from-segment`, or `--from-trusted-segment`; a bound `.save` as the destination is still supported.
+
+For this mode, marker JSON `diagnostics` reports `interimCheckpointSegment` and `interimCheckpointBatch` for the selected checkpoint (both `null` on fallback), `fellBackToOrigin`, and `earlierHistoryVerified: true`. `journalFrameBytes` counts validated batch frames, including those before the selected checkpoint. `spoolBytes` counts logical playback spool writes. Neither value measures total disk I/O. In text mode, the success message reports the selected checkpoint or origin fallback.
 
 To measure a fast start from an existing local handoff, use a session folder, session ID, or bound destination save with `--from-trusted-segment`:
 
