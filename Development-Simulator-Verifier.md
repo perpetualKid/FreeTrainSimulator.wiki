@@ -77,6 +77,14 @@ For a save with marker metadata, pass its `.save` path instead. The verifier che
 
 By default this replays from the journal origin to the committed marker, including commands ordered before it at the same clock and excluding commands ordered after it. The chain must be intact through the complete batch containing the marker. Damage in a later batch or a missing later segment does not invalidate that prefix; successful marker inspection says nothing about the later history. For a recorded-cadence chain, `--from-segment 2` starts at the second retained baseline instead; supply the chain from the origin through the marker and select a baseline that precedes the marker in journal order.
 
+To measure a fast start from an existing local handoff, use a session folder, session ID, or bound destination save with `--from-trusted-segment`:
+
+```powershell
+& $verify inspect-marker '.\case\session' --checkpoint $checkpointId --from-trusted-segment 2 --json
+```
+
+Use this only with inactive artifacts whose selected handoff you trust. The verifier checks the baseline checksum, matches the snapshot to its journal header, and validates the journal from that handoff through the complete batch containing the marker. It does not read the earlier pairs or prove how the handoff was produced. A missing or invalid required file prevents replay; there is no fallback. JSON `diagnostics` reports `trustedSegment`, `earlierHistoryVerified: false`, `journalFrameBytes` (validated batch frames only, excluding headers and baseline data), and `spoolBytes` (logical playback spool writes). These are not total disk I/O measurements. This option cannot be combined with `--from-segment` or `--from-save`. It does not change desktop replay, recovery, or checkpoint creation.
+
 To verify continuation from the simulator snapshot inside a pinned save, name that save separately with `--from-save`:
 
 ```powershell
