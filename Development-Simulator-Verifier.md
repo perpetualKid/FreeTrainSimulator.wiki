@@ -138,13 +138,15 @@ Use `--json` on verification calls to get one versioned result on stdout. Read t
 
 The result includes `schema`, `command`, `outcome`, `exitCode`, `actual`, `expected`, and `message`. The schema IDs are `fts-verify/save-v1`, `fts-verify/journal-v1`, `fts-verify/marker-v1`, and `fts-verify/cli-v1` (argument errors). `actual` and `expected` can be null when values are unavailable. Help and version output are not verification results.
 
-Journal results also include a `diagnostics` object. `marginSeconds` is the effective margin in simulation seconds, including the inspection default when no margin is supplied. It's reported even when a valid invocation subsequently fails to recover the input. `mismatchedFields` lists failures in `cutoffClock`, `brake`, `tornTail`, `weatherFidelity` order. It is `[]` for a match and `null` for inspection or a reported recovery error, where no comparison ran. For example, a brake-only mismatch (exit `1`) includes:
+Journal results also include a `diagnostics` object. `marginSeconds` is the effective margin in simulation seconds, including the inspection default when no margin is supplied. It's reported even when a valid invocation subsequently fails to recover the input. `mismatchedFields` lists failures in `cutoffClock`, `brake`, `tornTail`, `weatherFidelity`, `adhesionFidelity` order. It is `[]` for a match and `null` for inspection or a reported recovery error, where no comparison ran. For example, a brake-only mismatch (exit `1`) includes:
 
 ```json
 {"diagnostics":{"marginSeconds":0.125,"mismatchedFields":["brake"]}}
 ```
 
 Marker and recovery results can include a top-level `weatherLimitationClock`, in simulation seconds. It identifies the first unrecorded weather effect actually encountered while reconstructing the requested range, not a journal integrity failure. Inspection can still reach the marker or cutoff and return `inspected`. Strict `verify-journal` returns `mismatch` with `weatherFidelity` even if all the requested measurements matched. Events after a marker or at the exclusive Recover cutoff do not affect that result.
+
+`adhesionLimitationClock` identifies the first replayed control that enabled advanced adhesion physics in the reconstructed range. The control was applied, but randomized adhesion and resulting wheel slip or motion may differ. Inspection can still reach the boundary; strict `verify-journal` reports `adhesionFidelity` as a mismatch. The same marker and exclusive cutoff rules apply.
 
 Read the fields your script needs and ignore unknown fields. `diagnostics` is an additive field in `journal-v1`; older builds may omit it. Save comparison and command-line argument errors do not include it. The diagnostics do not identify the selected segment or committed horizon.
 
