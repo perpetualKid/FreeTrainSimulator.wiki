@@ -2,6 +2,8 @@
 
 The goal is one command history for interrupted recovery and replay to regular save markers. A named F2 checkpoint is still a self-contained snapshot: **Resume must not depend on a journal, an index or another save**. Multiplayer is outside this tracker. See [[Content Storage|Content-Storage]] for player-facing behavior and [[Simulator Verifier|Development-Simulator-Verifier]] for exact-marker validation.
 
+**Default Explore cutover:** A normal new single-player Explore or Explore in Activity Mode launch uses the journal as its only new replay history once recording has started successfully. No launch switch or manual segment action is needed. Old replay files and existing snapshot handoffs remain readable. The tables below include historical pilot evidence; control and stock exceptions remain coverage work, not a requirement to enable the journal.
+
 ## Agreed replay and recovery contract
 
 This is the target contract, agreed 2026-12-17. The current implementation gaps are tracked below.
