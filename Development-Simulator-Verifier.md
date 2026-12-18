@@ -37,6 +37,8 @@ The command replays from the scenario start, requires the replay to reach the sa
 
 `compare-save` requires a supported MemoryPack replay companion; it does not read older BinaryFormatter `.replay` files. In ActivityRunner, a compatible `.save` can still be resumed without its companion. See [Game saves and manual replay](Content-Storage#game-saves-and-manual-replay).
 
+New Explore runs with a successfully started journal use that journal instead of a `.replay` companion. For a journal-backed save with a committed marker, use [`inspect-marker`](#inspect-an-exact-save-marker) instead.
+
 ## Verify journal recovery
 
 Use inactive **Explore** artifacts. Pass the root `.journal` file for a single-segment session, with its same-stem `.baseline` and any `.journal.*.part` continuation files next to it, or pass a folder containing the whole retained chain. In a folder, pairs must start at `0001.journal` / `0001.baseline` and continue in order without gaps. Physical continuations do not count as additional segments and are not passed individually. A successor snapshot segment cannot be verified alone.
@@ -71,13 +73,15 @@ For a save captured while Explore recording was active, use the generated checkp
 
 For a save with marker metadata, pass its `.save` path instead. The verifier checks the save's SHA-256 digest, finds the original session under the selected data root, and verifies a committed marker for that session and clock. It does not use this save as a replay starting point.
 
+This is a diagnostic check, not a desktop launch check. ActivityRunner's **Replay from Start** also checks save-mode eligibility and the original recording profile. A successful inspection does not mean ActivityRunner will open the save. By contrast, `--from-save` below restores a starting snapshot at a validated handoff.
+
 ```powershell
 & $verify inspect-marker '.\case\Checkpoint.save' --json
 ```
 
 By default this replays from the journal origin to the committed marker, including commands ordered before it at the same clock and excluding commands ordered after it. The chain must be intact through the complete batch containing the marker. Damage in a later batch or a missing later segment does not invalidate that prefix; successful marker inspection says nothing about the later history. For a recorded-cadence chain, `--from-segment 2` starts at the second retained baseline instead; supply the chain from the origin through the marker and select a baseline that precedes the marker in journal order.
 
-For eligible authored Activities with AI traffic, use local origin marker inspection without alternate-start options. The result reports that playback is best effort: the marker can be verified without establishing that AI traffic or signals match the original run. These journals do not support crash Recover.
+For eligible authored Activities with AI traffic, use local origin marker inspection without alternate-start options. A successful result remains `0` / `inspected` and includes `activityTrafficBestEffort: true` in `fts-verify/marker-v1` JSON: reaching the marker does not establish that AI traffic or signals match the original run. An absent field means no warning was reported (older builds omit it); it is not evidence of fidelity. These journals do not support crash Recover.
 
 To create interim checkpoints, launch `ActivityRunner.exe --profile "Driver" --interim-journal-checkpoints` for a new single-player **Explore in Activity Mode** run with recovery recording enabled. This pilot targets five minutes of simulation time, and can also capture at F2 when the writer is ready. It only takes snapshots at safe boundaries on the original journal segment: one single-car diesel, clear weather, simple adhesion, no activity randomization, and no scripted signalling. If no checkpoint can be taken, the standalone save and journal marker remain independent of it. Two rotating local files keep the checkpoint disk budget bounded without using handoff slots. Desktop and verifier Recover can use a validated checkpoint strictly before the rewind cutoff; one at the cutoff is not eligible. The shortcut cannot be used when the prefix requires native adhesion or weather validation. Plain Explore journals in the single-car diesel draw scope do not publish or use interim checkpoints: a digest-bound checkpoint cannot prove that a required draw is present or that a legacy redraw would not have raised a warning. Recovery still uses the normal retained-segment rules. Older experimental sidecars are skipped; the committed journal and standalone saves remain usable.
 
@@ -156,13 +160,15 @@ Read the fields your script needs and ignore unknown fields. `diagnostics` is an
 
 ## Run the local smoke test
 
-After building `Source\FreeTrainSimulator.slnx`, the two smoke cases run automatically in local Test Explorer and `dotnet test` runs that include them. They use the verifier from the same build configuration as the test assembly. To run only these cases after a Debug solution build, use this command from the repository root:
+After building `Source\FreeTrainSimulator.slnx`, the subprocess cases run automatically in local Test Explorer and `dotnet test` runs that include them. They use the verifier from the same build configuration as the test assembly. To run just the two recovery smoke cases after a Debug solution build, use this command from the repository root:
 
 ```powershell
 dotnet test .\Source\Test\Tests.FreeTrainSimulator\Tests.FreeTrainSimulator.csproj --no-build --filter 'FullyQualifiedName~SimulatorVerifierRecoversDisposableJournalInFreshProcessesAsync'
 ```
 
 Expect two passed cases. If you want to use a different compatible build, set `FTS_VERIFIER_EXECUTABLE` to its executable path. The tests fail with the expected path if the local verifier is missing, rather than silently skipping.
+
+To include the separate moving-vigilance marker, Activity traffic warning, and legacy slippery-track cases, use the same command with the filter `'FullyQualifiedName~SimulatorVerifier'` (six cases in total).
 
 CI skips the subprocess cases even when the verifier is available; the in-process recovery tests still run there. The smoke creates disposable synthetic content, profiles, and artifacts without using the real user store. It verifies recovery both after and exactly at a segment handoff. At the handoff, inputs at the cutoff clock must not take effect. The throttle case also drives the train and compares the marker clock, speed, front position, brake controller, and brake-pipe pressure with uninterrupted live measurements in separate verifier processes, starting from the origin and from the retained successor. It also checks brake-only and multiple mismatches, default and explicit inspection margins, a torn tail, reported errors, and save comparison. No installed routes are needed.
 
