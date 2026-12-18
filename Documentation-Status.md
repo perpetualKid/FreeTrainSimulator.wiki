@@ -19,7 +19,7 @@ This page is the source of truth for wiki coverage. Use it to track which topics
 | Platform | .NET runtime | Published | [FreeTrainSimulator on .NET](.NET-Framework) | Current runtime guidance plus history. |
 | Developer docs | Code development | Published | [Code Development](Code-Development) | Build prerequisites and tool restore. |
 | Developer docs | Simulator artifact verification | Published | [Simulator Verifier](Development-Simulator-Verifier) | Direct execution from a source build, save comparison, journal recovery, automation contract, and smoke-test workflow. |
-| Developer docs | Single-player command journal | Partial | [Cutover tracker](Development-Command-Journal) | Command parity, journal-backed picker actions, long-session behavior, and single-player mode acceptance. Multiplayer is out of scope. |
+| Developer docs | Single-player command journal | Published | [Command journal closeout](Development-Command-Journal) | Default-on single-player cutover, replay and recovery guarantees, and deferred follow-up. |
 | Architecture | Content format / storage | Published | [Content Format](Content-Storage) | Good rationale and adoption notes. |
 | MSTS knowledge | Content structure and roadmap | Published | [MSTS Content](MSTS-Content) | Entry point and target structure for preservation work. |
 | MSTS knowledge | Kuju structured file format | Partial | [Kuju File Format](MSTS-Kuju-Format) | Text and binary foundations; SIMISA signature details remain incomplete. |
