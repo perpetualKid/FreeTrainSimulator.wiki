@@ -4,6 +4,8 @@ The goal is one command history for interrupted recovery and replay to regular s
 
 **Default Explore cutover:** A normal new single-player Explore or Explore in Activity Mode launch uses the journal as its only new replay history once recording has started successfully. No launch switch or manual segment action is needed. Old replay files and existing snapshot handoffs remain readable. The tables below include historical pilot evidence; control and stock exceptions remain coverage work, not a requirement to enable the journal.
 
+**Authored Activity rollout (2026-12-18):** Player-command journaling starts automatically for eligible new single-player authored Activities, including those with AI traffic. Local Replay from Start with traffic warns that AI trains and signals may differ; recording AI decisions and verifying traffic fidelity are deferred until the AI refactor. Traffic baselines are marked replay-only in the fixed prefix read by Menu. They cannot be used for crash Recover. Invalid required history still blocks playback; a save marker does not certify matching world state. Standalone F2/Resume and legacy replay are unchanged. The tables below also contain historical opt-in pilot evidence.
+
 ## Agreed replay and recovery contract
 
 This is the target contract, agreed 2026-12-17. The current implementation gaps are tracked below.
