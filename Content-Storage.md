@@ -56,6 +56,8 @@ In future releases, not only the menu application, but also the game itself will
 
 ## Game saves and manual replay
 
+Native save snapshots and shared save-file operations live in `FreeTrainSimulator.Models.SaveState`, independently of legacy content import. The simulator and viewer own capture and restore; Commanding owns journal playback and recovery policy.
+
 ### What gets stored, where, and when
 
 **F2 saves the state at a point in time. The recovery journal records how the run got there.** You can resume a compatible `.save` without its replay files or the original recovery journal.
