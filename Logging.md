@@ -1,5 +1,15 @@
 # Logging
 
+Current builds store diagnostics in one folder per application launch, under `Sessions\<session-id>` in the Free Train Simulator user-data directory. Use the Menu log-folder button to open that location. Each launch has its own `session.log`; a managed fatal error can also produce `crash.txt`, independently of the profile's routine logging level. Review these files for personal paths or content names before sharing them.
+
+The launcher only starts Menu and does not create a diagnostics folder of its own. Menu opens its own logging session once it starts.
+
+If the simulator records a recovery journal, it writes it alongside the log. A folder that contains only diagnostics is not a Recover entry. Recover and Continue start a new runtime session and leave the source recording intact. Do not remove a session folder if you want to keep its recovery data.
+
+## Legacy logs
+
+The information below applies to older builds that write directly to the `Logs` folder. Filename templates do not rename the current runtime `session.log`.
+
 When the Logging option in the main window is checked, a log file is generated. This log file contains rich information about the execution of the game session, allowing identification of critical problems and investigattion of malfunctions.  
 
 This is very helpful for application developers to understand and address problems with the software. Also warnings and information of missing or unexpected content, i.e. in signal script issues, or shape and texture problems, are reported in the log file.
