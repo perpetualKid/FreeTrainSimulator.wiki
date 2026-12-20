@@ -118,7 +118,9 @@ Save packs are flat, single-disk ZIP archives (classic ZIP or ZIP64), limited to
 
 ## Developer Notes
 
-In `FreeTrainSimulator.Models.Imported`, put native save-file operations in `.Persistence`: checkpoint publication, save-pack import/export, and timeline-link discovery. Keep serialized snapshot types in `.State` and content import and model-conversion handlers in `.ImportHandler`. Filename suffixes are defined centrally in `FreeTrainSimulator.Common.FileNameExtensions`.
+`FreeTrainSimulator.Models.SaveState` owns native save-file framing, save-pack import/export, timeline-link discovery, and the persisted snapshot models. Runtime capture and restore contracts and their collection helpers live in `FreeTrainSimulator.Common.Snapshots`; runtime owners control object construction, identity, and restore order. Content import and conversion remain in `FreeTrainSimulator.Models.Imported`. Filename suffixes are defined centrally in `FreeTrainSimulator.Common.FileNameExtensions`.
+
+`ISaveStateApi<T>` pairs capture with restore into an existing runtime instance. A collection can use `ISaveStateRestoreApi<TSaveState, TRuntime>` when it needs a custom factory to allocate those instances. Immutable runtime values such as `TrackTraveller` capture directly and reconstruct through their own factory instead of implementing an in-place restore method.
 
 The new data storage format is balancing between performance and flexiblity. While new fields could be added to existing entities, in code these must be added after existing fields/properties, otherwise it will break reading existing content.  
 For more details, please read about [MemoryPack](https://github.com/Cysharp/MemoryPack).
