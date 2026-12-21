@@ -2,7 +2,7 @@
 
 Toolbox is Free Train Simulator's companion application for exploring routes, inspecting railway infrastructure, and creating or repairing train paths. It is the replacement for the bundled legacy [[TrackViewer]], but uses a different editing workflow: place routing intent and let Toolbox resolve the track between those points.
 
-This page is the primary user guide for the current Toolbox. The [[path-editing guide|Toolbox-Path-Editor]] covers authoring in detail. Older releases and screenshots in the news archives may show different controls.
+This guide describes Toolbox in current development builds, which no longer bundle the legacy TrackViewer. Older packages may include both applications or have different Toolbox controls. The [[path-editing guide|Toolbox-Path-Editor]] covers authoring in detail.
 
 **On this page**
 
@@ -34,7 +34,7 @@ This page is the primary user guide for the current Toolbox. The [[path-editing 
 
 **File > Close Route** unloads the current route without exiting Toolbox. Closing or changing the route asks for confirmation if path changes would be discarded. Save wanted changes first; declining the confirmation keeps the current session.
 
-With **Settings > General > Reopen last route on startup** enabled, Toolbox can restore the previous route, path, and map view at startup. Turn it off to start without a map while keeping your window layout and selected Settings tab. Restoration is not recovery of unsaved edits.
+With **Settings > General > Reopen last route on startup** enabled, Toolbox can restore the previous route, path, and map view at startup. Turn it off to start without a map while keeping your window layout and selected Settings tab. This does not restore unsaved edits and is separate from [[simulator session recovery|Content-Storage#choose-how-to-return-to-a-run]].
 
 ## Workspace
 

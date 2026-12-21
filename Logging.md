@@ -1,66 +1,25 @@
 # Logging
 
-Current builds store diagnostics in one folder per application launch, under `Sessions\<session-id>` in the Free Train Simulator user-data directory. Use the Menu log-folder button to open that location. Each launch has its own `session.log`; a managed fatal error can also produce `crash.txt`, independently of the profile's routine logging level. Review these files for personal paths or content names before sharing them.
+## Find the log for a run
 
-The launcher only starts Menu and does not create a diagnostics folder of its own. Menu opens its own logging session once it starts.
+Development builds with session logging give Menu, the simulator (ActivityRunner), and Toolbox their own folder each time they start. In Menu, use the log-folder button next to the [[Profiles]] controls to open `Sessions` in Explorer. By default this is `%APPDATA%\Free Train Simulator\Sessions`. If `FTS_USER_DATA_FOLDER` is set, look in `Sessions` under that folder instead. The launcher only starts Menu; it does not create its own session.
 
-If the simulator records a recovery journal, it writes it alongside the log. A folder that contains only diagnostics is not a Recover entry. Recover and Continue start a new runtime session and leave the source recording intact. Do not remove a session folder if you want to keep its recovery data.
+![Log-folder button next to the Menu profile controls](./media/MenuOpenLogFolder.png)
 
-## Legacy logs
+1. If reporting a reproducible problem, enable **Logging** in Menu for the active profile before reproducing it. Profile settings filter routine output after they load; startup entries can appear before that.
+2. Find the GUID-named folder for the affected launch. Open `session.log` and check its startup entry for the application and build version. A managed fatal error can also produce `crash.txt`, even when routine logging is off. If the crash report cannot be written in the session folder, FTS tries `%TEMP%\FreeTrainSimulator\<session-id>`.
+3. When reporting the problem, include the build version, what you were doing, and the relevant `session.log` or `crash.txt`. Review both for personal paths and content names before sharing.
 
-The information below applies to older builds that write directly to the `Logs` folder. Filename templates do not rename the current runtime `session.log`.
+## Read structured logs
 
-When the Logging option in the main window is checked, a log file is generated. This log file contains rich information about the execution of the game session, allowing identification of critical problems and investigattion of malfunctions.  
+The `ILogger` session log in current development source is human-readable UTF-8 text, not JSON. Entries show a UTC timestamp, severity, and category. They also show a supplied event ID or name, active scopes (such as the content folder and route), the message, and exception details when present. Older code using `System.Diagnostics.Trace` appears in the same file under `LegacyTrace`. See [[Migrating diagnostics to ILogger|Code-Development#migrating-diagnostics-to-ilogger]] for contributor guidance.
 
-This is very helpful for application developers to understand and address problems with the software. Also warnings and information of missing or unexpected content, i.e. in signal script issues, or shape and texture problems, are reported in the log file.
+## Keep recovery recordings
 
-The messages of the file are often self-explanatory, and therefore can be evaluated also by contents developer. It includes reports of various errors in the MSTS files which are ignored by OR, including missing sound files, unrecognized terms in some files, etc.  
+If ActivityRunner records a journal, it stores the baseline and journal files alongside the log. A folder containing only diagnostics is not a **Recover** entry. **Recover** and **Exact Continue** start a new runtime session without changing the source recording. Keep the entire original folder if you still need its recovery or journal-backed replay. See [[Game saves and recovery|Content-Storage#game-saves-and-manual-replay]] for the restore options.
 
-When selected in Main Menu -> Options "Show shape warnings", the Train Simulator will report errors found in shape files in the log file. It includes also reports about malfunctions in the gaming session, such as trains passing red signals, as well as OR malfunctions.
+## Legacy logs and filename templates
 
-If you experience any issues, make sure that Logging is enabled, and check the log file for any clues to the problem.  
+Older builds may write to the desktop or to `%APPDATA%\Free Train Simulator\Logs`, depending on the version and settings. They can replace the previous log when starting a new run with the same filename. The legacy `LogFileName` setting supports `{application}`, `{product}`, `{version}`, `{date}`, and `{time}`, with invalid filename characters replaced by underscores.
 
-When requesting support, the log file should always be attached.
-
-At every restart of the game (that is, after clicking "Start" or multi-player "Server" or "Client"), an existing file with the same name is cleared and a new one is generated.
-
-During loading, if logging is selected, the log file will already begin storing data.
-
-## Location
-
-Starting with FreeTrainSimulator version 2.0.0 and newer, log files are no longer placed on the user desktop, but in the user's application data folder (typically C:\Users\USERNAME\AppData\Roaming\Free Train Simulator\Logs).  
-For easier access to this folder, the new menu application toolbar has a button right next to the new [[Profiles]] section, to browse the Windows Explorer to the Logs folder.
-
-![Profiles Header in Menu application](./media/MenuOpenLogFolder.png)
-
-## Customization
-
-The file name for the log file can be customized. This is not exposed in the user interface (Main Menu), but can be edited directly in the settings store (registry or file).
-
-The standard log file name is either the product name (see below) or includes the actual application name (see below) for secondary applications like [Toolbox](Toolbox.md).
-
-The following tokens are available to customize the log file name:
-
-`{application}` returns the full application name, such as "Open Rails Toolbox"
-
-`{product}` returns the product name, "Open Rails Ultimate"
-
-`{version}` returns the current version number, such as "1.3.6-RC.1"
-
-`{date}` returns the current date in local format, such as "2021/03/15"
-
-`{time}` returns the current time, such as "10:34:42"
-
-When customizing, set the filename to the desired pattern, i.e.
-
-`LogFilename = "{product} {date}-{time}.txt"`
-
-In this case, the logfile name will be like
-
-        "Free Train Simulator 2024/03/15-10:34:42.txt"
-
-Any characters which are invalid for file names, will be replaced by an underscore `_`, so in above case, the final log file name will become
-
-        "Free Train Simulator 2024_03_15-10_34_42.txt"
-
-When using variables such as date, time and version in the filename pattern, this will generate a new file every time the logging starts. While this is a great option to have log files from multiple runs available (i.e. for comparison), it will be the users responsibility to cleanup older files which are no longer needed.  
+These path and filename settings do not move or rename `session.log`. Some specialized outputs still use them, such as the combined activity test log.

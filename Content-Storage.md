@@ -56,13 +56,22 @@ In future releases, not only the menu application, but also the game itself will
 
 ## Game saves and manual replay
 
-Native save snapshots and shared save-file operations live in `FreeTrainSimulator.Models.SaveState`, independently of legacy content import. The simulator and viewer own capture and restore; Commanding owns journal playback and recovery policy.
+### Choose how to return to a run
+
+Open **Resume / Replay** in Menu. These options describe development builds with journal recovery; older downloads may not have **Recovery (preview)**.
+
+| What you want to do | Choose | What you need |
+| --- | --- | --- |
+| Drive from a point you saved with **F2** | **Saves and replays > Resume** | A compatible `.save`. No replay file or journal is required. |
+| Watch recorded driving | **Saves and replays > Replay from start** or **Replay from previous save** | An eligible journal or a supported manual replay. Not every action or simulation change can be reproduced. |
+| Recover an interrupted run | **Recovery (preview) > Recover** | An eligible session with a compatible baseline and committed journal history. You do not need an F2 save. Recovery normally stops ten simulation seconds before the last valid commit, or at the starting baseline for a shorter run. |
+| Return to where you deliberately quit | **Recovery (preview) > Exact Continue** | An eligible Explore or Explore in Activity Mode run with a verified clean-close snapshot, the original recording profile, and compatible content. Use **Quit** in the pause menu to create that snapshot; a crash or closing the window does not create it. |
+
+Recording is enabled by default for eligible single-player runs. Check **F5** for recording status while driving and **Options > General > Enable recovery recording** for the profile setting. Timetable and multiplayer do not have journal recovery, and authored Activities with AI traffic can offer best-effort replay but not **Recover**. Keep using **F2** for points you want to resume explicitly. If a standalone save exists, you can try **Resume** even if **Recover** is unavailable.
 
 ### What gets stored, where, and when
 
-**F2 saves the state at a point in time. The recovery journal records how the run got there.** You can resume a compatible `.save` without its replay files or the original recovery journal.
-
-Paths below are relative to the user-data folder: normally `%APPDATA%\Free Train Simulator` on Windows, or the folder set by `FTS_USER_DATA_FOLDER`.
+Paths below are relative to the user-data folder: normally `%APPDATA%\Free Train Simulator` on Windows, or the folder set by `FTS_USER_DATA_FOLDER`. ActivityRunner keeps recorded runs beside their [[session logs|Logging]].
 
 | When | Where | What is stored |
 | --- | --- | --- |
@@ -79,7 +88,7 @@ Menu also reads pinned saves directly in `Saves\`, but **F2 and pack import stil
 
 The opt-in `--interim-journal-checkpoints` pilot is separate from F2. For eligible recordings, it targets **five simulation minutes** between checkpoint opportunities and publishes a local `.journal.interim*` sidecar only after the matching batch commits. These files can speed up replay; they are not pinned saves or part of portable exports.
 
-In **Resume / Replay… → Recovery (preview)**, select a closed Explore run and choose **Exact Continue**. It requires the original recording profile and compatible installed content. Release any held driving controls before choosing **Quit**; an unsupported state, stopped recording, window close, or crash does not create an Exact Continue point. Your original run remains unchanged. If recovery recording is enabled, Continue attempts to start a new session before live input. A failed Exact Continue does not switch to Recover automatically; choose **Recover** separately to use the rewind. Neither Continue artifact is included in a save pack. For direct launch, use `--continue "<session-folder>"`.
+Release any held driving controls before choosing **Quit**; an unsupported state or stopped recording can prevent an **Exact Continue** point from being written. Your original run remains unchanged. If recovery recording is enabled, Continue attempts to start a new recording before live input. A failed Exact Continue does not switch to Recover automatically; choose **Recover** separately to use the rewind. Neither Continue artifact is included in a save pack. For direct launch, use `--continue "<session-folder>"`.
 
 The Recovery tab does not delete or move sessions. There is no automatic purge or segment pruning. If you used an earlier preview build to move a session to `Recovery Trash`, this version leaves it there untouched. Use the earlier build to undelete it if you need its local replay or recovery history.
 
@@ -89,7 +98,7 @@ A manual save writes a `.save` snapshot for **Resume**. When the recorded input 
 
 Manual replay no longer depends on `BinaryFormatter`, whose [built-in .NET implementation was removed starting with .NET 9](https://learn.microsoft.com/dotnet/core/compatibility/serialization/9.0/binaryformatter-removal). Older `.replay` files written with BinaryFormatter cannot be opened or converted by the current reader. You can still **Resume** a compatible `.save` without a usable replay companion. In single-player Explore, an eligible Resume can start a new journal at the restored snapshot. Later saves with durable markers can replay from that new recording's start, not from before the Resume. If no journal covers a later save and there is no usable legacy history to extend, that save remains resumable and exportable without replay.
 
-Each `.save` file starts with an `FTSSAVE` prefix containing a format version and the length of a bounded MemoryPack save header. The separate MemoryPack payload contains the state needed to restore. The runner captures the save header and payload together; Menu reads only the save header, so an unchecked save in the list is not proof that the payload or an exact replay binding is valid. Opening the save validates the payload. Menu skips unrecognized formats and unsupported versions rather than offering them for bulk removal. Headerless saves are not migrated; use a compatible older build to open them, including when they came from a save pack. Pack transfer preserves the original save and companion bytes.
+Each native `.save` file starts with an `FTSSAVE` prefix containing a format version and the length of a bounded MemoryPack save header. The separate MemoryPack payload contains the state needed to restore. The runner captures the save header and payload together; Menu reads only the save header, so an unchecked save in the list is not proof that the payload or an exact replay binding is valid. Opening the save validates the payload. Menu skips unrecognized formats and unsupported versions rather than offering them for bulk removal. Headerless saves, including saves made with `v1.6.2`, are not migrated or listed; reopen them with a compatible older build. Importing a save pack does not convert the files.
 
 Menu exports `.savepack` files (ZIP archives). A pack can carry a standalone `.save`, its manual `.replay`, and, for an eligible checkpoint, a `.timeline` link and `.journalreplay` companion containing journal history through that checkpoint. The journal companion does not require the original Recovery folder, but playback requires the original recording profile and compatible installed route and rolling-stock content. The pack does not include that content. You can resume a compatible save without either replay companion.
 
@@ -97,8 +106,8 @@ In **Saves and replays**, each action chooses its history separately:
 
 | Action | Where you start | Which history is used |
 | --- | --- | --- |
-| Replay from Start | Watch from the recording's origin, which can itself be a resumed save. | Imported journal companion first, then an eligible local journal, then manual `.replay`. |
-| Replay from Previous Save | Watch from the previous save to the selected save. | A local Explore journal with candidate linked saves first; otherwise manual `.replay` if present. An imported journal alone does not provide a previous-save range. |
+| Replay from start | Watch from the recording's origin, which can itself be a resumed save. | Imported journal companion first, then an eligible local journal, then manual `.replay`. |
+| Replay from previous save | Watch from the previous save to the selected save. | A local Explore journal with candidate linked saves first; otherwise manual `.replay` if present. An imported journal alone does not provide a previous-save range. |
 | Replay to checkpoint (Recovery tab) | Open paused at the selected marker, without watching the preceding drive. | Local journal. |
 | Resume | Drive from the selected snapshot. | No replay history required. |
 
@@ -165,7 +174,7 @@ Some uncommon operations, including moving a turntable or transfer table, can st
 
 **Interim checkpoint experiment:** `--interim-journal-checkpoints` is a separate opt-in for eligible new Explore in Activity Mode runs. Plain Explore in the single-car diesel draw scope replays without the interim shortcut so native slippery-track draw checks are not skipped. Eligible journals can write a local checkpoint periodically or at a supported F2 boundary when the writer is available. Recover can start from the newest usable checkpoint strictly before its rewind cutoff; it still validates the journal history. These rotating checkpoints are not standalone saves, are not exported, and do not change Replay from Start. See [Simulator Verifier](Development-Simulator-Verifier#inspect-an-exact-save-marker) for the pilot's eligibility rules.
 
-To open a recording, go to **Resume / Replay… → Recovery (preview)** in the launcher. You don't need to select the original profile or route or have a manual save. The list shows the original content folder, route, Explore mode, path, consist, and the last journal write time, newest first. Use the content folder and route filters together to distinguish copies of the same route. Select a session to see its recording profile, start time, season, and weather. Recovery uses the recording profile if it still exists. If it is unknown or unavailable, the launcher asks before using the current profile; different simulator settings may change the recovered run. The list skips locked recordings and sessions with unsupported baseline framing. It reads only framing and the bounded metadata in `0001.baseline`, not the simulator snapshot. Invalid optional metadata leaves the session selectable with unknown details; ActivityRunner still validates the snapshot checksum and journal before restoring.
+To open a recording, go to **Resume / Replay > Recovery (preview)** in Menu. You don't need to select the original profile or route or have a manual save. The list shows the original content folder, route, mode, path, consist, and the last journal write time, newest first. Use the content folder and route filters together to distinguish copies of the same route. Select a session to see its recording profile, start time, season, and weather. Recovery uses the recording profile if it still exists. If it is unknown or unavailable, Menu asks before using the current profile; different simulator settings may change the recovered run. The list skips locked recordings and sessions with unsupported baseline framing. It reads only framing and the bounded metadata in `0001.baseline`, not the simulator snapshot. Invalid optional metadata leaves the session selectable with unknown details; ActivityRunner still validates the snapshot checksum and journal before restoring.
 
 When a selected run has linked manual saves, **Saved checkpoints** shows candidates in order of last file modification, newest first. To build this list, the launcher reads only the `.timeline` headers and save file metadata; it does not open the snapshots. **Resume saved checkpoint** loads and checks the selected snapshot using the current launcher profile. It does not read or rewind the journal. **Recover** is a separate action and can offer an older point, especially if recording stopped before a save. **Replay to checkpoint** is offered when the optional same-name `.timeline` names a marker and the original recording profile is available. At launch, the simulator checks that the link matches the save and that the required journal history is intact. If those checks pass and the content and settings are compatible, playback starts from the retained origin and stops paused at the exact marker with no safety rewind. Use the same train-brake or supported throttle controls as Recover to take over and, if enabled, start a separate recording. **Saves and replays** still opens compatible saves without a link or recovery folder.
 

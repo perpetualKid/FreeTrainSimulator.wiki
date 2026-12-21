@@ -8,22 +8,23 @@ This wiki now treats `Home` as a landing page instead of the full news feed. The
 - [[Documentation Status|Documentation-Status]]
 - [[Toolbox: route inspection and path editing|Toolbox]]
 - [[Profiles]]
+- [[Game saves and recovery|Content-Storage#choose-how-to-return-to-a-run]]
 - [[Logging]]
 - [[FreeTrainSimulator on .NET|.NET-Framework]]
 
 ## Latest news
+
+### [2026-12-21] Development update: Toolbox, session recovery, and .NET 10
+
+Toolbox replaces legacy TrackViewer in development builds. The simulator can recover eligible recorded runs, and each application launch has its own diagnostics folder. The source now builds with the .NET 10 SDK and Visual Studio 2026.
+
+[[Read more...|News#2026-12-21-development-update-toolbox-session-recovery-and-net-10]]
 
 ### [2025-01-28] Configuration Profiles
 
 Configuration profiles are now available in the developer update channel. Settings, content selections, and related menu options can now be stored and switched per profile.
 
 [[Read more...|Profiles]]
-
-### [2025-01-08] Settings Profiles and new Content storage formats
-
-Work on train path editing has evolved into a broader storage refactoring. The same effort now covers route metadata, settings, and other persisted simulator state.
-
-[[Read more...|Content-Storage]]
 
 See [[News]] for the current feed and links to yearly archives.
 

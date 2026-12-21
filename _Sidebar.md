@@ -11,6 +11,7 @@
 	- [[Path editing|Toolbox-Path-Editor]]
 	- [[Comparison and chart|Toolbox#path-inspection-and-chart]]
 - [[Profiles]]
+- [[Game saves and recovery|Content-Storage#choose-how-to-return-to-a-run]]
 - [[Logging]]
 - [[RailDriver|RailDriver-Support]]
 - [[Running on Linux|Linux-Wine]]
@@ -19,6 +20,7 @@
 ## Development and architecture
 
 - [[Code Development|Code-Development]]
+- [[Single-player command journal|Development-Command-Journal]]
 - [[Simulator Verifier|Development-Simulator-Verifier]]
 	- [[Run from a source build|Development-Simulator-Verifier#run-from-a-source-build]]
 	- [[Run the local package|Development-Simulator-Verifier#run-the-local-package]]

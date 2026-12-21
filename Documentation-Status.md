@@ -13,11 +13,11 @@ This page is the source of truth for wiki coverage. Use it to track which topics
 | Area | Topic | Status | Canonical page | Notes |
 | --- | --- | --- | --- | --- |
 | User docs | Profiles | Published | [[Profiles]] | Good feature-focused article. |
-| User docs | Logging | Published | [[Logging]] | Covers purpose, location, and customization. |
+| User docs | Logging | Published | [[Logging]] | Per-launch diagnostics, structured text, crash reports, and legacy log locations. |
 | User docs | RailDriver | Published | [RailDriver](RailDriver-Support) | Short but usable. |
 | User docs | Linux / Wine | Published | [Linux Wine](Linux-Wine) | Platform-specific setup notes. |
-| Platform | .NET runtime | Published | [FreeTrainSimulator on .NET](.NET-Framework) | Current runtime guidance plus history. |
-| Developer docs | Code development | Published | [Code Development](Code-Development) | Build prerequisites and tool restore. |
+| Platform | .NET runtime | Published | [FreeTrainSimulator on .NET](.NET-Framework) | .NET 10 Desktop Runtime for current Windows packages; separate SDK requirements for contributors. |
+| Developer docs | Code development | Published | [Code Development](Code-Development) | .NET 10 SDK, Visual Studio 2026, tool restore, and solution build. |
 | Developer docs | Simulator artifact verification | Published | [Simulator Verifier](Development-Simulator-Verifier) | Direct execution from a source build, save comparison, journal recovery, automation contract, and smoke-test workflow. |
 | Developer docs | Single-player command journal | Published | [Command journal closeout](Development-Command-Journal) | Default-on single-player cutover, replay and recovery guarantees, and deferred follow-up. |
 | Architecture | Content format / storage | Published | [Content Format](Content-Storage) | Good rationale and adoption notes. |
@@ -54,7 +54,7 @@ This page is the source of truth for wiki coverage. Use it to track which topics
 | User docs | Toolbox | Published | [Toolbox](Toolbox) | Canonical startup, workspace, navigation, infrastructure/path inspection, comparison, chart, persistence, and limits guide. Current screenshots are described by placeholders pending manual capture. |
 | User docs | Toolbox path editing | Published | [Toolbox path editing](Toolbox-Path-Editor) | Resolver-assisted authoring, candidates, operations, passing branches, Combine, native save/reopen, validation/repair, and cancellation. |
 | Localization | Translations | Partial | [[Translations]] | Page exists, but needs contributor workflow and conventions. |
-| News-linked feature | Game saves and manual replay | Partial | [Game saves and manual replay](Content-Storage#game-saves-and-manual-replay) | The storage lifecycle covers saves, replay, recovery, packs, and trash for pinned saves. A dedicated save-format deep dive is still planned. |
+| User docs | Game saves, replay, and recovery | Published | [Game saves and manual replay](Content-Storage#game-saves-and-manual-replay) | Choosing Resume, Replay, Recover, or Exact Continue; save and journal compatibility, packs, and pinned-save trash. |
 | News-linked feature | Multiplayer standalone server | Planned | n/a | Document startup modes, ports, and expected roles. |
 | News-linked feature | Dispatcher View | Planned | n/a | Should explain view concepts, controls, and use cases. |
 
@@ -71,4 +71,4 @@ Deepen the existing signaling and operations schemas next. The initial route-sup
 7. Execute the [validation experiments](MSTS-Validation-Experiments) for `tsection.dat` collection headers, empty collections, duplicate IDs, uncertain shape fields, and dynamic-track conversion against original content and the MSTS Route Editor.
 8. Capture the labeled current-UI screenshots in [[Toolbox]] and [[Toolbox path editing|Toolbox-Path-Editor]]; replace placeholders without reusing legacy TrackViewer imagery. Expand [[Translations]] into its canonical workflow page.
 9. Complete route-definition `.trk` coverage, including original-content field presence, units, and `RouteStart` behavior.
-10. Add dedicated articles for GameSave format, Multiplayer Server, and Dispatcher View so news posts stop carrying long-term reference material.
+10. Add dedicated articles for Multiplayer Server and Dispatcher View so news posts stop carrying long-term reference material.

@@ -1,6 +1,6 @@
 # TrackViewer
 
-[[Toolbox]] replaced the bundled legacy TrackViewer as Free Train Simulator's route-inspection and native path-editing application.
+[[Toolbox]] is Free Train Simulator's route-inspection and native path-editing application. The legacy TrackViewer is no longer bundled in current development builds. Older downloads may still include it, sometimes alongside an earlier Toolbox.
 
 ## Use Toolbox
 

@@ -1,8 +1,6 @@
 # Running on Linux
 
-It is possible to run ORTS-MG on Linux. This has been tested on Arch Linux with Wine Stable 7.0-1
-
-The newest release on GitHub Releases works with Linux.
+These historical instructions were tested with an ORTS-MG package targeting .NET Core 3.1 on Arch Linux with Wine Stable 7.0-1. They have not been verified for current Free Train Simulator builds; see [[current runtime requirements|.NET-Framework]].
 
 ## How To
 
