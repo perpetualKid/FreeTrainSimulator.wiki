@@ -144,7 +144,7 @@ Use `--json` on verification calls to get one versioned result on stdout. Read t
 
 The result includes `schema`, `command`, `outcome`, `exitCode`, `actual`, `expected`, and `message`. The schema IDs are `fts-verify/save-v1`, `fts-verify/journal-v1`, `fts-verify/marker-v1`, and `fts-verify/cli-v1` (argument errors). `actual` and `expected` can be null when values are unavailable. Help and version output are not verification results.
 
-Journal results also include a `diagnostics` object. `marginSeconds` is the effective margin in simulation seconds, including the inspection default when no margin is supplied. It's reported even when a valid invocation subsequently fails to recover the input. `mismatchedFields` lists failures in `cutoffClock`, `brake`, `tornTail`, `weatherFidelity`, `adhesionFidelity`, `slipperyTrackFidelity` order. It is `[]` for a match and `null` for inspection or a reported recovery error, where no comparison ran. For example, a brake-only mismatch (exit `1`) includes:
+Journal results also include a `diagnostics` object. `marginSeconds` is the effective margin in simulation seconds, including the inspection default when no margin is supplied. It's reported even when a valid invocation subsequently fails to recover the input. `mismatchedFields` lists failures in `cutoffClock`, `brake`, `tornTail`, `weatherFidelity`, `adhesionFidelity`, `slipperyTrackFidelity`, `commandFidelity` order. It is `[]` for a match and `null` for inspection or a reported recovery error, where no comparison ran. For example, a brake-only mismatch (exit `1`) includes:
 
 ```json
 {"diagnostics":{"marginSeconds":0.125,"mismatchedFields":["brake"]}}
@@ -153,6 +153,8 @@ Journal results also include a `diagnostics` object. `marginSeconds` is the effe
 Marker and recovery results can include a top-level `weatherLimitationClock`, in simulation seconds. It identifies the first unrecorded weather effect actually encountered while reconstructing the requested range, not a journal integrity failure. Inspection can still reach the marker or cutoff and return `inspected`. Strict `verify-journal` returns `mismatch` with `weatherFidelity` even if all the requested measurements matched. Events after a marker or at the exclusive Recover cutoff do not affect that result.
 
 `adhesionLimitationClock` identifies the first replayed control that enabled advanced adhesion physics in the reconstructed range. The control was applied, but randomized adhesion and resulting wheel slip or motion may differ. Inspection can still reach the boundary; strict `verify-journal` reports `adhesionFidelity` as a mismatch. The same marker and exclusive cutoff rules apply.
+
+`commandLimitationClock` identifies the first omitted command notice encountered in marker replay or recovery. Inspection can continue past it. Strict `verify-journal` reports `commandFidelity` even when the requested measurements match. A notice after the selected marker or at the exclusive recovery cutoff does not affect the result.
 
 `slipperyTrackLimitationClock` identifies the first native update in the reconstructed range that generated a slippery-track spot without a recorded outcome. Inspection can still reach its boundary; strict `verify-journal` reports `slipperyTrackFidelity` even when its measured values match. This does not indicate damaged history. A missing required outcome in history that declares capture support is instead a replay error.
 
