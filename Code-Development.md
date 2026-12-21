@@ -27,11 +27,12 @@ Use [[Simulator Verifier|Development-Simulator-Verifier]] to compare a save and 
 
 ## Migrating diagnostics to ILogger
 
-Use `FreeTrainSimulator.Models.Imported` as the migration example. Its coordinator (`ContentModelConverter`) and handlers emit their own diagnostics directly through `ILogger`. Resolve a category logger from the application session and reuse it across the operation where practical. The import library can also run without an application session; in that case it uses `NullLogger` rather than opening a log of its own. Parser diagnostics emitted by other projects still go through the legacy bridge.
+Code in `FreeTrainSimulator.*` namespaces emits application diagnostics directly through `ILogger`. Resolve a category logger with `ApplicationSession.GetLogger(typeof(YourType))` and reuse it across the operation where practical. It returns a `NullLogger` when no application session is active, so libraries do not open logs of their own. `ContentModelConverter` and the import handlers are examples of scoped logging.
 
 - Replace `Trace` calls with source-generated `[LoggerMessage]` methods. Preserve severity and use stable event IDs and named template fields instead of interpolating strings. Pass exceptions as exceptions so providers can include their details and stack traces.
 - For parallel work, open a scope inside each iteration and dispose it after the awaited work. The coordinator uses a folder scope and a nested route scope. Handler loggers from the same session inherit active scopes even when their categories differ. Operations outside the coordinator might not have those scopes, so include file or model identifiers in the event itself. Check that events carry the correct scope rather than relying on their order in the file.
-- Do not emit both a native event and a `Trace` event for the same diagnostic. Leave the bridge in place for unmigrated code. Before migrating an area, check whether any report consumes its legacy trace counts; direct `ILogger` events do not increment those counts.
+- Do not emit both a native event and a `Trace` event for the same diagnostic. The bridge remains for unmigrated code, including `Orts.*` parsers and simulator components. ActivityRunner counts both native diagnostics and bridged trace events for Test Activities, even when those events are filtered out of `session.log` by the profile.
+- Keep debugger assertions and logging-infrastructure failure reporting independent of the session logger. A failed log sink must not try to log its own failure through that sink.
 
 These are developer diagnostics, not user-facing text. They use the existing [[session log|Logging]]; the migration does not add a provider or a translation catalog.
 
