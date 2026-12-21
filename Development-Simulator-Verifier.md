@@ -50,10 +50,10 @@ If a bare name does not resolve, check that you copied all 32 hexadecimal charac
 If you do not know the expected values, start with `inspect-journal`. It accepts the same inputs and reports the recovered cutoff, brake, and torn-tail flag without comparing expectations. Its default margin is 10 simulation seconds, shared with ActivityRunner; override it with `--margin` when needed.
 
 ```powershell
-& $verify inspect-journal $sessionId --json
+& $verify inspect-journal $runId --json
 ```
 
-Set `$sessionId` to the recovery folder name. A successful inspection has exit code `0`, outcome `inspected`, and `expected: null`; it is not a verification pass. For `verify-journal`, get expectations from a controlled fixture or trusted baseline, and use the same margin.
+Set `$runId` to the GUID-only recovery folder name, not the GUID in the timestamped shared session folder. A successful inspection has exit code `0`, outcome `inspected`, and `expected: null`; it is not a verification pass. For `verify-journal`, get expectations from a controlled fixture or trusted baseline, and use the same margin.
 
 ```powershell
 & $verify verify-journal '.\case\session' --margin 0.125 --expect-clock 43200.875 --expect-brake 0.85 --expect-torn-tail false --profile 'VerifierTest' --data-root '.\case\user-data' --json
